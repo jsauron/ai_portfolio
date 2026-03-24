@@ -1,48 +1,84 @@
-<div class="min-h-screen bg-gray-100 flex flex-col items-center p-6">
-  <h1 class="text-4xl font-bold mb-6">Assistant IA</h1>
+<section class="assistant-page">
+  <header class="assistant-page__hero">
+    <h1>Assistant IA</h1>
+    <p>Pose une question produit, explore le catalogue ou simule une commande en langage naturel.</p>
+  </header>
 
-  <div class="flex space-x-2 mb-4">
-    <button onclick="sendQuickMessage('Quels sont les produits disponibles ?')" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition">Voir produits</button>
-    <button onclick="sendQuickMessage('Je veux commander Nike Air Max')" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 transition">Commander</button>
+  <div class="assistant-card">
+    <div class="assistant-quick-actions">
+      <button type="button" data-quick-message="Quels sont les produits disponibles ?">Voir les produits</button>
+      <button type="button" data-quick-message="Je veux commander Nike Air Max">Passer une commande</button>
+      <button type="button" data-quick-message="Donne-moi une recommandation selon un style sport chic">Demander une reco</button>
+    </div>
+
+    <div id="chat-box" class="assistant-chat" aria-live="polite"></div>
+
+    <div class="assistant-input-row">
+      <input id="message" class="assistant-input" placeholder="Pose ta question..." />
+      <button id="send" class="assistant-send" type="button">Envoyer</button>
+    </div>
   </div>
-
-  <div id="chat-box" class="bg-white border rounded-lg p-4 h-96 overflow-y-scroll w-full max-w-xl shadow"></div>
-
-  <div class="flex w-full max-w-xl mt-4">
-    <input id="message" class="border p-3 flex-1 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-400" placeholder="Pose ta question..." />
-    <button id="send" class="bg-blue-500 text-white p-3 rounded-r-lg hover:bg-blue-600 transition">Envoyer</button>
-  </div>
-</div>
+</section>
 
 <script>
 const chatBox = document.getElementById("chat-box");
 const input = document.getElementById("message");
 const sendButton = document.getElementById("send");
+const quickButtons = document.querySelectorAll("[data-quick-message]");
+
+function escapeHtml(text) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
 
 function addMessage(sender, text) {
   const msgDiv = document.createElement("div");
-  msgDiv.className = sender === "IA" ? "mb-2 text-left" : "mb-2 text-right";
-  msgDiv.innerHTML = `<span class="inline-block px-3 py-2 rounded-lg ${sender === "IA" ? 'bg-gray-200' : 'bg-blue-500 text-white'}">${text}</span>`;
+  msgDiv.className = sender === "IA" ? "assistant-message assistant-message--ai" : "assistant-message assistant-message--user";
+  msgDiv.innerHTML = `
+    <span class="assistant-message__label">${sender}</span>
+    <p class="assistant-message__bubble">${escapeHtml(text)}</p>
+  `;
   chatBox.appendChild(msgDiv);
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
+function setPendingState(isPending) {
+  sendButton.disabled = isPending;
+  sendButton.textContent = isPending ? "Envoi..." : "Envoyer";
+  input.disabled = isPending;
+}
+
 async function sendMessage() {
-  const message = input.value;
+  const message = input.value.trim();
   if (!message) return;
 
-  addMessage("Utilisateur", message);
-
-  const res = await fetch("/assistant/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message })
-  });
-
-  const data = await res.json();
-  addMessage("IA", data.reply);
-
+  addMessage("Vous", message);
   input.value = "";
+  setPendingState(true);
+
+  try {
+    const res = await fetch("/assistant/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+
+    if (!res.ok) {
+      throw new Error("Erreur lors de la reponse");
+    }
+
+    const data = await res.json();
+    addMessage("IA", data.reply || "Je n'ai pas pu repondre pour le moment.");
+  } catch (error) {
+    addMessage("IA", "Une erreur est survenue. Reessaie dans quelques secondes.");
+  } finally {
+    setPendingState(false);
+    input.focus();
+  }
 }
 
 function sendQuickMessage(message) {
@@ -50,7 +86,13 @@ function sendQuickMessage(message) {
   sendMessage();
 }
 
-input.addEventListener("keypress", function(e) {
+quickButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    sendQuickMessage(button.dataset.quickMessage);
+  });
+});
+
+input.addEventListener("keydown", function(e) {
   if (e.key === "Enter") sendMessage();
 });
 

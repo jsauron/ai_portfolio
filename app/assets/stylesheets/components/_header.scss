@@ -3,7 +3,7 @@
 .site-header {
   background: $white;
   border: 1px solid $border-lilas;
-  box-shadow: $shadow-header;
+  box-shadow: 0 1px 0 rgba(200, 190, 230, 0.6), 0 4px 24px rgba(160, 148, 220, 0.25);
   border-radius: $radius-lg;
   padding: 12px 24px;
   position: sticky;

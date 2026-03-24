@@ -9,6 +9,7 @@ Rails.application.routes.draw do
 
   get "/assistant", to: "assistant#index"
   post "/assistant/chat", to: "assistant#chat"
+  get "/experiences", to: "pages#experiences"
   get "/contact", to: "pages#contact"
   post "/contact", to: "pages#send_contact"
 end
