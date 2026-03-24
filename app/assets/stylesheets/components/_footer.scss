@@ -1,0 +1,59 @@
+@import "../variables";
+
+.site-footer {
+  margin-top: auto;
+
+  &__gradient {
+    height: 2px;
+    background: $gradient-main;
+  }
+
+  &__content {
+    background: $white-soft;
+    padding: 20px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    span {
+      font-family: $font-main;
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: $text-dark;
+      letter-spacing: $letter-wide;
+      text-transform: uppercase;
+    }
+  }
+
+  &__copy {
+    font-family: $font-main;
+    font-size: 0.78rem;
+    font-weight: 300;
+    color: $text-muted;
+    letter-spacing: $letter-nav;
+  }
+
+  .fav-small {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: $font-serif;
+    font-size: 9px;
+    font-weight: 400;
+    background: $gradient-main;
+    box-shadow:
+      2px 2px 6px rgba(160, 148, 220, 0.4),
+      -2px -2px 6px rgba(255, 255, 255, 0.9);
+    color: #7060A8;
+  }
+}

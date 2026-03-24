@@ -1,0 +1,8 @@
+<h1 class="text-3xl font-bold mb-6">Mes projets</h1>
+<% @projects.each do |project| %>
+  <div class="mb-4 p-4 border rounded-lg shadow hover:shadow-md">
+    <h2 class="text-xl font-semibold"><%= project.title %></h2>
+    <p class="text-gray-700"><%= project.description %></p>
+    <%= link_to "Voir plus", project_path(project), class: "text-blue-500 hover:underline" %>
+  </div>
+<% end %>
