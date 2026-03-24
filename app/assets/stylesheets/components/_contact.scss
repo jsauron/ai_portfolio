@@ -1,0 +1,135 @@
+@import "../variables";
+
+.contact-page {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.contact-page__card {
+  width: 100%;
+  max-width: 680px;
+  background: $white;
+  border: 1px solid $border-lilas;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-neuro;
+  padding: 36px;
+
+  h1 {
+    font-size: 2.2rem;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  p {
+    text-align: center;
+    margin: 0 0 28px;
+  }
+}
+
+.contact-flash {
+  padding: 10px 14px;
+  border-radius: $radius-md;
+  text-align: center;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  letter-spacing: $letter-nav;
+
+  &--alert {
+    background: rgba(255, 100, 100, 0.12);
+    color: #8c2f40;
+    border: 1px solid rgba(255, 100, 100, 0.24);
+  }
+
+  &--notice {
+    background: rgba(140, 207, 153, 0.2);
+    color: #2a7a38;
+    border: 1px solid rgba(140, 207, 153, 0.35);
+  }
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.contact-form__honeypot-wrap {
+  display: none !important;
+}
+
+.contact-form__honeypot {
+  position: absolute;
+  left: -10000px;
+  opacity: 0;
+}
+
+.contact-form__field {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: $radius-md;
+  border: 1px solid $border-lilas;
+  background: $white-soft;
+  color: $text-dark;
+  font-family: $font-main;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &::placeholder {
+    color: $text-muted;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: rgba(160, 148, 220, 0.8);
+    box-shadow: 0 0 0 3px rgba(160, 148, 220, 0.15);
+  }
+}
+
+.contact-form__field--textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.contact-form__submit {
+  margin-top: 8px;
+  border: 0;
+  border-radius: $radius-md;
+  padding: 14px 24px;
+  font-family: $font-main;
+  font-size: 0.95rem;
+  font-weight: 300;
+  letter-spacing: $letter-nav;
+  color: $white;
+  background: $gradient-main;
+  box-shadow: $shadow-neuro;
+  cursor: pointer;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 768px) {
+  .contact-page {
+    padding: 32px 16px;
+  }
+
+  .contact-page__card {
+    padding: 28px 20px;
+
+    h1 {
+      font-size: 1.7rem;
+    }
+  }
+}

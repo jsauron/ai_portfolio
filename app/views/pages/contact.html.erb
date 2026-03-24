@@ -1,46 +1,41 @@
-<div class="min-h-screen bg-gradient-to-r from-blue-100 to-purple-100 flex items-center justify-center px-4">
-  <div class="rounded-2xl shadow-xl p-8 max-w-xl w-full">
+<section class="contact-page">
+  <div class="contact-page__card">
+    <h1>Discutons de votre projet</h1>
+    <p>Un projet e-commerce ou IA ? Laissez-moi un message.</p>
 
-    <!-- Titre -->
-    <h1 class="text-3xl font-bold text-gray-900 mb-2 text-center">
-      Discutons de votre projet
-    </h1>
-    <p class="text-gray-600 text-center mb-6">
-      Un projet e-commerce ou IA ? Laissez-moi un message.
-    </p>
-
-    <!-- Message flash -->
     <% if alert %>
-      <p class="bg-red-100 text-red-700 p-3 rounded mb-4 text-center">
-        <%= alert %>
-      </p>
+      <p class="contact-flash contact-flash--alert"><%= alert %></p>
     <% end %>
 
     <% if notice %>
-      <p class="bg-green-100 text-green-700 p-3 rounded mb-4 text-center">
-        <%= notice %>
-      </p>
+      <p class="contact-flash contact-flash--notice"><%= notice %></p>
     <% end %>
 
-    <!-- Formulaire -->
-    <%= form_with url: contact_path, method: :post, class: "space-y-4" do %>
-      <input type="text" name="company" class="hidden">
-      <input type="text" name="name" placeholder="Votre nom"
-        class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300">
+    <%= form_with url: contact_path, method: :post, class: "contact-form", local: true do %>
+      <div class="contact-form__honeypot-wrap" aria-hidden="true">
+        <label for="contact_company">Company</label>
+        <input
+          id="contact_company"
+          type="text"
+          name="company"
+          class="contact-form__honeypot"
+          tabindex="-1"
+          autocomplete="new-password"
+          spellcheck="false">
+      </div>
 
-      <input type="email" name="email" placeholder="Votre email"
-        class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300">
+      <input type="text" name="name" placeholder="Votre nom" class="contact-form__field" required>
 
-      <textarea name="message" placeholder="Votre message"
-        class="w-full border border-gray-300 rounded-lg px-4 py-2 h-32 focus:outline-none focus:ring-2 focus:ring-blue-300"></textarea>
+      <input type="email" name="email" placeholder="Votre email" class="contact-form__field" required>
 
-        <button type="submit"
-          class="w-full bg-gray-900 text-white py-3 rounded-lg hover:bg-gray-800 transition
-                disabled:opacity-50"
-          onclick="this.disabled=true; this.innerText='Envoi en cours...'; this.form.submit();">
-          Envoyer le message
-        </button>
+      <textarea name="message" placeholder="Votre message" class="contact-form__field contact-form__field--textarea" required></textarea>
 
+      <button
+        type="submit"
+        class="contact-form__submit"
+        onclick="this.disabled=true; this.innerText='Envoi en cours...'; this.form.submit();">
+        Envoyer le message
+      </button>
     <% end %>
   </div>
-</div>
+</section>
