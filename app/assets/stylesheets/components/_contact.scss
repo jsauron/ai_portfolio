@@ -11,10 +11,12 @@
 .contact-page__card {
   width: 100%;
   max-width: 680px;
-  background: $white;
-  border: 1px solid $border-lilas;
+  background: #ffffff;
+  border: 1px solid rgba(42, 32, 64, 0.12);
   border-radius: $radius-lg;
-  box-shadow: $shadow-neuro;
+  box-shadow:
+    0 10px 30px rgba(42, 32, 64, 0.08),
+    0 1px 2px rgba(42, 32, 64, 0.04);
   padding: 36px;
 
   h1 {
@@ -38,15 +40,15 @@
   letter-spacing: $letter-nav;
 
   &--alert {
-    background: rgba(255, 100, 100, 0.12);
-    color: #8c2f40;
-    border: 1px solid rgba(255, 100, 100, 0.24);
+    background: rgba(191, 57, 57, 0.08);
+    color: #8a2f2f;
+    border: 1px solid rgba(191, 57, 57, 0.22);
   }
 
   &--notice {
-    background: rgba(140, 207, 153, 0.2);
-    color: #2a7a38;
-    border: 1px solid rgba(140, 207, 153, 0.35);
+    background: rgba(37, 99, 75, 0.08);
+    color: #255f4d;
+    border: 1px solid rgba(37, 99, 75, 0.22);
   }
 }
 
@@ -70,8 +72,8 @@
   width: 100%;
   padding: 12px 14px;
   border-radius: $radius-md;
-  border: 1px solid $border-lilas;
-  background: $white-soft;
+  border: 1px solid rgba(42, 32, 64, 0.15);
+  background: #fcfcfd;
   color: $text-dark;
   font-family: $font-main;
   font-size: 0.95rem;
@@ -85,8 +87,9 @@
 
   &:focus {
     outline: none;
-    border-color: rgba(160, 148, 220, 0.8);
-    box-shadow: 0 0 0 3px rgba(160, 148, 220, 0.15);
+    border-color: rgba(42, 32, 64, 0.4);
+    box-shadow: 0 0 0 3px rgba(42, 32, 64, 0.12);
+    background: #ffffff;
   }
 }
 
