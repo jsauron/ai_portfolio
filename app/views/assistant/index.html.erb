@@ -1,0 +1,58 @@
+<div class="min-h-screen bg-gray-100 flex flex-col items-center p-6">
+  <h1 class="text-4xl font-bold mb-6">Assistant IA</h1>
+
+  <div class="flex space-x-2 mb-4">
+    <button onclick="sendQuickMessage('Quels sont les produits disponibles ?')" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition">Voir produits</button>
+    <button onclick="sendQuickMessage('Je veux commander Nike Air Max')" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 transition">Commander</button>
+  </div>
+
+  <div id="chat-box" class="bg-white border rounded-lg p-4 h-96 overflow-y-scroll w-full max-w-xl shadow"></div>
+
+  <div class="flex w-full max-w-xl mt-4">
+    <input id="message" class="border p-3 flex-1 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-400" placeholder="Pose ta question..." />
+    <button id="send" class="bg-blue-500 text-white p-3 rounded-r-lg hover:bg-blue-600 transition">Envoyer</button>
+  </div>
+</div>
+
+<script>
+const chatBox = document.getElementById("chat-box");
+const input = document.getElementById("message");
+const sendButton = document.getElementById("send");
+
+function addMessage(sender, text) {
+  const msgDiv = document.createElement("div");
+  msgDiv.className = sender === "IA" ? "mb-2 text-left" : "mb-2 text-right";
+  msgDiv.innerHTML = `<span class="inline-block px-3 py-2 rounded-lg ${sender === "IA" ? 'bg-gray-200' : 'bg-blue-500 text-white'}">${text}</span>`;
+  chatBox.appendChild(msgDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+async function sendMessage() {
+  const message = input.value;
+  if (!message) return;
+
+  addMessage("Utilisateur", message);
+
+  const res = await fetch("/assistant/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message })
+  });
+
+  const data = await res.json();
+  addMessage("IA", data.reply);
+
+  input.value = "";
+}
+
+function sendQuickMessage(message) {
+  input.value = message;
+  sendMessage();
+}
+
+input.addEventListener("keypress", function(e) {
+  if (e.key === "Enter") sendMessage();
+});
+
+sendButton.addEventListener("click", sendMessage);
+</script>

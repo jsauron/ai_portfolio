@@ -1,0 +1,40 @@
+@import "../variables";
+
+.site-header {
+  background: $white;
+  border: 1px solid $border-lilas;
+  box-shadow: $shadow-header;
+  border-radius: $radius-lg;
+  padding: 12px 24px;
+  position: sticky;
+  top: 16px;
+  z-index: 100;
+  margin: 16px 24px 0;
+
+  .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    h1 {
+      font-size: 1.1rem;
+    }
+  }
+
+  nav {
+    display: flex;
+    gap: 28px;
+
+    a {
+      font-size: 0.85rem;
+    }
+  }
+}

@@ -1,0 +1,37 @@
+@import "variables";
+
+body {
+  font-family: $font-main;
+  font-weight: 300;
+  color: $text-dark;
+  background: $white-soft;
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, h3 {
+  font-family: $font-main;
+  font-weight: 300;
+  letter-spacing: $letter-wide;
+  text-transform: uppercase;
+  color: $text-dark;
+  margin: 0;
+}
+
+p {
+  font-family: $font-main;
+  font-weight: 300;
+  color: $text-muted;
+  letter-spacing: $letter-nav;
+}
+
+a {
+  text-decoration: none;
+  color: $text-muted;
+  transition: color 0.2s;
+
+  &:hover {
+    color: $text-dark;
+    cursor: pointer;
+  }
+}

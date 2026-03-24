@@ -1,0 +1,30 @@
+// Couleurs
+$white:        #ffffff;
+$white-soft:   #fafafa;
+$text-dark:    #2a2040;
+$text-muted:   #888888;
+$lilas:        rgba(160, 148, 220, 0.4);
+$border-lilas: rgba(200, 190, 230, 0.4);
+
+// Dégradé favicon/boutons
+$gradient-main: linear-gradient(135deg, #dce8ff, #e8d6ff);
+
+// Ombre neumorphique
+$shadow-neuro:
+  4px 4px 14px rgba(160, 148, 220, 0.4),
+  -4px -4px 14px rgba(255, 255, 255, 0.9);
+
+// Ombre header
+$shadow-header:
+  0 1px 0 rgba(200, 190, 230, 0.6),
+  0 4px 24px rgba(160, 148, 220, 0.25);
+
+// Typographie
+$font-main:    system-ui, sans-serif;
+$font-serif:   Georgia, serif;
+
+// Espacements
+$radius-md:    14px;
+$radius-lg:    16px;
+$letter-wide:  0.12em;
+$letter-nav:   0.06em;

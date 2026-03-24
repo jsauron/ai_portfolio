@@ -1,0 +1,46 @@
+<div class="min-h-screen bg-gradient-to-r from-blue-100 to-purple-100 flex items-center justify-center px-4">
+  <div class="rounded-2xl shadow-xl p-8 max-w-xl w-full">
+
+    <!-- Titre -->
+    <h1 class="text-3xl font-bold text-gray-900 mb-2 text-center">
+      Discutons de votre projet
+    </h1>
+    <p class="text-gray-600 text-center mb-6">
+      Un projet e-commerce ou IA ? Laissez-moi un message.
+    </p>
+
+    <!-- Message flash -->
+    <% if alert %>
+      <p class="bg-red-100 text-red-700 p-3 rounded mb-4 text-center">
+        <%= alert %>
+      </p>
+    <% end %>
+
+    <% if notice %>
+      <p class="bg-green-100 text-green-700 p-3 rounded mb-4 text-center">
+        <%= notice %>
+      </p>
+    <% end %>
+
+    <!-- Formulaire -->
+    <%= form_with url: contact_path, method: :post, class: "space-y-4" do %>
+      <input type="text" name="company" class="hidden">
+      <input type="text" name="name" placeholder="Votre nom"
+        class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300">
+
+      <input type="email" name="email" placeholder="Votre email"
+        class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-300">
+
+      <textarea name="message" placeholder="Votre message"
+        class="w-full border border-gray-300 rounded-lg px-4 py-2 h-32 focus:outline-none focus:ring-2 focus:ring-blue-300"></textarea>
+
+        <button type="submit"
+          class="w-full bg-gray-900 text-white py-3 rounded-lg hover:bg-gray-800 transition
+                disabled:opacity-50"
+          onclick="this.disabled=true; this.innerText='Envoi en cours...'; this.form.submit();">
+          Envoyer le message
+        </button>
+
+    <% end %>
+  </div>
+</div>

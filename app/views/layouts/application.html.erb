@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "AI Portfolio" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <%= favicon_link_tag "favicon-neuro-gradient.svg", type: "image/svg+xml" %>
+  </head>
+
+  <body class="bg-gray-50 min-h-screen flex flex-col">
+  <header class="site-header">
+    <div class="container">
+
+      <div class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 168 168" width="38" height="38" style="overflow: visible;">
+          <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#dce8ff"/>
+              <stop offset="100%" stop-color="#e8d6ff"/>
+            </linearGradient>
+            <filter id="neuro" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="4" dy="4" stdDeviation="6" flood-color="#A090DC" flood-opacity="0.5"/>
+              <feDropShadow dx="-4" dy="-4" stdDeviation="6" flood-color="#ffffff" flood-opacity="0.8"/>
+            </filter>
+          </defs>
+          <circle cx="64" cy="64" r="56" fill="url(#bg)" filter="url(#neuro)"/>
+          <text x="64" y="82" text-anchor="middle" font-family="Georgia, serif" font-size="44" font-weight="400" fill="#7060A8" letter-spacing="-1">JS</text>
+        </svg>
+        <h1>Jeanne Sauron</h1>
+      </div>
+
+      <nav>
+        <a href="/">Home</a>
+        <a href="/projects">Projets</a>
+        <a href="/assistant">Assistant IA</a>
+        <a href="/contact">Me contacter</a>
+      </nav>
+
+    </div>
+  </header>
+
+    <main class="flex-1 container mx-auto px-6">
+      <%= yield %>
+    </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__gradient"></div>
+    <div class="site-footer__content">
+
+      <div class="site-footer__logo">
+        <span class="fav-small">JS</span>
+        <span>Jeanne Sauron</span>
+      </div>
+
+      <p class="site-footer__copy">© <%= Time.now.year %> · AI Product Builder</p>
+
+    </div>
+  </footer>
+  </body>
+</html>
