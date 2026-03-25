@@ -1,0 +1,38 @@
+@import "variables";
+
+// Coque de page (remplace les utilitaires Tailwind du layout — une seule source, pas de @layer concurrent).
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: $white-soft;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+  min-width: 0;
+
+  @media (min-width: 640px) {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+// Dépasse le padding du main pour les écrans « pleine largeur » (équivalent -mx-4 sm:-mx-6).
+.cadrage-benchmark--bleed {
+  width: auto;
+  max-width: none;
+  margin-left: -16px;
+  margin-right: -16px;
+
+  @media (min-width: 640px) {
+    margin-left: -24px;
+    margin-right: -24px;
+  }
+}

@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
     <%= favicon_link_tag "favicon-neuro-gradient.svg", type: "image/svg+xml" %>
@@ -14,8 +12,8 @@
     <%= yield :head %>
   </head>
 
-  <body class="bg-gray-50 min-h-screen flex flex-col">
-  <header class="site-header">
+  <body class="app-shell">
+  <header id="site-header" class="site-header">
     <div class="container">
 
       <%= link_to root_path, class: "logo", "aria-label": "Jeanne Sauron — Accueil" do %>
@@ -40,21 +38,21 @@
         <%= link_to "Home", root_path %>
         <%= link_to "Projets", projects_path %>
         <%= link_to "Expériences", experiences_path %>
-        <span class="nav__item--stacked">
-          <%= link_to "IA cadrage", cadrage_ecommerce_path %>
+        <%= link_to cadrage_ecommerce_path, class: "nav__item--stacked" do %>
+          IA cadrage
           <span class="nav__tag">(B2B)</span>
-        </span>
-        <span class="nav__item--stacked">
-          <%= link_to "Assistant IA", assistant_path %>
+        <% end %>
+        <%= link_to assistant_path, class: "nav__item--stacked" do %>
+          Assistant IA
           <span class="nav__tag">(E-COMMERCE)</span>
-        </span>
+        <% end %>
         <%= link_to "Me contacter", contact_path %>
       </nav>
 
     </div>
   </header>
 
-    <main class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 min-w-0">
+    <main class="app-main">
       <% flash.each do |key, message| %>
         <% next if message.blank? %>
 

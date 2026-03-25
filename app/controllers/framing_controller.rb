@@ -13,23 +13,23 @@ class FramingController < ApplicationController
     render json: { error: "Analyse indisponible.", detail: (Rails.env.development? ? e.message : nil) }, status: :internal_server_error
   end
 
-  def ekino_reco
+  def benchmark_reco
     unless ENV["ANTHROPIC_API_KEY"].present?
       render json: { error: "llm_unavailable" }, status: :service_unavailable
       return
     end
 
-    ctx = parse_ekino_context
-    result = EkinoBenchmarkRecoService.call(ctx)
+    ctx = parse_benchmark_reco_context
+    result = CadrageBenchmarkRecoService.call(ctx)
     render json: result
   rescue StandardError => e
-    Rails.logger.error("[Framing#ekino_reco] #{e.class}: #{e.message}")
+    Rails.logger.error("[Framing#benchmark_reco] #{e.class}: #{e.message}")
     render json: { error: "reco_unavailable", detail: (Rails.env.development? ? e.message : nil) }, status: :internal_server_error
   end
 
   private
 
-  def parse_ekino_context
+  def parse_benchmark_reco_context
     if params[:context].present?
       return params[:context].to_unsafe_h.with_indifferent_access
     end

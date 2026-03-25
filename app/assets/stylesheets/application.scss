@@ -1,0 +1,13 @@
+// Point d'entrée unique : les partials `_*.scss` ne sont pas pris en charge par
+// `require_tree` seul — sans ces imports, hero / cartes home / header, etc. manquent au bundle.
+
+@import "base";
+@import "layout";
+@import "components/header";
+@import "components/hero";
+@import "components/footer";
+@import "components/assistant";
+@import "components/contact";
+@import "components/experiences";
+@import "framing_benchmark";
+@import "ia_hero";

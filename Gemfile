@@ -67,7 +67,6 @@ group :test do
 end
 
 
-gem "tailwindcss-rails"
 gem "ruby_llm", "~> 1.2.0"
 
 gem "dotenv", "~> 3.1", groups: [ :development, :test ]

@@ -2,6 +2,8 @@
 <% content_for :head do %>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <%# Feuille dédiée : garantit le chargement (Turbo + cache) — trop lourde pour tout le site %>
+  <%= stylesheet_link_tag "cadrage_benchmark", "data-turbo-track": "reload" %>
 <% end %>
 
 <% content_for :ia_hero do %>
@@ -13,7 +15,7 @@
 <% end %>
 <%= render "shared/ia_hero" %>
 
-<div class="ekino-benchmark -mx-4 sm:-mx-6 max-w-none w-auto">
+<div class="cadrage-benchmark cadrage-benchmark--bleed">
   <div class="steps" id="stepIndicator">
     <div class="step-dot active" id="step1"><div class="dot">1</div> Profil</div>
     <div class="step-sep"></div>
@@ -153,10 +155,10 @@
     <div class="loading-panel" id="loadingPanel">
       <div class="spinner"></div>
       <p style="font-weight:600;font-size:16px;margin-bottom:6px;">Analyse en cours…</p>
-      <p style="font-size:13px;color:var(--gray-mid)">Notre IA croise vos critères avec les données des partenaires ekino</p>
+      <p style="font-size:13px;color:var(--gray-mid)">Notre IA croise vos critères avec une base de référence partenaires et intégrateurs</p>
       <div class="loading-steps" id="loadingSteps">
         <div class="loading-step" id="ls1"><span class="step-icon">🔍</span> Analyse du profil client &amp; stack SI…</div>
-        <div class="loading-step" id="ls2"><span class="step-icon">⚙️</span> Croisement avec la base partenaires ekino…</div>
+        <div class="loading-step" id="ls2"><span class="step-icon">⚙️</span> Croisement avec la base partenaires…</div>
         <div class="loading-step" id="ls3"><span class="step-icon">🧮</span> Calcul des scores pondérés par critère…</div>
         <div class="loading-step" id="ls4"><span class="step-icon">✍️</span> Génération de la recommandation personnalisée…</div>
       </div>
@@ -171,7 +173,7 @@
       <div class="score-cards" id="scoreCards"></div>
 
       <div class="reco-box" id="recoBox">
-        <div class="reco-box-label">✦ Recommandation IA ekino</div>
+        <div class="reco-box-label">✦ Recommandation IA</div>
         <h3 id="recoTitle">Recommandation en cours…</h3>
         <p id="recoText"></p>
       </div>
@@ -185,4 +187,4 @@
   </div>
 </div>
 
-<%= javascript_import_module_tag "ekino_benchmark" %>
+<%= javascript_import_module_tag "cadrage_benchmark" %>

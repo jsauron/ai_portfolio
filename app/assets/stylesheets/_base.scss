@@ -29,8 +29,13 @@ p {
   letter-spacing: $letter-nav;
 }
 
+// Liens : ne pas styler le header ici — il est sous Tailwind + #site-header (sinon conflit / survol invisible).
 a {
   text-decoration: none;
+}
+
+main a,
+.site-footer a {
   color: $text-muted;
   transition: color 0.2s;
 

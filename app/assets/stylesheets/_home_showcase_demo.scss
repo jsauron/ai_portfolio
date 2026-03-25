@@ -103,6 +103,19 @@
 
 .home-showcase__cta {
   @include cta-button;
+  // Après Tailwind en tête de page : forcer le fond / texte du CTA
+  background: $gradient-cta !important;
+  color: $white !important;
+
+  &:visited {
+    color: $white !important;
+  }
+
+  &:hover {
+    color: $white !important;
+    background: $gradient-site-button-hover !important;
+    background-image: $gradient-site-button-hover !important;
+  }
 }
 
 .home-showcase__preview {
@@ -248,7 +261,7 @@ $home-agent-demo-period: 8s;
 
 #home-agent-demo-chat {
   .home-demo-panel__bubble {
-    max-width: 92%;
+    max-width: fit-content;
     padding: 8px 10px;
     border-radius: $radius-md;
     font-size: 0.82rem;
@@ -258,6 +271,7 @@ $home-agent-demo-period: 8s;
 
   .home-demo-panel__bubble.home-demo-panel__bubble--user {
     margin-left: auto;
+    text-align: right;
   }
 
   .home-demo-panel__bubble.home-demo-panel__bubble--ai {

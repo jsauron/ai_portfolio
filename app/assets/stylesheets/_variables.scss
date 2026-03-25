@@ -9,6 +9,20 @@ $border-lilas: rgba(200, 190, 230, 0.4);
 // Dégradé favicon / surfaces claires (assistant, footer, etc.)
 $gradient-main: linear-gradient(135deg, #dce8ff, #e8d6ff);
 
+// Accents benchmark cadrage B2B (bouton Lancer, pastilles header, etc.)
+$brand-cadrage-blue:   #4f6fe8;
+$brand-cadrage-violet: #8b5cf6;
+$brand-cadrage-rose:   #ec4899;
+$gradient-cadrage: linear-gradient(
+  135deg,
+  $brand-cadrage-blue 0%,
+  $brand-cadrage-violet 52%,
+  $brand-cadrage-rose 100%
+);
+
+// Survol des boutons / CTA du site (header tags, formulaires, etc.)
+$gradient-site-button-hover: linear-gradient(135deg, #4f6fe8, #8b5cf6, #ec4899);
+
 // Boutons CTA (@include cta-button) : indigo → violet
 $gradient-cta: linear-gradient(
   135deg,
@@ -54,11 +68,16 @@ $letter-nav:   0.06em;
   box-shadow: $shadow-cta;
   text-decoration: none;
   cursor: pointer;
-  transition: filter 0.2s ease, opacity 0.2s ease;
+  transition:
+    filter 0.2s ease,
+    opacity 0.2s ease,
+    background 0.22s ease,
+    background-image 0.22s ease;
 
   &:hover {
     opacity: 1;
-    filter: brightness(1.07);
     color: $white;
+    background: $gradient-site-button-hover;
+    background-image: $gradient-site-button-hover;
   }
 }
