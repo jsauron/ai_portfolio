@@ -28,3 +28,22 @@ $radius-md:    14px;
 $radius-lg:    16px;
 $letter-wide:  0.12em;
 $letter-nav:   0.06em;
+
+@mixin cta-button {
+  display: inline-block;
+  font-size: 0.95rem;
+  letter-spacing: $letter-nav;
+  color: $white;
+  padding: 14px 36px;
+  border-radius: $radius-md;
+  background: $gradient-main;
+  box-shadow: $shadow-neuro;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.88;
+    color: $white;
+  }
+}

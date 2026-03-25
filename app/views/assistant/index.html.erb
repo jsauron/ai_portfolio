@@ -1,14 +1,25 @@
-<section class="assistant-page">
-  <header class="assistant-page__hero">
-    <h1>Assistant IA</h1>
-    <p>Pose une question produit, explore le catalogue ou simule une commande en langage naturel.</p>
-  </header>
+<% content_for :title, "Assistant IA e-commerce · Agent métier" %>
+<% content_for :head do %>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<% end %>
 
+<% content_for :ia_hero do %>
+  <h1>Assistant IA <em>e-commerce</em></h1>
+  <p class="ia-hero__lead">
+    Copilote branché sur PostgreSQL (démo) : catalogue, stocks, commandes — SAV, merchandising, analytics et recommandations.
+    Pas une simple FAQ : l’agent interroge les données comme un collègue métier.
+  </p>
+<% end %>
+<%= render "shared/ia_hero" %>
+
+<section class="assistant-page">
   <div class="assistant-card">
     <div class="assistant-quick-actions">
-      <button type="button" data-quick-message="Quels sont les produits disponibles ?">Voir les produits</button>
-      <button type="button" data-quick-message="Je veux commander Nike Air Max">Passer une commande</button>
-      <button type="button" data-quick-message="Donne-moi une recommandation selon un style sport chic">Demander une reco</button>
+      <button type="button" data-quick-message="Où est ma commande ORD-2024-1042 ?">Suivi commande</button>
+      <button type="button" data-quick-message="Quels produits sont en rupture ou stock limité ?">Ruptures &amp; stocks</button>
+      <button type="button" data-quick-message="Quels produits performent le mieux cette semaine ?">Top semaine</button>
+      <button type="button" data-quick-message="Montre-moi le catalogue produits">Catalogue</button>
+      <button type="button" data-quick-message="Je veux une tenue complète pour courir le weekend">Tenue running</button>
     </div>
 
     <div id="chat-box" class="assistant-chat" aria-live="polite"></div>
@@ -18,10 +29,12 @@
     </p>
 
     <div class="assistant-input-row">
-      <input id="message" class="assistant-input" placeholder="Pose ta question..." autocomplete="off" />
+      <input id="message" class="assistant-input" placeholder="Ex. chaussures running moins de 70 €…" autocomplete="off" />
       <button id="send" class="assistant-send" type="button">Envoyer</button>
     </div>
   </div>
+
+  <%= render "data_reference" %>
 </section>
 
 <script>

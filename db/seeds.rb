@@ -1,3 +1,129 @@
-Project.create(title: "AI Shopping Assistant", description: "Assistant e-commerce avec IA")
-Project.create(title: "Dashboard intelligent", description: "Analyse des performances produit")
-Project.create(title: "Recommandation personnalisée", description: "Assistant produit pour UX")
+# frozen_string_literal: true
+
+Project.find_or_create_by!(title: "AI Shopping Assistant") do |p|
+  p.description = "Assistant e-commerce avec IA"
+end
+Project.find_or_create_by!(title: "Dashboard intelligent") do |p|
+  p.description = "Analyse des performances produit"
+end
+Project.find_or_create_by!(title: "Recommandation personnalisée") do |p|
+  p.description = "Assistant produit pour UX"
+end
+
+DemoOrderItem.delete_all
+DemoOrder.delete_all
+CatalogProduct.delete_all
+
+products = [
+  {
+    sku: "CH-LM-EN",
+    name: "LumeRun Entry",
+    category: "Chaussures",
+    price_cents: 6990,
+    stock_quantity: 29,
+    week_revenue_cents: 48_900,
+    week_units: 42,
+    conversion_rate: 0.048,
+    style_tags: "running,road,entry"
+  },
+  {
+    sku: "CH-ZF-RC",
+    name: "ZenFoam Recovery",
+    category: "Chaussures",
+    price_cents: 11_900,
+    stock_quantity: 15,
+    week_revenue_cents: 92_000,
+    week_units: 28,
+    conversion_rate: 0.032,
+    style_tags: "running,recovery,comfort"
+  },
+  {
+    sku: "CH-AS-PRO3",
+    name: "AeroStride Pro 3",
+    category: "Chaussures",
+    price_cents: 15_990,
+    stock_quantity: 0,
+    week_revenue_cents: 31_000,
+    week_units: 6,
+    conversion_rate: 0.021,
+    style_tags: "running,performance,carbon"
+  },
+  {
+    sku: "TB-FR-WN",
+    name: "FlexRun Tight Winter",
+    category: "Textile bas",
+    price_cents: 7450,
+    stock_quantity: 5,
+    week_revenue_cents: 24_000,
+    week_units: 18,
+    conversion_rate: 0.055,
+    style_tags: "running,winter,tight"
+  },
+  {
+    sku: "TH-PK-HD",
+    name: "PulseKnit Hoodie",
+    category: "Textile haut",
+    price_cents: 6900,
+    stock_quantity: 23,
+    week_revenue_cents: 38_000,
+    week_units: 24,
+    conversion_rate: 0.041,
+    style_tags: "running,hoodie,midlayer"
+  },
+  {
+    sku: "AC-CP-20",
+    name: "CityPack 20L",
+    category: "Accessoires",
+    price_cents: 4200,
+    stock_quantity: 32,
+    week_revenue_cents: 12_000,
+    week_units: 14,
+    conversion_rate: 0.028,
+    style_tags: "bag,urban,commute"
+  },
+  {
+    sku: "AC-BB-HR",
+    name: "BeatBand HR",
+    category: "Accessoires",
+    price_cents: 12_900,
+    stock_quantity: 12,
+    week_revenue_cents: 56_000,
+    week_units: 20,
+    conversion_rate: 0.036,
+    style_tags: "wearable,hr,training"
+  }
+]
+
+created = products.map { |attrs| CatalogProduct.create!(attrs) }
+by_sku = created.index_by(&:sku)
+
+o1 = DemoOrder.create!(
+  order_number: "ORD-2024-1042",
+  carrier: "Colissimo",
+  tracking_number: "FR883920184",
+  status: "expedie",
+  eta: Date.new(2025, 3, 28),
+  destination_city: "Lyon"
+)
+DemoOrderItem.create!(demo_order: o1, catalog_product: by_sku["CH-LM-EN"], quantity: 1)
+DemoOrderItem.create!(demo_order: o1, catalog_product: by_sku["TH-PK-HD"], quantity: 1)
+
+o2 = DemoOrder.create!(
+  order_number: "ORD-2024-2201",
+  carrier: "Chronopost",
+  tracking_number: "CH772910022",
+  status: "en_route",
+  eta: Date.new(2025, 3, 26),
+  destination_city: "Paris"
+)
+DemoOrderItem.create!(demo_order: o2, catalog_product: by_sku["AC-CP-20"], quantity: 2)
+
+o3 = DemoOrder.create!(
+  order_number: "ORD-2025-0108",
+  carrier: "DPD",
+  tracking_number: "DPD4492100",
+  status: "prepare",
+  eta: Date.new(2025, 3, 30),
+  destination_city: "Bordeaux"
+)
+DemoOrderItem.create!(demo_order: o3, catalog_product: by_sku["TB-FR-WN"], quantity: 1)

@@ -9,6 +9,14 @@ Rails.application.routes.draw do
 
   get "/assistant", to: "assistant#index"
   post "/assistant/chat", to: "assistant#chat"
+  post "/assistant/catalog_products", to: "assistant#create_catalog_product", as: :assistant_catalog_products
+  delete "/assistant/catalog_products/:id", to: "assistant#destroy_catalog_product", as: :assistant_catalog_product
+  post "/assistant/demo_orders", to: "assistant#create_demo_order", as: :assistant_demo_orders
+
+  get "/cadrage-ecommerce", to: "framing#show", as: :cadrage_ecommerce
+  post "/framing/analyze", to: "framing#analyze", as: :framing_analyze
+  post "/framing/ekino_reco", to: "framing#ekino_reco", as: :framing_ekino_reco
+
   get "/experiences", to: "pages#experiences"
   get "/contact", to: "pages#contact"
   post "/contact", to: "pages#send_contact"

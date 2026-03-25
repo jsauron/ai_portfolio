@@ -23,5 +23,8 @@ module AiPortfolio
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Évite le double préchargement CSS (Link: preload) qui déclenche des warnings Chrome.
+    config.action_view.preload_links_header = false
   end
 end
