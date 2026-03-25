@@ -10,14 +10,15 @@
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
     <%= favicon_link_tag "favicon-neuro-gradient.svg", type: "image/svg+xml" %>
+    <%= yield :head %>
   </head>
 
   <body class="bg-gray-50 min-h-screen flex flex-col">
   <header class="site-header">
     <div class="container">
 
-      <div class="logo">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 168 168" width="38" height="38" style="overflow: visible;">
+      <%= link_to root_path, class: "logo", "aria-label": "Jeanne Sauron — Accueil" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 168 168" width="38" height="38" style="overflow: visible;" aria-hidden="true">
           <defs>
             <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#dce8ff"/>
@@ -31,21 +32,33 @@
           <circle cx="64" cy="64" r="56" fill="url(#bg)" filter="url(#neuro)"/>
           <text x="64" y="82" text-anchor="middle" font-family="Georgia, serif" font-size="44" font-weight="400" fill="#7060A8" letter-spacing="-1">JS</text>
         </svg>
-        <h1>Jeanne Sauron</h1>
-      </div>
+        <span class="logo__name">Jeanne Sauron</span>
+      <% end %>
 
       <nav>
-        <a href="/">Home</a>
-        <a href="/projects">Projets</a>
-        <a href="/experiences">Expériences</a>
-        <a href="/assistant">Assistant IA</a>
-        <a href="/contact">Me contacter</a>
+        <%= link_to "Home", root_path %>
+        <%= link_to "Projets", projects_path %>
+        <%= link_to "Expériences", experiences_path %>
+        <span class="nav__item--stacked">
+          <%= link_to "IA cadrage", cadrage_ecommerce_path %>
+          <span class="nav__tag">(B2B)</span>
+        </span>
+        <span class="nav__item--stacked">
+          <%= link_to "Assistant IA", assistant_path %>
+          <span class="nav__tag">(E-COMMERCE)</span>
+        </span>
+        <%= link_to "Me contacter", contact_path %>
       </nav>
 
     </div>
   </header>
 
-    <main class="flex-1 container mx-auto px-6">
+    <main class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 min-w-0">
+      <% flash.each do |key, message| %>
+        <% next if message.blank? %>
+
+        <div class="site-flash site-flash--<%= key %>" role="status"><%= message %></div>
+      <% end %>
       <%= yield %>
     </main>
 

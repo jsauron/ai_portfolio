@@ -1,5 +1,72 @@
 class AssistantController < ApplicationController
+  helper_method :catalog_crud_enabled?
+
   def index
+    @catalog_products = CatalogProduct.order(:category, :name)
+    @demo_orders = DemoOrder.includes(demo_order_items: :catalog_product).order(created_at: :desc)
+    @catalog_product = CatalogProduct.new
+    @demo_order = DemoOrder.new
+  end
+
+  def create_catalog_product
+    unless catalog_crud_enabled?
+      redirect_to assistant_path, alert: "Action non autorisée." and return
+    end
+
+    attrs = catalog_product_params.to_h
+    price_euros = params.dig(:catalog_product, :price_euros).to_s.tr(",", ".").to_f
+    attrs[:price_cents] = (price_euros * 100).round
+    attrs[:week_revenue_cents] ||= 0
+    attrs[:week_units] ||= 0
+    attrs[:conversion_rate] ||= 0
+
+    @catalog_product = CatalogProduct.new(attrs)
+
+    if @catalog_product.save
+      redirect_to assistant_path, notice: "Produit #{@catalog_product.sku} ajouté au catalogue."
+    else
+      redirect_to assistant_path, alert: @catalog_product.errors.full_messages.to_sentence
+    end
+  end
+
+  def destroy_catalog_product
+    unless catalog_crud_enabled?
+      redirect_to assistant_path, alert: "Action non autorisée." and return
+    end
+
+    product = CatalogProduct.find(params[:id])
+    sku = product.sku
+    product.destroy!
+    redirect_to assistant_path, notice: "Produit #{sku} retiré du catalogue."
+  rescue ActiveRecord::RecordNotFound
+    redirect_to assistant_path, alert: "Produit introuvable."
+  end
+
+  def create_demo_order
+    unless catalog_crud_enabled?
+      redirect_to assistant_path, alert: "Action non autorisée." and return
+    end
+
+    product_id = params.dig(:demo_order, :catalog_product_id)
+    qty = params.dig(:demo_order, :quantity).to_i
+    product = CatalogProduct.find_by(id: product_id)
+
+    unless product && qty.positive?
+      redirect_to assistant_path, alert: "Choisis un produit et une quantité valides." and return
+    end
+
+    if qty > product.stock_quantity
+      redirect_to assistant_path, alert: "Stock insuffisant pour #{product.sku} (#{product.stock_quantity} dispo)." and return
+    end
+
+    DemoOrder.transaction do
+      order = DemoOrder.new(demo_order_params)
+      order.save!
+      DemoOrderItem.create!(demo_order: order, catalog_product: product, quantity: qty)
+    end
+    redirect_to assistant_path, notice: "Commande de démo créée."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to assistant_path, alert: e.record.errors.full_messages.to_sentence
   end
 
   def chat
@@ -8,21 +75,23 @@ class AssistantController < ApplicationController
       return render json: { reply: "Message vide." }, status: :unprocessable_entity
     end
 
-    system_message = <<~MSG
-      Tu es un assistant e-commerce.
-      Si l'utilisateur demande un produit, appelle get_products().
-      Si l'utilisateur veut commander, appelle create_order(nom_du_produit).
-    MSG
+    merged = merge_catalog_message(user_input)
+    system_message = business_agent_system_prompt
 
     begin
       chat = build_chat(system_message)
-      assistant_message = chat.ask(user_input)
+      assistant_message = chat.ask(merged)
       ai_reply = assistant_message.content.to_s
-      final_reply = process_tools(ai_reply)
+      final_reply = BusinessAssistantTools.enhance(
+        user_message: user_input,
+        merged_message: merged,
+        ai_reply: ai_reply
+      )
+      update_assistant_session_context!(user_input, merged, final_reply)
 
       render json: { reply: final_reply }
     rescue StandardError => e
-      Rails.logger.error("[Assistant] #{e.class}: #{e.message}\n#{e.backtrace&.first(5)&.join("\n")}")
+      Rails.logger.error("[Assistant] #{e.class}: #{e.message}\n#{e.backtrace&.first(8)&.join("\n")}")
       msg = if Rails.env.development? || Rails.env.test?
         "Erreur IA : #{e.message}"
       else
@@ -33,6 +102,51 @@ class AssistantController < ApplicationController
   end
 
   private
+
+  def catalog_crud_enabled?
+    Rails.env.development? || Rails.env.test? || ENV["ASSISTANT_CATALOG_CRUD"].to_s == "true"
+  end
+
+  def merge_catalog_message(raw)
+    r = raw.to_s.strip
+    ctx = session[:assistant_catalog_ctx].to_s
+    return r if ctx.blank?
+
+    if short_followup?(r) && BusinessAssistantTools.price_refinement_message?(r)
+      merged = "#{BusinessAssistantTools.strip_budget_phrases(ctx)} #{r}".squish
+    elsif short_followup?(r)
+      merged = "#{ctx} #{r}".squish
+    else
+      merged = r
+    end
+    merged
+  end
+
+  def short_followup?(text)
+    text.to_s.length < 120
+  end
+
+  def update_assistant_session_context!(user_input, merged, final_reply)
+    session[:assistant_catalog_ctx] = merged.truncate(400)
+  end
+
+  def business_agent_system_prompt
+    <<~MSG
+      Tu es un agent e-commerce interne (copilote SAV, merchandising, analytics). Réponds en français.
+      Ne utilise pas de Markdown : pas d'étoiles, pas de backticks, pas de titres #.
+
+      Base de démo branchée sur le catalogue, les stocks et les commandes fictives.
+      Quand tu dois interroger les données réelles, termine ta réponse par une ligne exacte du type :
+      TOOL:catalog_search(requête utilisateur)
+      ou TOOL:order_status(ORD-2024-1042)
+      ou TOOL:stock_outages()
+      ou TOOL:weekly_top_products()
+      ou TOOL:outfit_recommendation()
+      ou TOOL:catalog_products()
+
+      Pour une recherche de chaussures running avec budget (moins de X €, au-dessus de X €, autour de X €), utilise TOOL:catalog_search avec la phrase complète de l'utilisateur.
+    MSG
+  end
 
   def github_pat?
     ENV["OPENAI_API_KEY"].to_s.start_with?("github_pat_")
@@ -49,31 +163,26 @@ class AssistantController < ApplicationController
   def build_chat(system_message)
     model = chat_model
     if github_pat?
-      RubyLLM.chat(model: model, assume_model_exists: true).with_instructions(system_message)
+      RubyLLM.chat(model: model, provider: :openai, assume_model_exists: true).with_instructions(system_message)
     else
       RubyLLM.chat(model: model).with_instructions(system_message)
     end
   end
 
-  def get_products
-    Project.all.map { |p| p.title }.join(", ")
+  def catalog_product_params
+    h = params.require(:catalog_product).permit(
+      :sku, :name, :category, :stock_quantity, :style_tags,
+      :week_revenue_cents, :week_units, :conversion_rate
+    )
+    h[:week_revenue_cents] = h[:week_revenue_cents].presence&.to_i || 0
+    h[:week_units] = h[:week_units].presence&.to_i || 0
+    h[:conversion_rate] = h[:conversion_rate].presence&.to_f || 0
+    h
   end
 
-  def create_order(product_name)
-    "Commande pour #{product_name} créée 🚀"
-  end
-
-  def process_tools(ai_reply)
-    return "" if ai_reply.blank?
-
-    if ai_reply.include?("get_products()")
-      "Voici nos produits : #{get_products}"
-    elsif ai_reply.include?("create_order")
-      m = ai_reply.match(/create_order\((.+)\)/)
-      product_name = m ? m[1] : "produit inconnu"
-      create_order(product_name)
-    else
-      ai_reply
-    end
+  def demo_order_params
+    params.require(:demo_order).permit(
+      :order_number, :carrier, :tracking_number, :status, :eta, :destination_city
+    )
   end
 end

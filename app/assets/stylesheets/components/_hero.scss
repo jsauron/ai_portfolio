@@ -30,18 +30,9 @@
   }
 
   .btn {
-    font-size: 0.95rem;
-    letter-spacing: $letter-nav;
-    color: $white;
-    padding: 14px 40px;
-    border-radius: $radius-md;
-    background: $gradient-main;
-    box-shadow: $shadow-neuro;
-    transition: opacity 0.2s;
-
-    &:hover {
-      opacity: 0.85;
-      color: $white;
-    }
+    @include cta-button;
   }
 }
+
+@import "projects";
+@import "home";

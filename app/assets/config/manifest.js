@@ -3,6 +3,8 @@
 //= link tailwind.css
 //= link application.css
 //= link application.js
+//= link framing_benchmark.js
+//= link ekino_benchmark.js
 //= link controllers/application.js
 //= link controllers/hello_controller.js
 //= link controllers/index.js

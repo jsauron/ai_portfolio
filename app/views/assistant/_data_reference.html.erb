@@ -1,0 +1,170 @@
+<section class="assistant-data-ref" aria-labelledby="assistant-data-ref-title">
+  <h2 id="assistant-data-ref-title" class="assistant-data-ref__title">Données de référence (démo)</h2>
+  <p class="assistant-data-ref__intro">
+    Les réponses de l’agent s’appuient sur ces tables. Compare ce que dit l’IA avec les lignes ci-dessous.
+  </p>
+
+  <div class="assistant-data-ref__grid">
+    <div class="assistant-data-ref__col">
+      <h3 class="assistant-data-ref__subtitle">Catalogue</h3>
+      <div class="assistant-data-ref__table-wrap">
+        <table class="assistant-data-ref__table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Nom</th>
+              <th>Catégorie</th>
+              <th>Prix</th>
+              <th>Qté</th>
+              <th>Stock</th>
+              <th>Tags</th>
+              <% if catalog_crud_enabled? %><th></th><% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <% @catalog_products.each do |p| %>
+              <tr>
+                <td><code><%= p.sku %></code></td>
+                <td><%= p.name %></td>
+                <td><%= p.category %></td>
+                <td><%= sprintf("%0.2f €", p.price_euros) %></td>
+                <td><%= p.stock_quantity %></td>
+                <td><%= catalog_stock_label(p.stock_status) %></td>
+                <td class="assistant-data-ref__tags"><%= p.style_tags %></td>
+                <% if catalog_crud_enabled? %>
+                  <td>
+                    <%= button_to "Retirer", assistant_catalog_product_path(p), method: :delete,
+                        class: "assistant-data-ref__btn-danger",
+                        form: { data: { turbo_confirm: catalog_product_delete_confirm_message(p) } } %>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="assistant-data-ref__col">
+      <h3 class="assistant-data-ref__subtitle">Commandes démo</h3>
+      <div class="assistant-data-ref__table-wrap">
+        <table class="assistant-data-ref__table">
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>Statut</th>
+              <th>Transporteur</th>
+              <th>Suivi</th>
+              <th>ETA</th>
+              <th>Ville</th>
+              <th>Articles</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @demo_orders.each do |o| %>
+              <tr>
+                <td><code><%= o.order_number %></code></td>
+                <td><%= o.status %></td>
+                <td><%= o.carrier %></td>
+                <td><%= o.tracking_number %></td>
+                <td><%= o.eta&.strftime("%Y-%m-%d") %></td>
+                <td><%= o.destination_city %></td>
+                <td class="assistant-data-ref__articles"><%= o.line_items_summary.presence || "—" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <% if catalog_crud_enabled? %>
+    <div class="assistant-data-ref__forms-row">
+      <div class="assistant-data-ref__form-wrap">
+        <h3 class="assistant-data-ref__form-title">Ajouter un article</h3>
+        <%= form_with model: @catalog_product, url: assistant_catalog_products_path, local: true, class: "assistant-data-ref__form" do |f| %>
+          <div class="assistant-data-ref__field">
+            <%= f.label :sku, "SKU" %>
+            <%= f.text_field :sku, required: true, autocomplete: "off" %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :name, "Nom" %>
+            <%= f.text_field :name, required: true %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :category, "Catégorie" %>
+            <%= f.text_field :category, required: true, placeholder: "Chaussures" %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= label_tag "catalog_product_price_euros", "Prix (€)" %>
+            <%= text_field_tag "catalog_product[price_euros]", "", required: true, placeholder: "69,90" %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :stock_quantity, "Quantité en stock" %>
+            <%= f.number_field :stock_quantity, min: 0, required: true %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :style_tags, "Tags (running, trail…)" %>
+            <%= f.text_field :style_tags %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :week_revenue_cents, "CA semaine (centimes)" %>
+            <%= f.number_field :week_revenue_cents, min: 0 %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :week_units, "Unités vendues / semaine" %>
+            <%= f.number_field :week_units, min: 0 %>
+          </div>
+          <div class="assistant-data-ref__form-actions">
+            <%= f.submit "Ajouter au catalogue", class: "assistant-data-ref__submit" %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="assistant-data-ref__form-wrap">
+        <h3 class="assistant-data-ref__form-title">Ajouter une commande</h3>
+        <%= form_with model: @demo_order, url: assistant_demo_orders_path, local: true, class: "assistant-data-ref__form" do |f| %>
+          <div class="assistant-data-ref__field">
+            <%= label_tag "demo_order_catalog_product_id", "Produit" %>
+            <%= select_tag "demo_order[catalog_product_id]",
+                  options_from_collection_for_select(@catalog_products.select { |p| p.stock_quantity.positive? }, :id, lambda { |p| "#{p.sku} — #{p.name} (#{p.stock_quantity} dispo)" }),
+                  include_blank: "Choisir…",
+                  required: true,
+                  class: "assistant-data-ref__select" %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= label_tag "demo_order_quantity", "Quantité" %>
+            <%= number_field_tag "demo_order[quantity]", 1, min: 1, required: true %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :order_number, "N° commande (optionnel)" %>
+            <%= f.text_field :order_number, placeholder: "ORD-2025-0001" %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :carrier, "Transporteur" %>
+            <%= f.text_field :carrier, placeholder: "Colissimo" %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :tracking_number, "Suivi" %>
+            <%= f.text_field :tracking_number %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :status, "Statut" %>
+            <%= f.text_field :status, value: f.object.status.presence || "expedie" %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :eta, "ETA" %>
+            <%= f.date_field :eta %>
+          </div>
+          <div class="assistant-data-ref__field">
+            <%= f.label :destination_city, "Ville" %>
+            <%= f.text_field :destination_city %>
+          </div>
+          <div class="assistant-data-ref__form-actions">
+            <%= f.submit "Créer la commande démo", class: "assistant-data-ref__submit" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</section>
