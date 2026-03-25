@@ -1,14 +1,19 @@
 <section class="assistant-data-ref" aria-labelledby="assistant-data-ref-title">
-  <h2 id="assistant-data-ref-title" class="assistant-data-ref__title">Données de référence (démo)</h2>
-  <p class="assistant-data-ref__intro">
-    Les réponses de l’agent s’appuient sur ces tables. Compare ce que dit l’IA avec les lignes ci-dessous.
-  </p>
+  <header class="assistant-data-ref__header">
+    <h2 id="assistant-data-ref-title" class="assistant-data-ref__title">Données de référence (démo)</h2>
+    <p class="assistant-data-ref__intro">
+      L’agent lit PostgreSQL comme un collègue métier : voici les deux blocs utiles pour vérifier ses réponses.
+    </p>
+  </header>
 
   <div class="assistant-data-ref__grid">
-    <div class="assistant-data-ref__col">
-      <h3 class="assistant-data-ref__subtitle">Catalogue</h3>
+    <div class="assistant-data-ref__panel assistant-data-ref__panel--catalog">
+      <div class="assistant-data-ref__panel-head">
+        <h3 class="assistant-data-ref__subtitle">Catalogue produits</h3>
+        <p class="assistant-data-ref__panel-hint">Prix, stock calculé, tags style — ce que l’IA cite pour le merchandising.</p>
+      </div>
       <div class="assistant-data-ref__table-wrap">
-        <table class="assistant-data-ref__table">
+        <table class="assistant-data-ref__table assistant-data-ref__table--catalog">
           <thead>
             <tr>
               <th>SKU</th>
@@ -24,18 +29,41 @@
           <tbody>
             <% @catalog_products.each do |p| %>
               <tr>
-                <td><code><%= p.sku %></code></td>
+                <td><code class="assistant-data-ref__code"><%= p.sku %></code></td>
                 <td><%= p.name %></td>
-                <td><%= p.category %></td>
-                <td><%= sprintf("%0.2f €", p.price_euros) %></td>
-                <td><%= p.stock_quantity %></td>
-                <td><%= catalog_stock_label(p.stock_status) %></td>
-                <td class="assistant-data-ref__tags"><%= p.style_tags %></td>
+                <td><span class="assistant-data-ref__category-pill"><%= p.category %></span></td>
+                <td class="assistant-data-ref__num"><%= sprintf("%0.2f €", p.price_euros) %></td>
+                <td class="assistant-data-ref__num"><%= p.stock_quantity %></td>
+                <td>
+                  <span class="assistant-data-ref__badge assistant-data-ref__badge--compact assistant-data-ref__badge--stock assistant-data-ref__badge--stock-<%= p.stock_status %>"><%= catalog_stock_label(p.stock_status) %></span>
+                </td>
+                <td class="assistant-data-ref__tags-cell">
+                  <% tags = catalog_style_tag_tokens(p.style_tags) %>
+                  <% if tags.any? %>
+                    <div class="assistant-data-ref__tag-list" role="list">
+                      <% tags.each do |tag| %>
+                        <span class="assistant-data-ref__tag-pill" role="listitem"><%= tag %></span>
+                      <% end %>
+                    </div>
+                  <% else %>
+                    <span class="assistant-data-ref__tag-empty">—</span>
+                  <% end %>
+                </td>
                 <% if catalog_crud_enabled? %>
-                  <td>
-                    <%= button_to "Retirer", assistant_catalog_product_path(p), method: :delete,
-                        class: "assistant-data-ref__btn-danger",
-                        form: { data: { turbo_confirm: catalog_product_delete_confirm_message(p) } } %>
+                  <td class="assistant-data-ref__action-cell">
+                    <%= button_to assistant_catalog_product_path(p),
+                          method: :delete,
+                          class: "assistant-data-ref__btn-remove",
+                          form: {
+                            class: "assistant-data-ref__delete-form",
+                            data: { turbo_confirm: catalog_product_delete_confirm_message(p) }
+                          },
+                          title: "Retirer du catalogue",
+                          aria: { label: "Retirer #{p.name} du catalogue" } do %>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                        <path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 1h6a2 2 0 002-1l1-12M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2"/>
+                      </svg>
+                    <% end %>
                   </td>
                 <% end %>
               </tr>
@@ -45,10 +73,13 @@
       </div>
     </div>
 
-    <div class="assistant-data-ref__col">
-      <h3 class="assistant-data-ref__subtitle">Commandes démo</h3>
+    <div class="assistant-data-ref__panel assistant-data-ref__panel--orders">
+      <div class="assistant-data-ref__panel-head">
+        <h3 class="assistant-data-ref__subtitle">Commandes démo</h3>
+        <p class="assistant-data-ref__panel-hint">Suivi, transporteur, lignes — pour les questions SAV et logistique.</p>
+      </div>
       <div class="assistant-data-ref__table-wrap">
-        <table class="assistant-data-ref__table">
+        <table class="assistant-data-ref__table assistant-data-ref__table--orders">
           <thead>
             <tr>
               <th>N°</th>
@@ -63,8 +94,10 @@
           <tbody>
             <% @demo_orders.each do |o| %>
               <tr>
-                <td><code><%= o.order_number %></code></td>
-                <td><%= o.status %></td>
+                <td><code class="assistant-data-ref__code"><%= o.order_number %></code></td>
+                <td>
+                  <span class="assistant-data-ref__badge assistant-data-ref__badge--compact assistant-data-ref__badge--order assistant-data-ref__badge--order-<%= demo_order_status_modifier(o.status) %>"><%= o.status %></span>
+                </td>
                 <td><%= o.carrier %></td>
                 <td><%= o.tracking_number %></td>
                 <td><%= o.eta&.strftime("%Y-%m-%d") %></td>
@@ -83,17 +116,22 @@
       <div class="assistant-data-ref__form-wrap">
         <h3 class="assistant-data-ref__form-title">Ajouter un article</h3>
         <%= form_with model: @catalog_product, url: assistant_catalog_products_path, local: true, class: "assistant-data-ref__form" do |f| %>
-          <div class="assistant-data-ref__field">
-            <%= f.label :sku, "SKU" %>
-            <%= f.text_field :sku, required: true, autocomplete: "off" %>
-          </div>
+          <p class="assistant-data-ref__field-hint">Le <strong>SKU</strong> est généré automatiquement à partir de la catégorie.</p>
           <div class="assistant-data-ref__field">
             <%= f.label :name, "Nom" %>
             <%= f.text_field :name, required: true %>
           </div>
           <div class="assistant-data-ref__field">
             <%= f.label :category, "Catégorie" %>
-            <%= f.text_field :category, required: true, placeholder: "Chaussures" %>
+            <% if @catalog_categories.any? %>
+              <%= f.select :category,
+                    @catalog_categories.map { |c| [ c, c ] },
+                    { include_blank: "Choisir…" },
+                    required: true,
+                    class: "assistant-data-ref__select" %>
+            <% else %>
+              <p class="assistant-data-ref__field-hint">Aucune catégorie en base : exécute les seeds ou ajoute un produit autrement pour alimenter la liste.</p>
+            <% end %>
           </div>
           <div class="assistant-data-ref__field">
             <%= label_tag "catalog_product_price_euros", "Prix (€)" %>
@@ -108,15 +146,18 @@
             <%= f.text_field :style_tags %>
           </div>
           <div class="assistant-data-ref__field">
-            <%= f.label :week_revenue_cents, "CA semaine (centimes)" %>
-            <%= f.number_field :week_revenue_cents, min: 0 %>
+            <%= label_tag "catalog_product_week_revenue_euros", "CA semaine (€)" %>
+            <%= text_field_tag "catalog_product[week_revenue_euros]", "", placeholder: "0 ou 150,50" %>
           </div>
           <div class="assistant-data-ref__field">
             <%= f.label :week_units, "Unités vendues / semaine" %>
             <%= f.number_field :week_units, min: 0 %>
           </div>
           <div class="assistant-data-ref__form-actions">
-            <%= f.submit "Ajouter au catalogue", class: "assistant-data-ref__submit" %>
+            <%= f.submit "Ajouter au catalogue",
+                  class: "assistant-data-ref__submit",
+                  disabled: @catalog_categories.empty?,
+                  title: (@catalog_categories.empty? ? "Charge d’abord le catalogue (seeds) pour avoir des catégories." : nil) %>
           </div>
         <% end %>
       </div>
@@ -136,21 +177,23 @@
             <%= label_tag "demo_order_quantity", "Quantité" %>
             <%= number_field_tag "demo_order[quantity]", 1, min: 1, required: true %>
           </div>
-          <div class="assistant-data-ref__field">
-            <%= f.label :order_number, "N° commande (optionnel)" %>
-            <%= f.text_field :order_number, placeholder: "ORD-2025-0001" %>
-          </div>
+          <p class="assistant-data-ref__field-hint">Le <strong>n° de commande</strong> est généré automatiquement (ex. ORD-2025-1234).</p>
           <div class="assistant-data-ref__field">
             <%= f.label :carrier, "Transporteur" %>
-            <%= f.text_field :carrier, placeholder: "Colissimo" %>
+            <%= f.select :carrier,
+                  DemoOrder::KNOWN_CARRIERS.map { |c| [ c, c ] },
+                  {},
+                  required: true,
+                  class: "assistant-data-ref__select" %>
           </div>
-          <div class="assistant-data-ref__field">
-            <%= f.label :tracking_number, "Suivi" %>
-            <%= f.text_field :tracking_number %>
-          </div>
+          <p class="assistant-data-ref__field-hint">Le numéro de suivi est généré automatiquement selon le transporteur.</p>
           <div class="assistant-data-ref__field">
             <%= f.label :status, "Statut" %>
-            <%= f.text_field :status, value: f.object.status.presence || "expedie" %>
+            <%= f.select :status,
+                  @demo_order_statuses.map { |s| [ s, s ] },
+                  {},
+                  required: true,
+                  class: "assistant-data-ref__select" %>
           </div>
           <div class="assistant-data-ref__field">
             <%= f.label :eta, "ETA" %>

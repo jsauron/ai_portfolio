@@ -16,7 +16,7 @@ const CRITERES = [
 
 const SOLUTIONS = [
   {
-    id: "oro", name: "OroCommerce", tagline: "Natif B2B — partenaire ekino",
+    id: "oro", name: "OroCommerce", tagline: "Natif B2B — open source",
     tags: ["b2b", "partenaire"],
     scores: { b2b: 5, erp_crm: 4, pim: 4, tco: 3, roadmap: 4, refs: 4 },
     note: "Solution la plus mature nativement pour le B2B. Gestion des comptes, tarifs, workflow et devis intégrés de base. Connecteurs Sage X3 disponibles. Courbe d'apprentissage plus élevée mais ROI maximal sur des projets B2B complexes."
@@ -134,7 +134,7 @@ function updateStepUI(active) {
 }
 
 async function callClaudeAPI(ctx) {
-  const res = await fetch("/framing/ekino_reco", {
+  const res = await fetch("/framing/benchmark_reco", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -331,8 +331,8 @@ function exportResults() {
   window.print();
 }
 
-function bindEkinoUi() {
-  const root = document.querySelector(".ekino-benchmark");
+function bindCadrageBenchmarkUi() {
+  const root = document.querySelector(".cadrage-benchmark");
   if (!root) return;
 
   const launch = document.getElementById("btnLaunch");
@@ -363,15 +363,15 @@ function bindEkinoUi() {
   }
 }
 
-function initEkinoBenchmark() {
-  if (!document.querySelector(".ekino-benchmark")) return;
+function initCadrageBenchmark() {
+  if (!document.querySelector(".cadrage-benchmark")) return;
   initBesoins();
   initSliders();
   initPim();
   updateStepUI(1);
-  bindEkinoUi();
+  bindCadrageBenchmarkUi();
 }
 
-document.addEventListener("turbo:load", initEkinoBenchmark);
-document.addEventListener("DOMContentLoaded", initEkinoBenchmark);
-if (document.readyState !== "loading") initEkinoBenchmark();
+document.addEventListener("turbo:load", initCadrageBenchmark);
+document.addEventListener("DOMContentLoaded", initCadrageBenchmark);
+if (document.readyState !== "loading") initCadrageBenchmark();

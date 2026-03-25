@@ -83,11 +83,16 @@
     background: $gradient-main;
     color: $white;
     box-shadow: $shadow-neuro;
-    transition: opacity 0.2s;
+    transition:
+      opacity 0.2s,
+      background 0.22s ease,
+      background-image 0.22s ease;
 
     &:hover {
-      opacity: 0.85;
+      opacity: 1;
       color: $white;
+      background: $gradient-site-button-hover;
+      background-image: $gradient-site-button-hover;
     }
   }
 }

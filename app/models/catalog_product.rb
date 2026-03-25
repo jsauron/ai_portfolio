@@ -10,6 +10,7 @@ class CatalogProduct < ApplicationRecord
   validates :name, :category, presence: true
   validates :price_cents, :stock_quantity, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
+  before_validation :generate_sku, on: :create
   before_validation :sync_stock_status_from_quantity
 
   def price_euros
@@ -21,7 +22,25 @@ class CatalogProduct < ApplicationRecord
     save! if stock_status_changed?
   end
 
+  def self.distinct_categories
+    distinct.order(:category).pluck(:category).compact_blank.uniq
+  end
+
   private
+
+  def generate_sku
+    return if sku.present?
+    return if category.blank?
+
+    base = category.to_s.parameterize.split("-").map { |s| s[0, 2].to_s.upcase }.join
+    base = "PR" if base.blank?
+    base = base[0, 6]
+
+    loop do
+      self.sku = "#{base}-#{SecureRandom.alphanumeric(3).upcase}"
+      break unless CatalogProduct.exists?(sku: sku)
+    end
+  end
 
   def purge_orders_without_lines
     DemoOrder.where.missing(:demo_order_items).delete_all

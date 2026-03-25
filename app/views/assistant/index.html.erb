@@ -1,6 +1,9 @@
 <% content_for :title, "Assistant IA e-commerce · Agent métier" %>
 <% content_for :head do %>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <%# Feuille dédiée : styles BDD + formulaires (évite le cache du seul bundle application) %>
+  <%= stylesheet_link_tag "assistant_data_ref", "data-turbo-track": "reload" %>
+  <meta name="turbo-cache-control" content="no-cache">
 <% end %>
 
 <% content_for :ia_hero do %>
@@ -12,7 +15,7 @@
 <% end %>
 <%= render "shared/ia_hero" %>
 
-<section class="assistant-page">
+<section class="assistant-page" data-turbo-cache="false">
   <div class="assistant-card">
     <div class="assistant-quick-actions">
       <button type="button" data-quick-message="Où est ma commande ORD-2024-1042 ?">Suivi commande</button>
@@ -83,18 +86,6 @@
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(-MAX_MESSAGES)));
   }
 
-  function loadHistory() {
-    try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const items = JSON.parse(raw);
-      if (!Array.isArray(items)) return;
-      items.forEach(({ sender, text }) => {
-        if (sender === "Vous" || sender === "IA") renderBubble(sender, text);
-      });
-    } catch (e) {}
-  }
-
   function addMessage(sender, text) {
     renderBubble(sender, text);
     persistHistory();
@@ -150,7 +141,7 @@
     sendMessage();
   }
 
-  loadHistory();
+  sessionStorage.removeItem(STORAGE_KEY);
 
   quickButtons.forEach((button) => {
     button.addEventListener("click", () => sendQuickMessage(button.dataset.quickMessage));

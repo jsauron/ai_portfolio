@@ -111,10 +111,15 @@
   background: $gradient-main;
   box-shadow: $shadow-neuro;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition:
+    opacity 0.2s,
+    background 0.22s ease,
+    background-image 0.22s ease;
 
   &:hover {
-    opacity: 0.85;
+    opacity: 1;
+    background: $gradient-site-button-hover;
+    background-image: $gradient-site-button-hover;
   }
 
   &:disabled {

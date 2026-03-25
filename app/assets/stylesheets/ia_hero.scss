@@ -7,6 +7,12 @@ $ia-grad-text: linear-gradient(135deg, #4f6fe8, #8b5cf6, #ec4899);
   color: #0b1d3a;
   box-sizing: border-box;
 
+  &--tools {
+    width: 100%;
+    padding-top: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
   *,
   *::before,
   *::after {

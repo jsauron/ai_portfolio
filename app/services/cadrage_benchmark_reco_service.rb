@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Recommandation textuelle (Claude) pour le benchmark ekino — prompt aligné sur la démo HTML.
-class EkinoBenchmarkRecoService
+# Recommandation textuelle (Claude) pour le benchmark de cadrage B2B — prompt aligné sur l’UI.
+class CadrageBenchmarkRecoService
   def self.call(context)
     new(context).call
   end
@@ -41,7 +41,7 @@ class EkinoBenchmarkRecoService
     s2 = scores[2].is_a?(Hash) ? scores[2] : {}
 
     <<~PROMPT.strip
-      Tu es un expert e-commerce B2B chez ekino, une agence digitale partenaire de #{top_name}.
+      Tu es un expert e-commerce B2B. Tu rédiges une synthèse pour le sponsor projet, en tenant compte que la solution prioritaire retenue par le scoring est #{top_name}.
 
       Contexte client :
       - Secteur : #{c[:secteur]}, CA #{c[:ca]}, #{c[:pctDigital]}% du CA en ligne

@@ -102,8 +102,15 @@
   cursor: pointer;
   font-size: 0.85rem;
 
+  transition:
+    opacity 0.2s,
+    background 0.22s ease,
+    background-image 0.22s ease;
+
   &:hover:not(:disabled) {
-    opacity: 0.9;
+    opacity: 1;
+    background: $gradient-site-button-hover;
+    background-image: $gradient-site-button-hover;
   }
 
   &:disabled {

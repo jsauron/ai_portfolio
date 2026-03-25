@@ -15,7 +15,7 @@ Rails.application.routes.draw do
 
   get "/cadrage-ecommerce", to: "framing#show", as: :cadrage_ecommerce
   post "/framing/analyze", to: "framing#analyze", as: :framing_analyze
-  post "/framing/ekino_reco", to: "framing#ekino_reco", as: :framing_ekino_reco
+  post "/framing/benchmark_reco", to: "framing#benchmark_reco", as: :framing_benchmark_reco
 
   get "/experiences", to: "pages#experiences"
   get "/contact", to: "pages#contact"

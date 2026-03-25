@@ -2,10 +2,16 @@ class AssistantController < ApplicationController
   helper_method :catalog_crud_enabled?
 
   def index
+    session.delete(:assistant_catalog_ctx)
     @catalog_products = CatalogProduct.order(:category, :name)
     @demo_orders = DemoOrder.includes(demo_order_items: :catalog_product).order(created_at: :desc)
+    @catalog_categories = CatalogProduct.distinct_categories
     @catalog_product = CatalogProduct.new
-    @demo_order = DemoOrder.new
+    @demo_order_statuses = DemoOrder.distinct_statuses
+    @demo_order = DemoOrder.new(
+      carrier: DemoOrder::KNOWN_CARRIERS.first,
+      status: @demo_order_statuses.first
+    )
   end
 
   def create_catalog_product
@@ -16,9 +22,15 @@ class AssistantController < ApplicationController
     attrs = catalog_product_params.to_h
     price_euros = params.dig(:catalog_product, :price_euros).to_s.tr(",", ".").to_f
     attrs[:price_cents] = (price_euros * 100).round
-    attrs[:week_revenue_cents] ||= 0
+    week_ca_euros = params.dig(:catalog_product, :week_revenue_euros).to_s.tr(",", ".").to_f
+    attrs[:week_revenue_cents] = (week_ca_euros * 100).round
     attrs[:week_units] ||= 0
     attrs[:conversion_rate] ||= 0
+
+    cats = CatalogProduct.distinct_categories
+    if cats.any? && attrs[:category].present? && !cats.include?(attrs[:category])
+      redirect_to assistant_path, alert: "Choisis une catégorie parmi celles du catalogue." and return
+    end
 
     @catalog_product = CatalogProduct.new(attrs)
 
@@ -59,12 +71,20 @@ class AssistantController < ApplicationController
       redirect_to assistant_path, alert: "Stock insuffisant pour #{product.sku} (#{product.stock_quantity} dispo)." and return
     end
 
+    attrs = demo_order_params.to_h
+    allowed_statuses = DemoOrder.distinct_statuses
+    if attrs[:status].present? && !allowed_statuses.include?(attrs[:status])
+      redirect_to assistant_path, alert: "Statut de commande invalide." and return
+    end
+
+    order_number = nil
     DemoOrder.transaction do
-      order = DemoOrder.new(demo_order_params)
+      order = DemoOrder.new(attrs)
       order.save!
+      order_number = order.order_number
       DemoOrderItem.create!(demo_order: order, catalog_product: product, quantity: qty)
     end
-    redirect_to assistant_path, notice: "Commande de démo créée."
+    redirect_to assistant_path, notice: "Commande #{order_number} créée."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to assistant_path, alert: e.record.errors.full_messages.to_sentence
   end
@@ -177,10 +197,9 @@ class AssistantController < ApplicationController
 
   def catalog_product_params
     h = params.require(:catalog_product).permit(
-      :sku, :name, :category, :stock_quantity, :style_tags,
-      :week_revenue_cents, :week_units, :conversion_rate
+      :name, :category, :stock_quantity, :style_tags,
+      :week_units, :conversion_rate
     )
-    h[:week_revenue_cents] = h[:week_revenue_cents].presence&.to_i || 0
     h[:week_units] = h[:week_units].presence&.to_i || 0
     h[:conversion_rate] = h[:conversion_rate].presence&.to_f || 0
     h
@@ -188,7 +207,7 @@ class AssistantController < ApplicationController
 
   def demo_order_params
     params.require(:demo_order).permit(
-      :order_number, :carrier, :tracking_number, :status, :eta, :destination_city
+      :carrier, :status, :eta, :destination_city
     )
   end
 end
