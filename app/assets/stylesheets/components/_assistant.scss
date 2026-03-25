@@ -96,7 +96,7 @@
 
 .assistant-message__bubble {
   margin: 0;
-  width: 80%;
+  width: fit-content;
   max-width: 520px;
   border-radius: $radius-md;
   padding: 10px 12px;

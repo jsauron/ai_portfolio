@@ -1,10 +1,9 @@
 //= link_tree ../images
 //= link_tree ../stylesheets
-//= link application.scss
+//= link application.css
 //= link cadrage_benchmark.css
 //= link assistant_data_ref.css
 //= link application.js
-//= link framing_benchmark.js
 //= link cadrage_benchmark.js
 //= link controllers/application.js
 //= link controllers/hello_controller.js

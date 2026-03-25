@@ -1,7 +1,6 @@
 @import "../variables";
 
 .hero {
-  min-height: 80vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -33,6 +32,6 @@
     @include cta-button;
   }
 }
-
 @import "projects";
 @import "../home_showcase_demo";
+
