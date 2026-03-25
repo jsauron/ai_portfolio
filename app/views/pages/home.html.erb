@@ -37,7 +37,7 @@
               <span class="home-demo-panel__label">Benchmark · démo</span>
             </div>
             <div class="home-demo-panel__body home-demo-panel__body--bars">
-              <div class="home-framing-bars">
+              <div class="home-framing-bars" id="home-benchmark-demo">
                 <div class="home-framing-bars__row"><span>OroCommerce</span><span class="home-framing-bars__bar home-framing-bars__bar--a"></span></div>
                 <div class="home-framing-bars__row"><span>BigCommerce B2B</span><span class="home-framing-bars__bar home-framing-bars__bar--b"></span></div>
                 <div class="home-framing-bars__row"><span>Shopify Plus</span><span class="home-framing-bars__bar home-framing-bars__bar--c"></span></div>
@@ -81,14 +81,14 @@
               <span class="home-demo-panel__dot"></span>
               <span class="home-demo-panel__label">Agent · démo</span>
             </div>
-            <div class="home-demo-panel__body home-demo-panel__body--chat">
-              <div class="home-demo-panel__bubble home-demo-panel__bubble--user home-demo-panel__bubble--t0">
+            <div class="home-demo-panel__body home-demo-panel__body--chat" id="home-agent-demo-chat">
+              <div class="home-demo-panel__bubble home-demo-panel__bubble--user home-demo-panel__bubble--t0" style="background-color:#4f46e5;background-image:linear-gradient(90deg,#4f46e5 0%,#7c3aed 45%,#ec4899 100%);color:#fff;">
                 <span>Où est ma commande ORD-2024-1042 ?</span>
               </div>
               <div class="home-demo-panel__bubble home-demo-panel__bubble--ai home-demo-panel__bubble--t1">
                 <span>Statut expédié — Colissimo — suivi FR883920184…</span>
               </div>
-              <div class="home-demo-panel__bubble home-demo-panel__bubble--user home-demo-panel__bubble--t2">
+              <div class="home-demo-panel__bubble home-demo-panel__bubble--user home-demo-panel__bubble--t2" style="background-color:#4f46e5;background-image:linear-gradient(90deg,#4f46e5 0%,#7c3aed 45%,#ec4899 100%);color:#fff;">
                 <span>Chaussures running, moins de 70 € ?</span>
               </div>
               <div class="home-demo-panel__typing" aria-hidden="true">
@@ -103,3 +103,225 @@
     </div>
   </div>
 </section>
+
+<%# Fin de page : priorité sur tailwind/application — démo benchmark + bulles agent %>
+<style id="home-homepage-demo-styles">
+  /* Barres scoring benchmark : une seule anim (pulse + reflet), boucle infinie */
+  #home-benchmark-demo .home-framing-bars__bar {
+    display: block !important;
+    height: 9px !important;
+    border-radius: 5px !important;
+    transform-origin: left center !important;
+    background: linear-gradient(
+      90deg,
+      rgba(79, 111, 232, 0.92) 0%,
+      rgba(168, 85, 247, 0.95) 45%,
+      rgba(99, 102, 241, 0.88) 100%
+    ) !important;
+    background-size: 220% 100% !important;
+    background-repeat: no-repeat !important;
+    animation: home-benchmark-bar-live 2.05s ease-in-out infinite !important;
+  }
+
+  #home-benchmark-demo .home-framing-bars__bar--a {
+    width: 92% !important;
+    animation-delay: 0s !important;
+  }
+
+  #home-benchmark-demo .home-framing-bars__bar--b {
+    width: 78% !important;
+    animation-delay: 0.2s !important;
+  }
+
+  #home-benchmark-demo .home-framing-bars__bar--c {
+    width: 65% !important;
+    animation-delay: 0.4s !important;
+  }
+
+  @keyframes home-benchmark-bar-live {
+    0%,
+    100% {
+      transform: scaleX(0.78);
+      opacity: 0.72;
+      background-position: 0% 50%;
+    }
+
+    50% {
+      transform: scaleX(1);
+      opacity: 1;
+      background-position: 100% 50%;
+    }
+  }
+
+  #home-agent-demo-chat .home-demo-panel__bubble.home-demo-panel__bubble--user {
+    background-color: #4f46e5 !important;
+    background-image: linear-gradient(90deg, #4f46e5 0%, #7c3aed 45%, #ec4899 100%) !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    box-shadow: 0 6px 22px rgba(79, 70, 229, 0.45) !important;
+  }
+
+  /* Chat agent : entrées douces (glissement), fil visible ensemble, reset en fin de cycle uniquement */
+  #home-agent-demo-chat .home-demo-panel__bubble.home-demo-panel__bubble--user.home-demo-panel__bubble--t0 {
+    animation: home-agent-demo-user-a 8s ease-out infinite !important;
+    animation-fill-mode: none !important;
+  }
+
+  #home-agent-demo-chat .home-demo-panel__bubble.home-demo-panel__bubble--ai.home-demo-panel__bubble--t1 {
+    animation: home-agent-demo-ai 8s ease-out infinite !important;
+    animation-fill-mode: none !important;
+  }
+
+  #home-agent-demo-chat .home-demo-panel__bubble.home-demo-panel__bubble--user.home-demo-panel__bubble--t2 {
+    animation: home-agent-demo-user-b 8s ease-out infinite !important;
+    animation-fill-mode: none !important;
+  }
+
+  #home-agent-demo-chat .home-demo-panel__typing {
+    animation: home-agent-demo-typing 8s ease-out infinite !important;
+    animation-fill-mode: none !important;
+  }
+
+  #home-agent-demo-chat .home-demo-panel__typing-dot {
+    animation: home-agent-demo-dot 0.55s ease-in-out infinite !important;
+  }
+
+  #home-agent-demo-chat .home-demo-panel__typing-dot:nth-child(1) {
+    animation-delay: 0s !important;
+  }
+
+  #home-agent-demo-chat .home-demo-panel__typing-dot:nth-child(2) {
+    animation-delay: 0.12s !important;
+  }
+
+  #home-agent-demo-chat .home-demo-panel__typing-dot:nth-child(3) {
+    animation-delay: 0.24s !important;
+  }
+
+  @keyframes home-agent-demo-user-a {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate3d(10px, 6px, 0) scale(0.98);
+    }
+    4% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    6%,
+    84% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    88%,
+    99% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes home-agent-demo-ai {
+    0%,
+    11%,
+    100% {
+      opacity: 0;
+      transform: translate3d(-10px, 6px, 0) scale(0.98);
+    }
+    15% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    17%,
+    84% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    88%,
+    99% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes home-agent-demo-user-b {
+    0%,
+    31%,
+    100% {
+      opacity: 0;
+      transform: translate3d(10px, 6px, 0) scale(0.98);
+    }
+    36% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    38%,
+    84% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    88%,
+    99% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes home-agent-demo-typing {
+    0%,
+    46%,
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 5px, 0);
+    }
+    51% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    53%,
+    76% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    80%,
+    99% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes home-agent-demo-dot {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      opacity: 0.95;
+      transform: translate3d(0, -3px, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #home-benchmark-demo .home-framing-bars__bar {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: scaleX(1) !important;
+      background-position: 0% 50% !important;
+    }
+
+    #home-agent-demo-chat .home-demo-panel__bubble {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    #home-agent-demo-chat .home-demo-panel__typing,
+    #home-agent-demo-chat .home-demo-panel__typing-dot {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
