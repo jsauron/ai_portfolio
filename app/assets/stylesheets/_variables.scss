@@ -6,8 +6,21 @@ $text-muted:   #888888;
 $lilas:        rgba(160, 148, 220, 0.4);
 $border-lilas: rgba(200, 190, 230, 0.4);
 
-// Dégradé favicon/boutons
+// Dégradé favicon / surfaces claires (assistant, footer, etc.)
 $gradient-main: linear-gradient(135deg, #dce8ff, #e8d6ff);
+
+// Boutons CTA (@include cta-button) : indigo → violet
+$gradient-cta: linear-gradient(
+  135deg,
+  #3730a3 0%,
+  #5b21b6 42%,
+  #6d28d9 78%,
+  #7c3aed 100%
+);
+
+$shadow-cta:
+  0 1px 0 rgba(255, 255, 255, 0.14) inset,
+  0 10px 28px rgba(55, 48, 163, 0.38);
 
 // Ombre neumorphique
 $shadow-neuro:
@@ -36,14 +49,16 @@ $letter-nav:   0.06em;
   color: $white;
   padding: 14px 36px;
   border-radius: $radius-md;
-  background: $gradient-main;
-  box-shadow: $shadow-neuro;
+  background: $gradient-cta;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: $shadow-cta;
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: filter 0.2s ease, opacity 0.2s ease;
 
   &:hover {
-    opacity: 0.88;
+    opacity: 1;
+    filter: brightness(1.07);
     color: $white;
   }
 }

@@ -75,7 +75,7 @@ class BusinessAssistantTools
       scope = CatalogProduct.all
 
       unless generic_catalog_only?(text)
-        if text.match?(/\b(chaussures?|baskets?)\b/i)
+        if text.match?(/\b(chaussures?|baskets?|paires?)\b/i) || text.match?(/\bpaire\s+de\b/i)
           scope = scope.where("category ILIKE ?", "%chaussure%")
         elsif shoes_or_running_intent?(text) || running_intent?(text)
           scope = scope.where(
@@ -111,7 +111,7 @@ class BusinessAssistantTools
         return "Aucun produit ne correspond à ces critères#{label_txt} (démo)."
       end
 
-      intro = "Résultat filtré (démo)#{label_txt} · chaussures / running :\n"
+      intro = "Voici les articles du catalogue (démo)#{label_txt} :\n"
       intro + rows.map { |p| format_product_line(p) }.join("\n")
     end
 
@@ -136,24 +136,94 @@ class BusinessAssistantTools
     # Réponse LLM + exécution TOOL: ou heuristiques
     def enhance(user_message:, merged_message:, ai_reply:)
       reply = ai_reply.to_s
-      if (m = TOOL_LINE.match(reply))
-        name = m[1]
-        arg = m[2].to_s.strip.gsub(/^["']|["']$/, "")
-        body = run_tool(name, arg)
-        prefix = reply.sub(TOOL_LINE, "").strip
-        out = [ prefix.presence, body ].compact.join("\n\n")
-        return sanitize_plain_reply(out)
+      u = user_message.to_s.strip
+
+      if social_conversation_only?(u)
+        text_only = reply.gsub(TOOL_LINE, "").strip
+        return sanitize_plain_reply(text_only) if text_only.present?
+
+        return sanitize_plain_reply(
+          "Très bien, merci ! Je suis là pour t’aider à trouver un article ou une info commande quand tu veux."
+        )
       end
 
-      heuristic = heuristic_tool(merged_message)
+      merged = normalize_typos(merged_message.to_s)
+      tools = reply.scan(TOOL_LINE)
+
+      if tools.any?
+        pair = pick_tool_pair(tools, merged)
+        if pair
+          name, arg = pair
+          arg = arg.to_s.strip.gsub(/^["']|["']$/, "")
+          body = run_tool(name, arg)
+          return sanitize_plain_reply(body) if catalog_reply_only?(name, merged)
+
+          prefix = reply.gsub(TOOL_LINE, "").strip
+          out = [ prefix.presence, body ].compact.join("\n\n")
+          return sanitize_plain_reply(out)
+        end
+      end
+
+      heuristic = heuristic_tool(merged)
       if heuristic
         body = run_tool(heuristic[:name], heuristic[:arg])
+        return sanitize_plain_reply(body) if catalog_reply_only?(heuristic[:name], merged)
+
         base = sanitize_plain_reply(reply)
         join = base.present? ? "#{base}\n\n#{body}" : body
         return sanitize_plain_reply(join)
       end
 
       sanitize_plain_reply(reply)
+    end
+
+    def catalog_reply_only?(tool_name, merged_message)
+      tool_name.to_s.downcase == "catalog_search" && catalog_search_intent?(merged_message)
+    end
+
+    # Plusieurs lignes TOOL: possibles dans la réponse du LLM : choisir selon l'intention réelle.
+    def pick_tool_pair(tools, merged_message)
+      return nil if tools.blank?
+
+      m = normalize_typos(merged_message.to_s)
+      downed = tools.map { |n, a| [ n.downcase, a.to_s.strip.gsub(/^["']|["']$/, "") ] }
+
+      if (num = m[/\bORD-\d{4}-\d+\b/i])
+        found = downed.find { |(n, _)| n == "order_status" }
+        return found if found
+
+        return nil
+      end
+
+      if catalog_search_intent?(m)
+        found = downed.find { |(n, _)| n == "catalog_search" }
+        return found if found
+
+        return nil
+      end
+
+      if m.match?(/\brupture\b|ruptures?\b|stock\s*(faible|limité)|en\s+rupture/i) && m.length < 400
+        found = downed.find { |(n, _)| n == "stock_outages" }
+        return found if found
+      end
+
+      if m.match?(/\b(top|performance|meilleurs?|ventes?)\b.*\b(semaine|semaine dernière)\b/i) ||
+         m.match?(/\b(ca|chiffre|chiffres)\b.*\bsemaine\b/i)
+        found = downed.find { |(n, _)| n == "weekly_top_products" }
+        return found if found
+      end
+
+      if outfit_intent?(m) && !shoes_budget_search?(m)
+        found = downed.find { |(n, _)| n == "outfit_recommendation" }
+        return found if found
+      end
+
+      if m.match?(/\bcatalogue\b|\bproduits?\s+disponibles\b/i) && m.length < 180
+        found = downed.find { |(n, _)| n == "catalog_products" }
+        return found if found
+      end
+
+      downed.first
     end
 
     def heuristic_tool(merged)
@@ -214,7 +284,8 @@ class BusinessAssistantTools
     end
 
     def shoes_or_running_intent?(t)
-      t.match?(/\b(chaussures?|baskets?|running|course|trail|jogging)\b/i)
+      t.match?(/\b(chaussures?|baskets?|running|course|trail|jogging|paires?)\b/i) ||
+        t.match?(/\bpaire\s+de\b/i)
     end
 
     def running_intent?(t)
@@ -286,6 +357,26 @@ class BusinessAssistantTools
     def price_refinement_message?(text)
       t = text.to_s
       t.match?(/\b(au[-\s]?dessus|à\s+partir|minimum|supérieur|moins\s+de|pas\s+plus|environ|autour)\b/i)
+    end
+
+    # Message court sans demande catalogue (évite de réinjecter l’ancien contexte prix / produit).
+    def social_conversation_only?(raw)
+      t = normalize_typos(raw.to_s.strip)
+      return false if t.blank? || t.length >= 120
+
+      return false if t.match?(/\b(chaussures?|baskets?|running|trail|jogging|catalogue|produits?|articles?|stock|rupture|commande|livraison|retour|échange|promo|réduction|code|panier|pointure|taille|couleur|sku)\b/i)
+      return false if t.match?(/\b(€|eur)\b/i)
+      return false if t.match?(/\d/)
+      return false if t.match?(/\bORD-\d/i)
+
+      t.match?(/\b(bonjour|salut|coucou|bonsoir|hey|hello|hi)\b/i) ||
+        t.match?(/\b(merci|merci\s+beaucoup|thanks|thank\s+you)\b/i) ||
+        t.match?(/ça\s+va|ca\s+va|comment\s+ça\s+va|comment\s+allez|vous\s+allez|tu\s+vas|vas[-\s]?tu|comment\s+tu\s+vas|ça\s+roule|ca\s+roule/i) ||
+        t.match?(/\bsinon\s+(ça\s+va|ca\s+va|tu\s+vas|vous\s+allez)\b/i) ||
+        t.match?(/\b(au\s+revoir|bye|à\s+bientôt|a\s+bientot|ciao)\b/i) ||
+        t.match?(/\A\s*(ok|d'accord|dac|parfait|super|génial|géniale|nickel|niquel)\s*!?\s*\z/i) ||
+        t.match?(/\A\s*(oui|non)\s*!?\s*\z/i) ||
+        t.match?(/\A\s*(et\s+vous|et\s+toi|et\s+tu)\s*\?*\s*\z/i)
     end
 
     private

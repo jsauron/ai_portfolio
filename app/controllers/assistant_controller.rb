@@ -112,6 +112,9 @@ class AssistantController < ApplicationController
     ctx = session[:assistant_catalog_ctx].to_s
     return r if ctx.blank?
 
+    # Salutations / politesse : ne pas recoller l’historique (sinon prix + produits restent actifs pour les heuristiques).
+    return r if short_followup?(r) && BusinessAssistantTools.social_conversation_only?(r)
+
     if short_followup?(r) && BusinessAssistantTools.price_refinement_message?(r)
       merged = "#{BusinessAssistantTools.strip_budget_phrases(ctx)} #{r}".squish
     elsif short_followup?(r)
@@ -132,11 +135,13 @@ class AssistantController < ApplicationController
 
   def business_agent_system_prompt
     <<~MSG
-      Tu es un agent e-commerce interne (copilote SAV, merchandising, analytics). Réponds en français.
-      Ne utilise pas de Markdown : pas d'étoiles, pas de backticks, pas de titres #.
+      Tu es un assistant shopping en ligne pour une boutique de démo : ton est cordial, clair et efficace (comme un vendeur accueillant en magasin). Réponds en français.
+      N'utilise pas de Markdown : pas d'étoiles, pas de backticks, pas de titres #.
+
+      Si l'utilisateur fait seulement une politesse, une salutation ou demande comment tu vas (« ça va », « tu vas bien », « merci », etc.) sans parler de produit, budget ou commande : réponds brièvement et naturellement, sans aucune ligne TOOL:.
 
       Base de démo branchée sur le catalogue, les stocks et les commandes fictives.
-      Quand tu dois interroger les données réelles, termine ta réponse par une ligne exacte du type :
+      Quand tu dois interroger les données réelles, termine ta réponse par une seule ligne exacte du type (jamais deux lignes TOOL: dans la même réponse) :
       TOOL:catalog_search(requête utilisateur)
       ou TOOL:order_status(ORD-2024-1042)
       ou TOOL:stock_outages()
@@ -144,7 +149,8 @@ class AssistantController < ApplicationController
       ou TOOL:outfit_recommendation()
       ou TOOL:catalog_products()
 
-      Pour une recherche de chaussures running avec budget (moins de X €, au-dessus de X €, autour de X €), utilise TOOL:catalog_search avec la phrase complète de l'utilisateur.
+      Pour une recherche produit (chaussures, running, « paire », budget en €), utilise uniquement TOOL:catalog_search avec la phrase complète de l'utilisateur — pas weekly_top_products.
+      weekly_top_products sert seulement si l'utilisateur demande explicitement les tops / performances / ventes de la semaine.
     MSG
   end
 
