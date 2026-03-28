@@ -29,7 +29,7 @@ module AssistantHelper
       "Retirer ce produit du catalogue ?"
     else
       nums = lines.map { |li| li.demo_order.order_number }.uniq.join(", ")
-      "Ce produit figure sur #{lines.size} ligne(s) de commande (#{nums}). Les stocks seront réintégrés et les commandes vides supprimées. Continuer ?"
+      "Ce produit figure sur #{lines.size} ligne(s) de commande (#{nums}). Les stocks seront modifiés et les commandes vides supprimées. Continuer ?"
     end
   end
 end
