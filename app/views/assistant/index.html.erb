@@ -126,7 +126,8 @@
         return;
       }
 
-      addMessage("IA", data.reply || "Je n'ai pas pu repondre pour le moment.");
+      addMessage("IA", data.reply || "Je n'ai pas pu répondre pour le moment.");
+      
     } catch (error) {
       addMessage("IA", "Une erreur est survenue. Reessaie dans quelques secondes.");
     } finally {

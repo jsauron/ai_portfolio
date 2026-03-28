@@ -91,6 +91,38 @@ class AssistantController < ApplicationController
 
   def chat
     user_input = params[:message].presence || params.dig(:assistant, :message).to_s.strip
+
+    message = params[:message].to_s.downcase
+
+    # Détection commandes simples pour l’IA
+    if message =~ /tenue.*(running|trail)/
+      tags = message.scan(/running|trail/).uniq
+      budget = {}
+  
+      # Extraction budget : "moins de 70 €", "plus de 30 €", "entre 30 et 70 €"
+      if message =~ /moins de (\d+)\s*€/
+        budget[:max] = $1.to_i
+      end
+      if message =~ /plus de (\d+)\s*€/
+        budget[:min] = $1.to_i
+      end
+      if message =~ /entre (\d+)\s*et\s*(\d+)\s*€/
+        budget[:min] = $1.to_i
+        budget[:max] = $2.to_i
+      end
+  
+      products = CatalogProduct.recommend_outfit(tags: tags, budget: budget)
+  
+      if products.any?
+        reply = products.map { |p| "#{p.sku} — #{p.name} (#{sprintf('%.2f €', p.price_euros)})" }.join("\n")
+      else
+        reply = "Aucun produit ne correspond à ces critères."
+      end
+  
+      render json: { reply: reply }
+      return
+    end
+
     if user_input.blank?
       return render json: { reply: "Message vide." }, status: :unprocessable_entity
     end
@@ -110,6 +142,18 @@ class AssistantController < ApplicationController
       update_assistant_session_context!(user_input, merged, final_reply)
 
       render json: { reply: final_reply }
+    rescue RubyLLM::UnauthorizedError, RubyLLM::ForbiddenError, RubyLLM::PaymentRequiredError => e
+      Rails.logger.error("[Assistant] LLM refusé (#{e.class}): #{e.message}")
+      final_reply = BusinessAssistantTools.enhance(
+        user_message: user_input,
+        merged_message: merged,
+        ai_reply: ""
+      )
+      if final_reply.blank?
+        final_reply = llm_auth_failure_hint(e)
+      end
+      update_assistant_session_context!(user_input, merged, final_reply) if final_reply.present?
+      render json: { reply: final_reply }, status: :ok
     rescue StandardError => e
       Rails.logger.error("[Assistant] #{e.class}: #{e.message}\n#{e.backtrace&.first(8)&.join("\n")}")
       msg = if Rails.env.development? || Rails.env.test?
@@ -123,6 +167,14 @@ class AssistantController < ApplicationController
 
   private
 
+  def llm_auth_failure_hint(error)
+    base = "L’API OpenAI a refusé l’accès (#{error.class.name.demodulize}). "
+    base += "Vérifie OPENAI_API_KEY (sans guillemets ni espace parasite), la facturation et les limites du projet sur https://platform.openai.com "
+    base += "et qu’OPENAI_API_BASE ne pointe pas vers un mauvais endpoint. "
+    base += "Si la clé a été exposée publiquement, régénère-en une nouvelle."
+    base
+  end
+
   def catalog_crud_enabled?
     Rails.env.development? || Rails.env.test? || ENV["ASSISTANT_CATALOG_CRUD"].to_s == "true"
   end
@@ -134,6 +186,9 @@ class AssistantController < ApplicationController
 
     # Salutations / politesse : ne pas recoller l’historique (sinon prix + produits restent actifs pour les heuristiques).
     return r if short_followup?(r) && BusinessAssistantTools.social_conversation_only?(r)
+
+    # Nouveau sujet (stocks, tops, catalogue…) : éviter qu’un ORD- resté en session prenne le pas.
+    return r if short_followup?(r) && BusinessAssistantTools.topic_switch_message?(r)
 
     if short_followup?(r) && BusinessAssistantTools.price_refinement_message?(r)
       merged = "#{BusinessAssistantTools.strip_budget_phrases(ctx)} #{r}".squish
@@ -170,6 +225,7 @@ class AssistantController < ApplicationController
       ou TOOL:catalog_products()
 
       Pour une recherche produit (chaussures, running, « paire », budget en €), utilise uniquement TOOL:catalog_search avec la phrase complète de l'utilisateur — pas weekly_top_products.
+      Avant la ligne TOOL:catalog_search, rédige toujours 2 à 4 phrases en français : accroche cordiale, reformule la demande (type de produit, usage, budget en € si présent), puis une courte transition du type « voici ce qui ressort du catalogue ». Ne te contente pas d'une seule ligne avant le TOOL:.
       weekly_top_products sert seulement si l'utilisateur demande explicitement les tops / performances / ventes de la semaine.
     MSG
   end

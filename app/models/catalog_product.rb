@@ -1,4 +1,6 @@
 class CatalogProduct < ApplicationRecord
+  include ProductFilter
+  
   has_many :demo_order_items, dependent: :destroy
   has_many :demo_orders, through: :demo_order_items
 
