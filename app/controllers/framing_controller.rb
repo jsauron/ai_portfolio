@@ -5,7 +5,7 @@ class FramingController < ApplicationController
   end
 
   def analyze
-    payload = parse_benchmark_payload
+    payload = benchmark_payload_params
     result = FramingBenchmarkService.analyze(payload)
     render json: result
   rescue StandardError => e
@@ -19,7 +19,7 @@ class FramingController < ApplicationController
       return
     end
 
-    ctx = parse_benchmark_reco_context
+    ctx = benchmark_reco_context_params
     result = CadrageBenchmarkRecoService.call(ctx)
     render json: result
   rescue StandardError => e
@@ -29,29 +29,22 @@ class FramingController < ApplicationController
 
   private
 
-  def parse_benchmark_reco_context
-    if params[:context].present?
-      return params[:context].to_unsafe_h.with_indifferent_access
-    end
-
-    raw =
-      if request.content_type.to_s.include?("application/json") && request.raw_post.present?
-        JSON.parse(request.raw_post)
-      else
-        {}
-      end
-    (raw["context"].presence || raw).with_indifferent_access
-  rescue JSON::ParserError
-    {}.with_indifferent_access
+  def benchmark_reco_context_params
+    src = params.key?(:context) ? params.require(:context) : params
+    src.permit(
+      :secteur, :ca, :pctDigital, :nbComptes,
+      :erp, :crm, :budget, :currentPlatform, :pim,
+      besoins: [],
+      scores: %i[name totalScore]
+    ).to_h.with_indifferent_access
   end
 
-  def parse_benchmark_payload
-    if request.content_type.to_s.include?("application/json") && request.body.present?
-      data = JSON.parse(request.body.read)
-      (data["benchmark"].presence || data).with_indifferent_access
-    else
-      src = params[:benchmark]
-      src.is_a?(ActionController::Parameters) ? src.to_unsafe_h : params.to_unsafe_h
-    end
+  def benchmark_payload_params
+    src = params.key?(:benchmark) ? params.require(:benchmark) : params
+    src.permit(
+      :budget_band,
+      weights: %i[b2b_native pim_ecosystem erp_integration time_to_market tco],
+      stack: %i[erp crm pim_planned]
+    ).to_h.with_indifferent_access
   end
 end
