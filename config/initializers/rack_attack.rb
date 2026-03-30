@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
+
 class Rack::Attack
   LLM_PATHS = %w[
     /assistant/chat
