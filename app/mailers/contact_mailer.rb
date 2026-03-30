@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class ContactMailer < ApplicationMailer
   default to: "tonemail@gmail.com" # 👉 mets ton email ici
 

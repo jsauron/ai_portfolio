@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class DemoOrder < ApplicationRecord
   # Aligné sur les transporteurs des seeds (démo assistant).
   KNOWN_CARRIERS = %w[Colissimo Chronopost DPD].freeze

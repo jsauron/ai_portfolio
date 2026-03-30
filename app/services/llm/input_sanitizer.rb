@@ -3,10 +3,17 @@
 module Llm
   class InputSanitizer
     MAX_LENGTH = 2_000
+    MIN_LENGTH = 3
 
     class InputTooLongError < StandardError
       def initialize(length)
         super("Le message est trop long (#{length} caractères, max #{MAX_LENGTH}).")
+      end
+    end
+
+    class InputTooShortError < StandardError
+      def initialize(length)
+        super("Le message est trop court (#{length} caractères, min #{MIN_LENGTH}).")
       end
     end
 
@@ -45,6 +52,7 @@ module Llm
 
     def sanitize
       text = @raw.strip
+      raise InputTooShortError, text.length if text.length < MIN_LENGTH
       raise InputTooLongError, text.length if text.length > MAX_LENGTH
 
       INJECTION_PATTERNS.each { |pat| text = text.gsub(pat, "").squeeze(" ") }
