@@ -165,6 +165,10 @@
   }
 }
 
+.assistant-btn {
+  @extend .home-showcase__cta;
+}
+
 @media (max-width: 768px) {
   .assistant-page {
     padding: 8px 0 40px;

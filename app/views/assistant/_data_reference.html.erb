@@ -155,7 +155,7 @@
           </div>
           <div class="assistant-data-ref__form-actions">
             <%= f.submit "Ajouter au catalogue",
-                  class: "assistant-data-ref__submit",
+                  class: "assistant-data-ref__submit assistant-btn",
                   disabled: @catalog_categories.empty?,
                   title: (@catalog_categories.empty? ? "Charge d’abord le catalogue (seeds) pour avoir des catégories." : nil) %>
           </div>
@@ -189,22 +189,24 @@
           <p class="assistant-data-ref__field-hint">Le numéro de suivi est généré automatiquement selon le transporteur.</p>
           <div class="assistant-data-ref__field">
             <%= f.label :status, "Statut" %>
+            <% demo_order_status_labels = {
+                 "expedie" => "Expédié",
+                 "en_route" => "En route",
+                 "prepare" => "En préparation",
+                 "livre" => "Livré"
+               } %>
             <%= f.select :status,
-                  @demo_order_statuses.map { |s| [ s, s ] },
+                  @demo_order_statuses.map { |s| [ demo_order_status_labels.fetch(s, s), s ] },
                   {},
                   required: true,
                   class: "assistant-data-ref__select" %>
-          </div>
-          <div class="assistant-data-ref__field">
-            <%= f.label :eta, "ETA" %>
-            <%= f.date_field :eta %>
           </div>
           <div class="assistant-data-ref__field">
             <%= f.label :destination_city, "Ville" %>
             <%= f.text_field :destination_city %>
           </div>
           <div class="assistant-data-ref__form-actions">
-            <%= f.submit "Créer la commande démo", class: "assistant-data-ref__submit" %>
+            <%= f.submit "Créer la commande démo", class: "assistant-data-ref__submit assistant-btn" %>
           </div>
         <% end %>
       </div>
