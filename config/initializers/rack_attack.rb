@@ -25,6 +25,6 @@ class Rack::Attack
       retry_after: retry_after
     }.to_json
 
-    [429, headers, [body]]
+    [ 429, headers, [ body ] ]
   end
 end

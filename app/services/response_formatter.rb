@@ -19,14 +19,14 @@ class ResponseFormatter
 
     def synthesis_fallback(tool_name, user_message, data_block)
       intro = case tool_name.to_s.downcase
-              when "catalog_search" then catalog_search_fallback_intro(user_message)
-              when "order_status" then "Voici ce qu'on trouve pour cette commande :"
-              when "stock_outages" then "Voici l'état des ruptures et des stocks limités :"
-              when "weekly_top_products" then "Voici le top des ventes de la semaine (démo) :"
-              when "catalog_products" then "Voici le catalogue produits (démo) :"
-              when "outfit_recommendation" then "Voici une suggestion de tenue (démo) :"
-              else "Voici les informations extraites de la base :"
-              end
+      when "catalog_search" then catalog_search_fallback_intro(user_message)
+      when "order_status" then "Voici ce qu'on trouve pour cette commande :"
+      when "stock_outages" then "Voici l'état des ruptures et des stocks limités :"
+      when "weekly_top_products" then "Voici le top des ventes de la semaine (démo) :"
+      when "catalog_products" then "Voici le catalogue produits (démo) :"
+      when "outfit_recommendation" then "Voici une suggestion de tenue (démo) :"
+      else "Voici les informations extraites de la base :"
+      end
       [ intro, data_block ].compact.join("\n\n")
     end
 
