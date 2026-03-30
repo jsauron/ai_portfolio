@@ -28,6 +28,8 @@ class CatalogQueryService
     include ProductPresenter
 
     def catalog_products_plain
+      return "Catalogue non disponible." if CatalogProduct.none?
+
       CatalogProduct.order(:category, :name).map do |p|
         format_product_line(p)
       end.join("\n")
@@ -126,6 +128,8 @@ class CatalogQueryService
     end
 
     def catalog_overview_for_llm(max_lines)
+      return "Catalogue non disponible." if CatalogProduct.none?
+
       n = [ max_lines.to_i, 1 ].max
       CatalogProduct.order(:category, :name).limit(n).map { |p| format_product_line(p) }.join("\n")
     end

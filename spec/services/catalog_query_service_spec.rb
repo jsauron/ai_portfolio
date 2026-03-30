@@ -18,8 +18,8 @@ RSpec.describe CatalogQueryService do
       expect(lines[2]).to include("Hoodie Trail")
     end
 
-    it "returns empty string when no products exist" do
-      expect(described_class.catalog_products_plain).to eq("")
+    it "returns fallback message when no products exist" do
+      expect(described_class.catalog_products_plain).to eq("Catalogue non disponible.")
     end
   end
 

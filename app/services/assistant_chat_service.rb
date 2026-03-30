@@ -162,14 +162,22 @@ class AssistantChatService
   # Prompt loading
   # ---------------------------------------------------------------------------
 
+  FALLBACK_SYSTEM_PROMPT = "Tu es un assistant e-commerce de démonstration. Réponds en français, ton cordial et clair. Pas de Markdown."
+
   def router_system_prompt
     @router_system_prompt ||= File.read(PROMPTS_DIR.join("assistant_router.txt"))
+  rescue StandardError => e
+    Rails.logger.warn("[Assistant] Impossible de charger le prompt router : #{e.message}")
+    FALLBACK_SYSTEM_PROMPT
   end
 
   def synthesis_system_prompt(tool_name)
     tool_kind = tool_kind_label(tool_name)
     erb = ERB.new(File.read(PROMPTS_DIR.join("assistant_synthesis.txt.erb")))
     erb.result_with_hash(tool_kind: tool_kind)
+  rescue StandardError => e
+    Rails.logger.warn("[Assistant] Impossible de charger le prompt synthesis : #{e.message}")
+    FALLBACK_SYSTEM_PROMPT
   end
 
   def tool_kind_label(tool_name)
