@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   if Rails.env.development?
     mount LetterOpenerWeb::Engine, at: "/letter_opener"
+    # Chrome DevTools : évite un RoutingError dans les logs pour ce chemin « well-known ».
+    get "/.well-known/appspecific/com.chrome.devtools.json", to: proc { [204, {}, []] }
   end
 
   root "pages#home"

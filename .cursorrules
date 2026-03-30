@@ -1,0 +1,168 @@
+# Contexte du projet
+Portfolio de démonstrations IA/LLM avec deux assistants principaux :
+- **Assistant Shopping** : recommandations produits, vérification de stock, panier intelligent
+- **Assistant Benchmark Ecommerce** : comparaison de solutions e-commerce (Shopify, Magento, etc.) pour cadrage de projets
+
+# Stack technique
+- **Backend** : Ruby on Rails (dernière version stable)
+- **ORM** : ActiveRecord
+- **Frontend** : SCSS, Hotwire (Turbo + Stimulus) si applicable
+- **IA/LLM** : Intégration API (OpenAI, Anthropic, etc.)
+
+---
+
+# Règles générales
+
+## Ruby / Rails
+- Respecter strictement les conventions Ruby (snake_case, 2 espaces, pas de `;`)
+- Privilegier les méthodes expressives Ruby idiomatiques (`map`, `select`, `reduce`, `&:method`)
+- Toujours utiliser `frozen_string_literal: true` en haut de chaque fichier Ruby
+- Préférer les `early return` pour réduire l'imbrication
+- Pas de logique métier dans les controllers → tout dans les **Services** ou **Concerns**
+- Un controller = CRUD simple, max 5-7 actions
+
+## Architecture
+- **Services Objects** pour toute logique complexe : `app/services/`
+  - Ex: `ShoppingRecommendationService`, `BenchmarkComparisonService`, `LlmQueryService`
+- **Concerns** pour la logique partagée entre modèles
+- **Decorators / Presenters** pour la logique d'affichage (éviter la logique dans les vues)
+- **Query Objects** pour les requêtes ActiveRecord complexes : `app/queries/`
+- Respecter le principe **Fat Model, Skinny Controller** — mais pas de God Model non plus
+- Découper les modèles avec des Concerns si > 200 lignes
+
+## ActiveRecord & Performance
+- Toujours vérifier et corriger les **N+1 queries** → utiliser `includes`, `preload`, `eager_load`
+- Utiliser `select` pour ne charger que les colonnes nécessaires
+- Préférer `find_each` / `in_batches` pour les itérations sur de grands datasets
+- Indexer systématiquement les colonnes utilisées dans les `where`, `order`, `join`
+- Utiliser les **scopes** nommés plutôt que des `where` inline dans les controllers
+- Éviter les callbacks ActiveRecord complexes → préférer les Service Objects
+- Utiliser `pluck` quand seuls des attributs scalaires sont nécessaires
+- Penser au **caching** (Rails.cache, counter_cache) dès que pertinent
+
+## LLM / IA
+- Isoler tous les appels LLM dans des services dédiés (`app/services/llm/`)
+- Toujours gérer les erreurs et timeouts des API externes (rescue, retry avec backoff)
+- Logger les prompts et réponses en développement pour debug
+- Externaliser les prompts dans des fichiers dédiés (`app/prompts/`) ou des constantes
+- Prévoir un système de **fallback** si l'API LLM est indisponible
+- Structurer les prompts avec des variables claires et documentées
+
+## SCSS
+- Utiliser une architecture **7-1** ou **BEM** selon la complexité
+- Variables SCSS pour toutes les couleurs, espacements, breakpoints
+- Pas de styles inline dans les vues Rails
+- Mobile-first pour tous les composants
+- Regrouper les styles par composant, pas par page
+
+## Qualité de code
+- Chaque méthode doit faire **une seule chose** (SRP)
+- Longueur max recommandée : **10-15 lignes** par méthode
+- Nommer les variables et méthodes de façon explicite — pas d'abréviations cryptiques
+- Pas de commentaires évidents ; commenter uniquement les **décisions non triviales**
+- Écrire des **tests RSpec** pour tous les Services Objects et modèles critiques
+- Utiliser des **factories FactoryBot** pour les fixtures de test
+
+## Sécurité — Production Ready
+
+### Authentification & Autorisation
+- Toujours utiliser `strong parameters` dans les controllers
+- Protéger tous les endpoints sensibles avec `before_action :authenticate_user!`
+- Utiliser **Pundit** ou **CanCanCan** pour la gestion des permissions (autorisation)
+- Ne jamais faire confiance aux données côté client pour déterminer les droits d'accès
+- Implémenter un **rate limiting** sur les endpoints LLM (gem `rack-attack`)
+- Sessions sécurisées : `config.session_store :cookie_store, key: '_session', secure: true, httponly: true, same_site: :strict`
+
+### Secrets & Variables d'environnement
+- Ne jamais commiter de clés API, secrets ou credentials → utiliser Rails Credentials (`rails credentials:edit`) ou variables d'environnement
+- Ajouter `.env`, `config/credentials.yml.enc` (sauf master.key) dans `.gitignore`
+- Utiliser des clés API distinctes entre dev, staging et prod
+- Rotation régulière des clés API LLM recommandée
+
+### Protection des données & inputs
+- Sanitizer **tous** les inputs utilisateur avant de les passer à un LLM (prompt injection)
+- Valider et filtrer les paramètres avec des **whitelists** plutôt que des blacklists
+- Utiliser `html_escape` / `sanitize` sur tout contenu affiché venant d'un LLM
+- Ne jamais interpoler directement des inputs utilisateur dans des requêtes SQL → toujours utiliser les placeholders ActiveRecord
+- Activer la protection **CSRF** (activée par défaut dans Rails, ne pas la désactiver)
+
+### Headers HTTP & Configuration serveur
+- Utiliser la gem **SecureHeaders** pour configurer automatiquement :
+  - `Content-Security-Policy` (CSP) strict
+  - `X-Frame-Options: DENY`
+  - `X-Content-Type-Options: nosniff`
+  - `Strict-Transport-Security` (HSTS)
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+- Forcer HTTPS en production : `config.force_ssl = true`
+- Désactiver les headers qui exposent la stack : `config.middleware.delete ActionDispatch::ShowExceptions` en prod
+
+### Base de données
+- Ne jamais exposer les IDs séquentiels dans les URLs → utiliser des **UUIDs** ou la gem `hashid-rails`
+- Chiffrer les données sensibles au repos (gem `lockbox` + `blind_index` pour les champs recherchables)
+- Utiliser des rôles DB distincts (lecture seule vs lecture/écriture) selon les contextes
+- Sauvegardes chiffrées et testées régulièrement
+
+### API externes & LLM
+- Toutes les requêtes LLM passent par un Service Object avec **timeout explicite** et **rescue des erreurs réseau**
+- Logger les appels LLM sans logger le contenu sensible des utilisateurs
+- Implémenter un **circuit breaker** pour les APIs externes (gem `circuitbox`)
+- Valider la longueur et le contenu des prompts avant envoi (éviter les abus de coût)
+- Ne jamais renvoyer les erreurs brutes des API LLM au client → messages d'erreur génériques en prod
+
+### Monitoring & Logs
+- Ne jamais logger de données personnelles ou de credentials
+- Utiliser **Lograge** pour des logs structurés et exploitables
+- Mettre en place des alertes sur les erreurs 5xx et les timeouts LLM
+- Intégrer **Sentry** ou équivalent pour le tracking d'erreurs en production
+- Suivre les métriques de coût des appels LLM (usage API)
+
+---
+
+# Déploiement — Render
+- Utiliser les **variables d'environnement Render** pour tous les secrets (jamais dans le code)
+- Configurer un fichier `render.yaml` à la racine pour l'Infrastructure as Code :
+  - Service web Rails
+  - Base de données PostgreSQL managée
+  - Worker pour les jobs async si besoin
+- Toujours avoir un `bin/render-build.sh` pour automatiser : `bundle install`, `db:migrate`, `assets:precompile`
+- Activer le **Health Check endpoint** (`/up` fourni par Rails 7.1+) dans la config Render
+- Prévoir un environnement **staging** séparé de la prod (même config, données fictives)
+- Utiliser `DATABASE_URL` injecté par Render dans `database.yml`
+- Activer les **alertes de redémarrage** et de crash dans le dashboard Render
+
+---
+
+# Historique des conversations LLM
+- Modéliser proprement : `Conversation` has_many `Messages`, avec `role` (user/assistant) et `content`
+- **Ne jamais stocker** de données personnelles sensibles dans les messages — anonymiser si nécessaire
+- Chiffrer le contenu des messages en base avec **Lockbox**
+- Paginer l'historique (`pagy` ou `kaminari`) — ne jamais charger toute une conversation d'un coup
+- Implémenter une **politique de rétention** : purge automatique après X jours (ActiveRecord + cron ou Sidekiq Scheduler)
+- Ajouter un index sur `[conversation_id, created_at]` pour les requêtes d'historique
+- Permettre à l'utilisateur de **supprimer son historique** (RGPD)
+- Lors de la reconstruction du contexte LLM, limiter le nombre de messages envoyés (sliding window) pour maîtriser les coûts tokens
+
+---
+
+# Tests — Mise en place RSpec
+- Installer : `rspec-rails`, `factory_bot_rails`, `faker`, `shoulda-matchers`, `webmock`
+- Structure prioritaire pour un portfolio :
+  1. **Tests des Services Objects** en premier (cœur de la logique LLM et recommandations)
+  2. **Tests des modèles** : validations, scopes, associations
+  3. **Tests des controllers** : authentification, autorisation, réponses HTTP
+  4. **Tests d'intégration** pour les flux critiques (envoi prompt → réponse LLM → sauvegarde)
+- Mocker **tous** les appels LLM externes avec `webmock` ou `vcr` — jamais d'appels réels en test
+- Utiliser `let` et `subject` plutôt que des variables d'instance dans les specs
+- Nommer les specs de façon lisible : `describe`, `context`, `it` doivent former une phrase
+- Viser **80% de couverture** sur les Services Objects avant la mise en prod (gem `simplecov`)
+- Configurer une **GitHub Action** pour lancer les tests à chaque push
+
+---
+
+# Style de réponse attendu de l'IA
+- Proposer du code **directement applicable**, pas pseudo-code
+- Toujours expliquer **pourquoi** un choix architectural ou de performance
+- Signaler proactivement les **N+1**, les **God Objects**, les **couplages forts**
+- Proposer des **refactorisations** quand le code existant peut être simplifié
+- Indiquer les **index DB manquants** si une query est détectée sans index
+- Penser à la **scalabilité** même pour un portfolio (bonnes habitudes)

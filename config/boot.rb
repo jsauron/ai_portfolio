@@ -8,15 +8,13 @@ unless ENV["DISABLE_BOOTSNAP"] == "1"
   require "bootsnap/setup" # Speed up boot time by caching expensive operations.
 end
 
-# Charge config/.env avant les initializers (clés API pour RubyLLM, etc.)
+# Charge .env à la racine avant les initializers (clés API pour RubyLLM, etc.)
 rails_env = ENV.fetch("RAILS_ENV", "development")
 if rails_env == "development" || rails_env == "test"
   begin
     require "dotenv"
     root = File.expand_path("..", __dir__)
-    [ File.join(root, ".env"), File.join(root, "config", ".env") ].each do |path|
-      Dotenv.load(path) if File.exist?(path)
-    end
+    Dotenv.load(File.join(root, ".env")) if File.exist?(File.join(root, ".env"))
   rescue LoadError
   end
 end
