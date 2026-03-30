@@ -10,160 +10,37 @@
   <h1>Assistant IA <em>e-commerce</em></h1>
   <p class="ia-hero__lead">
     Copilote branché sur PostgreSQL (démo) : catalogue, stocks, commandes — SAV, merchandising, analytics et recommandations.
-    Pas une simple FAQ : l’agent interroge les données comme un collègue métier.
+    Pas une simple FAQ : l'agent interroge les données comme un collègue métier.
   </p>
 <% end %>
 <%= render "shared/ia_hero" %>
 
-<section class="assistant-page" data-turbo-cache="false">
+<section class="assistant-page"
+         data-turbo-cache="false"
+         data-controller="assistant-chat"
+         data-assistant-chat-url-value="/assistant/chat"
+         data-assistant-chat-storage-key-value="ai_portfolio_assistant_chat_v1"
+         data-assistant-chat-max-messages-value="80">
   <div class="assistant-card">
     <div class="assistant-quick-actions">
-      <button type="button" data-quick-message="Où est ma commande ORD-2024-1042 ?">Suivi commande</button>
-      <button type="button" data-quick-message="Quels produits sont en rupture ou stock limité ?">Ruptures &amp; stocks</button>
-      <button type="button" data-quick-message="Quels produits performent le mieux cette semaine ?">Top semaine</button>
-      <button type="button" data-quick-message="Montre-moi le catalogue produits">Catalogue</button>
-      <button type="button" data-quick-message="Je veux une tenue complète pour courir le weekend">Tenue running</button>
+      <button type="button" data-assistant-chat-target="quickButton" data-action="click->assistant-chat#quickSend" data-assistant-chat-quick-message-param="Où est ma commande ORD-2024-1042 ?">Suivi commande</button>
+      <button type="button" data-assistant-chat-target="quickButton" data-action="click->assistant-chat#quickSend" data-assistant-chat-quick-message-param="Quels produits sont en rupture ou stock limité ?">Ruptures &amp; stocks</button>
+      <button type="button" data-assistant-chat-target="quickButton" data-action="click->assistant-chat#quickSend" data-assistant-chat-quick-message-param="Quels produits performent le mieux cette semaine ?">Top semaine</button>
+      <button type="button" data-assistant-chat-target="quickButton" data-action="click->assistant-chat#quickSend" data-assistant-chat-quick-message-param="Montre-moi le catalogue produits">Catalogue</button>
+      <button type="button" data-assistant-chat-target="quickButton" data-action="click->assistant-chat#quickSend" data-assistant-chat-quick-message-param="Je veux une tenue complète pour courir le weekend">Tenue running</button>
     </div>
 
-    <div id="chat-box" class="assistant-chat" aria-live="polite"></div>
+    <div data-assistant-chat-target="chatBox" class="assistant-chat" aria-live="polite"></div>
 
     <p class="assistant-chat__meta">
-      <button type="button" class="assistant-clear-history" id="clear-chat-history" title="Effacer l’historique de cet onglet">Effacer l’historique</button>
+      <button type="button" class="assistant-clear-history" data-assistant-chat-target="clearButton" data-action="click->assistant-chat#clearHistory" title="Effacer l'historique de cet onglet">Effacer l'historique</button>
     </p>
 
     <div class="assistant-input-row">
-      <input id="message" class="assistant-input" placeholder="Ex. chaussures running moins de 70 €…" autocomplete="off" />
-      <button id="send" class="assistant-send" type="button">Envoyer</button>
+      <input data-assistant-chat-target="input" class="assistant-input" placeholder="Ex. chaussures running moins de 70 €…" autocomplete="off" data-action="keydown.enter->assistant-chat#send" />
+      <button data-assistant-chat-target="sendButton" class="assistant-send" type="button" data-action="click->assistant-chat#send">Envoyer</button>
     </div>
   </div>
 
   <%= render "data_reference" %>
 </section>
-<script nonce="<%= request.content_security_policy_nonce %>">
-(function() {
-  const STORAGE_KEY = "ai_portfolio_assistant_chat_v1";
-  const MAX_MESSAGES = 80;
-
-  const chatBox = document.getElementById("chat-box");
-  const input = document.getElementById("message");
-  const sendButton = document.getElementById("send");
-  const quickButtons = document.querySelectorAll("[data-quick-message]");
-  const clearBtn = document.getElementById("clear-chat-history");
-
-  function csrfToken() {
-    return document.querySelector('meta[name="csrf-token"]')?.getAttribute("content");
-  }
-
-  function escapeHtml(text) {
-    return String(text)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#39;");
-  }
-
-  function renderBubble(sender, text) {
-    const msgDiv = document.createElement("div");
-    msgDiv.className = sender === "IA" ? "assistant-message assistant-message--ai" : "assistant-message assistant-message--user";
-    msgDiv.innerHTML =
-      '<span class="assistant-message__label">' + escapeHtml(sender) + '</span>' +
-      '<p class="assistant-message__bubble">' + escapeHtml(text) + '</p>';
-    chatBox.appendChild(msgDiv);
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
-
-  function persistHistory() {
-    const items = [];
-    chatBox.querySelectorAll(".assistant-message").forEach((el) => {
-      const label = el.querySelector(".assistant-message__label")?.textContent?.trim();
-      const bubble = el.querySelector(".assistant-message__bubble");
-      if (!bubble) return;
-      const text = bubble.textContent ?? "";
-      if (label === "Vous" || label === "IA") items.push({ sender: label, text });
-    });
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(-MAX_MESSAGES)));
-  }
-
-  function addMessage(sender, text) {
-    renderBubble(sender, text);
-    persistHistory();
-  }
-
-  let sending = false;
-
-  function setPendingState(isPending) {
-    sendButton.disabled = isPending;
-    sendButton.textContent = isPending ? "Envoi..." : "Envoyer";
-    input.disabled = isPending;
-    quickButtons.forEach(b => { b.disabled = isPending; });
-  }
-
-  async function sendMessage() {
-    if (sending) return;
-    const message = input.value.trim();
-    if (!message) return;
-    sending = true;
-
-    addMessage("Vous", message);
-    input.value = "";
-    setPendingState(true);
-
-    try {
-      const res = await fetch("/assistant/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "X-CSRF-Token": csrfToken() || ""
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({ message })
-      });
-
-      let data = {};
-      try {
-        data = await res.json();
-      } catch (e) {}
-
-      if (!res.ok) {
-        addMessage("IA", data.reply || ("Erreur HTTP " + res.status));
-        return;
-      }
-
-      addMessage("IA", data.reply || "Je n'ai pas pu répondre pour le moment.");
-      
-    } catch (error) {
-      addMessage("IA", "Une erreur est survenue. Reessaie dans quelques secondes.");
-    } finally {
-      sending = false;
-      setPendingState(false);
-      input.focus();
-    }
-  }
-
-  function sendQuickMessage(message) {
-    input.value = message;
-    sendMessage();
-  }
-
-  sessionStorage.removeItem(STORAGE_KEY);
-
-  quickButtons.forEach((button) => {
-    button.addEventListener("click", () => sendQuickMessage(button.dataset.quickMessage));
-  });
-
-  input.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") sendMessage();
-  });
-
-  sendButton.addEventListener("click", sendMessage);
-
-  clearBtn?.addEventListener("click", () => {
-    chatBox.innerHTML = "";
-    sessionStorage.removeItem(STORAGE_KEY);
-    input.focus();
-  });
-})();
-</script>
-
