@@ -46,7 +46,7 @@ class AssistantController < ApplicationController
       redirect_to assistant_path, alert: "Action non autorisée." and return
     end
 
-    product = CatalogProduct.find_by_hashid!(params[:id])
+    product = CatalogProduct.find(params[:id])
     sku = product.sku
     product.destroy!
     redirect_to assistant_path, notice: "Produit #{sku} retiré du catalogue."
@@ -61,7 +61,7 @@ class AssistantController < ApplicationController
 
     product_id = params.dig(:demo_order, :catalog_product_id)
     qty = params.dig(:demo_order, :quantity).to_i
-    product = CatalogProduct.find_by_hashid(product_id)
+    product = CatalogProduct.find_by(id: product_id)
 
     unless product && qty.positive?
       redirect_to assistant_path, alert: "Choisis un produit et une quantité valides." and return
