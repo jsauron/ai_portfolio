@@ -39,7 +39,7 @@
 
   <%= render "data_reference" %>
 </section>
-<script>
+<script nonce="<%= request.content_security_policy_nonce %>">
 (function() {
   const STORAGE_KEY = "ai_portfolio_assistant_chat_v1";
   const MAX_MESSAGES = 80;
@@ -90,15 +90,20 @@
     persistHistory();
   }
 
+  let sending = false;
+
   function setPendingState(isPending) {
     sendButton.disabled = isPending;
     sendButton.textContent = isPending ? "Envoi..." : "Envoyer";
     input.disabled = isPending;
+    quickButtons.forEach(b => { b.disabled = isPending; });
   }
 
   async function sendMessage() {
+    if (sending) return;
     const message = input.value.trim();
     if (!message) return;
+    sending = true;
 
     addMessage("Vous", message);
     input.value = "";
@@ -131,6 +136,7 @@
     } catch (error) {
       addMessage("IA", "Une erreur est survenue. Reessaie dans quelques secondes.");
     } finally {
+      sending = false;
       setPendingState(false);
       input.focus();
     }

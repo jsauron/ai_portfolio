@@ -57,7 +57,7 @@ class BusinessAssistantTools
       t = text.to_s.downcase
       t.match?(/\bord-\d{4}-\d+\b/i) ||
         t.match?(/\d+\s*(€|euros?\b)/) ||
-        t.match?(/\b(catalogue|produits?|articles?|stocks?|ruptures?|commandes?|livraison|suivi|tenue|outfit|ensembles?|looks?|semaine|ventes?|tops?|meilleur|perform|chaussures?|baskets?|running|trail|textiles?|accessoires?|disponibles?|prix|budget|promo|acheter|panier|montre|liste|cherche|chercher|trouver|faible|limité|limitée)\b/)
+        t.match?(/\b(catalogue|produits?|articles?|stocks?|ruptures?|commandes?|livraison|suivi|tenue|outfit|ensembles?|looks?|semaine|ventes?|tops?|meilleur|perform|chaussures?|baskets?|running|trail|textiles?|accessoires?|disponibles?|prix|budget|promo|acheter|panier|montre|liste|cherche|chercher|trouver|faible|limité|limitée|voir|vois|recommande|suggestion|propose|sku)\b/)
     end
 
     def social_greeting_message?(text)
@@ -409,7 +409,9 @@ class BusinessAssistantTools
         return found if found
       end
 
-      downed.first
+      return downed.first if business_related_message?(usr) || business_related_message?(m)
+
+      nil
     end
 
     def heuristic_tool(merged, user_message: "")

@@ -7,7 +7,8 @@ class ContactMailer < ApplicationMailer
     @message = message
 
     mail(
-      from: email,
+      from: "noreply@jeannesauron.com",
+      reply_to: email,
       subject: "Nouveau message depuis ton portfolio"
     )
   end

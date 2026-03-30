@@ -73,3 +73,5 @@ gem "dotenv", "~> 3.1", groups: [ :development, :test ]
 
 gem "letter_opener", "~> 1.10"
 gem "sass-rails"
+gem "rack-attack"
+gem "secure_headers"
