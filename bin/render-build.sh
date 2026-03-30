@@ -8,4 +8,6 @@ bundle config set --local without 'development test'
 bundle install
 bundle exec rails assets:precompile
 bundle exec rails db:migrate
-bundle exec rails db:migrate DATABASE_URL=$DATABASE_URL
+bundle exec rails db:migrate:queue
+bundle exec rails db:migrate:cache
+bundle exec rails db:migrate:cable
