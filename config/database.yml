@@ -87,6 +87,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
+    url: <%= ENV["DATABASE_URL"] %>
     database: ai_portfolio_production
     username: ai_portfolio
     password: <%= ENV["AI_PORTFOLIO_DATABASE_PASSWORD"] %>
