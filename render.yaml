@@ -11,7 +11,7 @@ services:
     runtime: ruby
     plan: free
     buildCommand: bin/render-build.sh
-    startCommand: bundle exec thrust bin/rails server -b 0.0.0.0 -p $PORT
+    startCommand: bundle exec thrust bundle exec puma -C config/puma.rb
     healthCheckPath: /up
     envVars:
       - key: DATABASE_URL
