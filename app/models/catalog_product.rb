@@ -1,4 +1,5 @@
 class CatalogProduct < ApplicationRecord
+  include Hashid::Rails
   include ProductFilter
   
   has_many :demo_order_items, dependent: :destroy
