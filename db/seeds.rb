@@ -2,12 +2,12 @@
 
 Project.find_or_create_by!(title: "AI Shopping Assistant") do |p|
   p.description = "Assistant e-commerce avec IA"
+  p.content = "Démonstration d'un assistant shopping intelligent basé sur un LLM, avec recommandations produits, vérification de stock et suivi de commandes en temps réel."
 end
-Project.find_or_create_by!(title: "Dashboard intelligent") do |p|
-  p.description = "Analyse des performances produit"
-end
-Project.find_or_create_by!(title: "Recommandation personnalisée") do |p|
-  p.description = "Assistant produit pour UX"
+
+Project.find_or_create_by!(title: "Benchmark Ecommerce") do |p|
+  p.description = "Comparaison de solutions e-commerce pour cadrage projet"
+  p.content = "Assistant IA permettant de benchmarker les principales solutions e-commerce (Shopify, Magento, Salesforce Commerce Cloud) afin de cadrer en amont un projet de refonte ou de création de site marchand."
 end
 
 DemoOrderItem.delete_all
