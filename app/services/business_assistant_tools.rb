@@ -2,6 +2,7 @@
 
 # Classe d'outils pour l'agent e-commerce.
 # Fournit : recherche catalogue, suivi commandes, suivi stock, recommandations outfits, top produits.
+# Extension : BusinessAssistantTools.register_tool("mon_outil") { |arg:, merged_message:| "…" }
 class BusinessAssistantTools
   TOOL_LINE = /TOOL:(\w+)\(([^)]*)\)/i
   MARGIN_AROUND = 20 * 100
@@ -59,9 +60,60 @@ class BusinessAssistantTools
         t.match?(/\b(catalogue|produits?|articles?|stocks?|ruptures?|commandes?|livraison|suivi|tenue|outfit|ensembles?|looks?|semaine|ventes?|tops?|meilleur|perform|chaussures?|baskets?|running|trail|textiles?|accessoires?|disponibles?|prix|budget|promo|acheter|panier|montre|liste|cherche|chercher|trouver|faible|limité|limitée)\b/)
     end
 
-    def casual_conversation_message?(text)
+    def social_greeting_message?(text)
       t = text.to_s.downcase
-      t.match?(/\b(salut|bonjour|bonsoir|coucou|hey|hello|merci|thanks|thank you|ça va\b|ca va|comment vas-tu|comment tu vas|comment allez-vous|tu vas bien|vous allez bien|au revoir|bye|à plus|a plus|ciao|\bok\b|d'accord|super|génial|genial|bisous|plaisir)\b/i)
+      t.match?(/\b(salut|bonjour|bonsoir|coucou|hey|hello|\bhi\b|yo\b|good morning|bonjours?)\b/i)
+    end
+
+    def social_thanks_message?(text)
+      t = text.to_s.downcase
+      t.match?(/\b(merci|thanks|thank you|thx)\b/i)
+    end
+
+    def social_farewell_message?(text)
+      t = text.to_s.downcase
+      t.match?(/\b(au revoir|aurevoir|bye|à plus|a plus|ciao|bonne journée|bonne soirée)\b/i)
+    end
+
+    def social_wellbeing_message?(text)
+      t = text.to_s.downcase
+      t.match?(/\b(ça va\b|ca va|comment vas-tu|comment tu vas|comment allez-vous|tu vas bien|vous allez bien|how are you)\b/i)
+    end
+
+    def casual_conversation_message?(text)
+      social_greeting_message?(text) ||
+        social_thanks_message?(text) ||
+        social_farewell_message?(text) ||
+        social_wellbeing_message?(text) ||
+        text.to_s.match?(/\b(ok|d'accord|super|génial|genial|bisous|plaisir)\b/i)
+    end
+
+    # Réponse de secours quand le LLM ne dit rien ou dit quelque chose de mal adapté (ex. « merci » après « hello »).
+    def social_fallback_reply(text)
+      t = text.to_s.downcase.strip
+      if social_farewell_message?(t)
+        "À bientôt ! Reviens quand tu veux pour le catalogue, une commande ou une question stock."
+      elsif social_thanks_message?(t)
+        "Avec plaisir ! Si tu as une autre question sur un produit ou une commande, je suis là."
+      elsif social_wellbeing_message?(t)
+        "Très bien, merci ! Et toi, dis-moi ce dont tu as besoin : article, commande ou stock ?"
+      elsif social_greeting_message?(t)
+        "Bonjour ! Je suis l’assistant de cette boutique démo. Tu peux me demander une recherche produit, le catalogue, le suivi d’une commande ou l’état des stocks — que veux-tu faire ?"
+      else
+        "Je t’écoute : produit, commande ou stock ?"
+      end
+    end
+
+    def llm_social_reply_ill_fitted_to_user?(user_message, ai_plain_text)
+      return false if ai_plain_text.blank?
+      return false unless social_greeting_message?(user_message)
+
+      ai = ai_plain_text.downcase
+      return false if ai.match?(/\b(bonjour|salut|coucou|hello|\bhey\b|hi\b|bonsoir|bienvenue)\b/)
+      return false if ai.match?(/comment\s+(puis[- ]?je|je\s+peux)|que\s+(puis[- ]?je|souhait)|qu['’]est[- ]ce\s+que/)
+
+      # Sinon : souvent un texte générique type « merci, je suis là » — peu adapté à « hello ».
+      true
     end
 
     # Liste / vue d’ensemble du catalogue (pas une recherche filtrée).
@@ -133,6 +185,100 @@ class BusinessAssistantTools
     # -------------------------
     # Méthode principale d’amélioration de la réponse LLM
     # -------------------------
+    # Quand les heuristiques suffisent à choisir un outil : exécuter tout de suite la requête DB,
+    # puis laisser le LLM reformuler / enrichir (voir AssistantController#chat).
+    def prefetch_tool_bundle(user_message, merged_message)
+      return nil if social_conversation_only?(user_message.to_s.strip)
+
+      m = normalize_typos(merged_message.to_s)
+      u = user_message.to_s.strip
+      h = heuristic_tool(m, user_message: u)
+      return nil unless h
+
+      body = run_tool(h[:name], h[:arg], merged_message: m)
+      { name: h[:name], arg: h[:arg], body: body }
+    end
+
+    # Réponse minimale quand la synthèse LLM est indisponible mais les données outil sont déjà là.
+    def synthesis_fallback(tool_name, user_message, data_block)
+      intro = case tool_name.to_s.downcase
+              when "catalog_search" then catalog_search_fallback_intro(user_message)
+              when "order_status" then "Voici ce qu’on trouve pour cette commande :"
+              when "stock_outages" then "Voici l’état des ruptures et des stocks limités :"
+              when "weekly_top_products" then "Voici le top des ventes de la semaine (démo) :"
+              when "catalog_products" then "Voici le catalogue produits (démo) :"
+              when "outfit_recommendation" then "Voici une suggestion de tenue (démo) :"
+              else
+                if dynamic_tools.key?(tool_name.to_s.downcase)
+                  "Voici le résultat (outil #{tool_name}) :"
+                else
+                  "Voici les informations extraites de la base :"
+                end
+              end
+      [ intro, data_block ].compact.join("\n\n")
+    end
+
+    # Plugins / outils dynamiques (initializers, gems) : enregistrer un bloc qui renvoie du texte.
+    # Signature : call(arg:, merged_message:)
+    def register_tool(name, &block)
+      raise ArgumentError, "bloc requis" unless block
+
+      dynamic_tools[name.to_s.downcase] = block
+    end
+
+    def dynamic_tools
+      @dynamic_tools ||= {}
+    end
+
+    # Après la réponse routeur du LLM (lignes TOOL:), exécute l’outil et retourne le même format que prefetch_tool_bundle.
+    def tool_bundle_from_llm_reply(ai_reply, merged_message, user_message)
+      return nil if social_conversation_only?(user_message.to_s.strip)
+
+      merged = normalize_typos(merged_message.to_s)
+      u = user_message.to_s.strip
+      tools = ai_reply.to_s.scan(TOOL_LINE)
+      pair = pick_tool_pair(tools, merged, user_message: u) if tools.any?
+      pair ||= begin
+        h = heuristic_tool(merged, user_message: u)
+        [ h[:name], h[:arg] ] if h
+      end
+      return nil unless pair
+
+      name, arg = pair
+      arg = arg.to_s.strip.gsub(/^["']|["']$/, "")
+      body = run_tool(name, arg, merged_message: merged)
+      { name: name, arg: arg, body: body }
+    end
+
+    # Contexte passé au LLM de synthèse (catalogue, commandes, mémo session) — ne sert pas de source de vérité absolue pour les faits de la requête courante (voir bloc « Données système »).
+    def llm_context_for_prompt(session_catalog_ctx: nil, max_catalog_lines: 45, max_orders: 10)
+      lines = []
+      lines << "--- Vue catalogue (extrait indexé, démo) ---"
+      lines << catalog_overview_for_llm(max_catalog_lines)
+      lines << "--- Historique des commandes (démo) ---"
+      lines << order_history_context_for_llm(max_orders)
+      if session_catalog_ctx.present?
+        lines << "--- Préférences / sujets récents (session) ---"
+        lines << session_catalog_ctx.to_s.truncate(800)
+      end
+      lines.join("\n\n")
+    end
+
+    def catalog_overview_for_llm(max_lines)
+      n = [ max_lines.to_i, 1 ].max
+      CatalogProduct.order(:category, :name).limit(n).map { |p| format_product_line(p) }.join("\n")
+    end
+
+    def order_history_context_for_llm(max_rows)
+      n = [ max_rows.to_i, 1 ].max
+      DemoOrder.includes(demo_order_items: :catalog_product).order(created_at: :desc).limit(n).map do |o|
+        pieces = o.demo_order_items.map { |li| "#{li.catalog_product.sku} ×#{li.quantity}" }
+        sku_part = pieces.presence&.join(", ") || "(aucune ligne)"
+        eta = o.eta&.strftime("%d/%m/%Y") || "non précisée"
+        "• #{o.order_number} — #{o.status} — #{o.destination_city} — livraison visée #{eta} — #{sku_part}"
+      end.join("\n")
+    end
+
     def enhance(user_message:, merged_message:, ai_reply:)
       reply = ai_reply.to_s
       u = user_message.to_s.strip
@@ -140,11 +286,11 @@ class BusinessAssistantTools
       # Social / conversation uniquement
       if social_conversation_only?(u)
         text_only = reply.gsub(TOOL_LINE, "").strip
-        return sanitize_plain_reply(text_only) if text_only.present?
+        if text_only.present? && !llm_social_reply_ill_fitted_to_user?(u, text_only)
+          return sanitize_plain_reply(text_only)
+        end
 
-        return sanitize_plain_reply(
-          "Très bien, merci ! Je suis là pour t’aider à trouver un article ou une info commande quand tu veux."
-        )
+        return sanitize_plain_reply(social_fallback_reply(u))
       end
 
       merged = normalize_typos(merged_message.to_s)
@@ -155,7 +301,7 @@ class BusinessAssistantTools
         if pair
           name, arg = pair
           arg = arg.to_s.strip.gsub(/^["']|["']$/, "")
-          body = run_tool(name, arg)
+          body = run_tool(name, arg, merged_message: merged)
           out = merge_ai_prefix_with_tool_body(reply, name, body, u)
           return sanitize_plain_reply(out)
         end
@@ -163,7 +309,7 @@ class BusinessAssistantTools
 
       heuristic = heuristic_tool(merged, user_message: u)
       if heuristic
-        body = run_tool(heuristic[:name], heuristic[:arg])
+        body = run_tool(heuristic[:name], heuristic[:arg], merged_message: merged)
         out = merge_ai_prefix_with_tool_body(reply, heuristic[:name], body, u)
         return sanitize_plain_reply(out)
       end
@@ -316,16 +462,22 @@ class BusinessAssistantTools
     # -------------------------
     # Exécution d'un outil
     # -------------------------
-    def run_tool(name, arg)
-      case name.to_s.downcase
+    def run_tool(name, arg, merged_message: nil)
+      key = name.to_s.downcase
+      if (handler = dynamic_tools[key])
+        return handler.call(arg: arg, merged_message: merged_message)
+      end
+
+      case key
       when "order_status" then order_status(arg.presence || "")
       when "stock_outages" then stock_outages
       when "weekly_top_products" then weekly_top_products
       when "catalog_products" then catalog_products_plain
       when "catalog_search"
-        only_in_stock = arg.to_s.downcase.match?(/\b(stock|disponible|en stock)\b/)
-        catalog_search(arg.presence || "", only_in_stock: only_in_stock)
-      when "outfit_recommendation" then outfit_recommendation
+        combined = [ merged_message, arg ].compact.map { |s| s.to_s.strip }.reject(&:blank?).join(" ").squish
+        only_in_stock = combined.downcase.match?(/\b(stock|disponible|en stock)\b/)
+        catalog_search(combined.presence || "", only_in_stock: only_in_stock)
+      when "outfit_recommendation" then outfit_from_context(arg, merged_message: merged_message)
       else
         "Outil inconnu : #{name}"
       end
@@ -386,12 +538,31 @@ class BusinessAssistantTools
       products.map { |p| format_product_line(p) }.join("\n")
     end
 
-    def outfit_recommendation
-      products = CatalogProduct.recommend_outfit(tags: ["running"])
+    def outfit_from_context(arg, merged_message: nil)
+      blob = [ merged_message, arg ].compact.map { |s| s.to_s.strip }.reject(&:blank?).join(" ").downcase
+      tags = []
+      tags << "running" if blob.match?(/\brunning\b/)
+      tags << "trail" if blob.match?(/\btrail\b/)
+      tags << "running" if tags.empty? && blob.match?(/\b(tenue|outfit|courir|course|weekend|week-end)\b/)
+      tags = [ "running" ] if tags.empty?
+
+      budget = {}
+      if blob =~ /moins de (\d+)\s*€/
+        budget[:max] = $1.to_i
+      end
+      if blob =~ /plus de (\d+)\s*€/
+        budget[:min] = $1.to_i
+      end
+      if blob =~ /entre (\d+)\s*et\s*(\d+)\s*€/
+        budget[:min] = $1.to_i
+        budget[:max] = $2.to_i
+      end
+
+      products = CatalogProduct.recommend_outfit(tags: tags.uniq, budget: budget)
       if products.any?
         products.map { |p| format_product_line(p) }.join("\n")
       else
-        "Aucune tenue disponible pour le moment."
+        "Aucun produit ne correspond à ces critères."
       end
     end
 
@@ -416,10 +587,22 @@ class BusinessAssistantTools
     end
 
     def order_status(order_number)
-      order = DemoOrder.find_by(order_number: order_number)
+      order = DemoOrder.includes(demo_order_items: :catalog_product).find_by(order_number: order_number)
       return "Commande introuvable." unless order
 
-      "Commande #{order.order_number} : #{order.status}, #{order.demo_order_items.sum(:quantity)} articles."
+      lines = order.demo_order_items.map do |li|
+        p = li.catalog_product
+        "#{p.sku} — #{p.name} ×#{li.quantity}"
+      end
+      items = lines.presence&.join(" ; ") || "aucun article"
+      eta = order.eta&.strftime("%d/%m/%Y") || "non précisée"
+      qty = order.demo_order_items.sum(:quantity)
+      <<~TXT.strip
+        Commande #{order.order_number} — statut : #{order.status} (#{qty} article(s)).
+        Transport : #{order.carrier} — suivi : #{order.tracking_number}.
+        Livraison estimée : #{eta} — destination : #{order.destination_city}.
+        Détail : #{items}.
+      TXT
     end
 
     # -------------------------
