@@ -33,12 +33,12 @@
     <div data-assistant-chat-target="chatBox" class="assistant-chat" aria-live="polite"></div>
 
     <p class="assistant-chat__meta">
-      <button type="button" class="assistant-clear-history" data-assistant-chat-target="clearButton" data-action="click->assistant-chat#clearHistory" title="Effacer l'historique de cet onglet">Effacer l'historique</button>
+      <button type="button" class="assistant-clear-history btn" data-assistant-chat-target="clearButton" data-action="click->assistant-chat#clearHistory" title="Effacer l'historique de cet onglet">Effacer l'historique</button>
     </p>
 
     <div class="assistant-input-row">
       <input data-assistant-chat-target="input" class="assistant-input" placeholder="Ex. chaussures running moins de 70 €…" autocomplete="off" data-action="keydown.enter->assistant-chat#send" />
-      <button data-assistant-chat-target="sendButton" class="assistant-send" type="button" data-action="click->assistant-chat#send">Envoyer</button>
+      <button data-assistant-chat-target="sendButton" class="assistant-send assistant-btn" type="button" data-action="click->assistant-chat#send">Envoyer</button>
     </div>
   </div>
 

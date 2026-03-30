@@ -421,3 +421,18 @@
     background-image: $gradient-site-button-hover;
   }
 }
+
+// Même rendu CTA que `.assistant-btn` dans application : cette feuille est chargée
+// séparément (`assistant_data_ref`) — sans ces règles, les `input[type=submit]` restent au style compact.
+.assistant-data-ref__submit.assistant-btn {
+  @include cta-button;
+  appearance: none;
+  -webkit-appearance: none;
+  background: $gradient-cta !important;
+  color: $white !important;
+
+  &:hover {
+    background: $gradient-site-button-hover !important;
+    color: $white !important;
+  }
+}

@@ -80,6 +80,7 @@ class AssistantController < ApplicationController
     order_number = nil
     DemoOrder.transaction do
       order = DemoOrder.new(attrs)
+      order.eta = Date.current + 5.days
       order.save!
       order_number = order.order_number
       DemoOrderItem.create!(demo_order: order, catalog_product: product, quantity: qty)
@@ -119,7 +120,7 @@ class AssistantController < ApplicationController
 
   def demo_order_params
     params.require(:demo_order).permit(
-      :carrier, :status, :eta, :destination_city
+      :carrier, :status, :destination_city
     )
   end
 end
