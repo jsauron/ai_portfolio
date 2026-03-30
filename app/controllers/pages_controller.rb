@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class PagesController < ApplicationController
   def home
   end
@@ -23,7 +25,7 @@ class PagesController < ApplicationController
       params[:name],
       params[:email],
       params[:message]
-    ).deliver_now
+    ).deliver_later
 
     redirect_to contact_path, notice: "Message envoyé ! Je reviens vers vous rapidement."
   end

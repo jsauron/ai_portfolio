@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module AssistantHelper
   def catalog_style_tag_tokens(style_tags)
     style_tags.to_s.split(/[,\n;]+/).map(&:strip).reject(&:blank?)

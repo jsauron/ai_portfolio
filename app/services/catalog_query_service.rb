@@ -69,7 +69,7 @@ class CatalogQueryService
 
       scope = scope.where("price_cents >= ?", min_cents) if min_cents
       scope = scope.where("price_cents <= ?", max_cents) if max_cents
-      scope = scope.where("stock_quantity > 0") if only_in_stock
+      scope = scope.in_stock if only_in_stock
 
       products = scope.limit(20).to_a
       return "Aucun produit ne correspond à cette recherche." if products.empty?
@@ -115,8 +115,8 @@ class CatalogQueryService
     end
 
     def stock_outages
-      ruptures = CatalogProduct.where(stock_status: :rupture).order(:category, :name)
-      low = CatalogProduct.where(stock_status: :low_stock).order(:category, :name)
+      ruptures = CatalogProduct.ruptured.order(:category, :name)
+      low = CatalogProduct.low_stock.order(:category, :name)
       lines = []
       ruptures.each { |p| lines << "#{p.sku} - #{p.name} : rupture de stock" }
       low.each { |p| lines << "#{p.sku} - #{p.name} : stock limité (#{p.stock_quantity} dispo)" }

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class DemoOrderItem < ApplicationRecord
   belongs_to :demo_order
   belongs_to :catalog_product

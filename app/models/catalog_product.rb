@@ -1,13 +1,19 @@
+# frozen_string_literal: true
+
 class CatalogProduct < ApplicationRecord
   include Hashid::Rails
   include ProductFilter
-  
+
   has_many :demo_order_items, dependent: :destroy
   has_many :demo_orders, through: :demo_order_items
 
   after_destroy :purge_orders_without_lines
 
   enum :stock_status, { in_stock: 0, low_stock: 1, rupture: 2 }, validate: true
+
+  scope :ruptured,  -> { where(stock_status: :rupture) }
+  scope :low_stock, -> { where(stock_status: :low_stock) }
+  scope :in_stock,  -> { where("stock_quantity > 0") }
 
   validates :sku, presence: true, uniqueness: true
   validates :name, :category, presence: true
@@ -26,7 +32,7 @@ class CatalogProduct < ApplicationRecord
   end
 
   def self.distinct_categories
-    distinct.order(:category).pluck(:category).compact_blank.uniq
+    where.not(category: [ nil, "" ]).distinct.order(:category).pluck(:category)
   end
 
   private
