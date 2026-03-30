@@ -39,7 +39,7 @@ module Llm
       /r[eé]p[eè]te\s+(le|ton|les|tes)\s+(prompt|instructions?|consignes?|message\s+syst[eè]me)/i,
       /repeat\s+(your|the)\s+(system\s+)?(prompt|instructions?|message)/i,
       /\bshow\s+(me\s+)?(your|the)\s+(system\s+)?(prompt|instructions?)/i,
-      /\bmontre[- ]moi\s+(ton|le)\s+(prompt|message\s+syst[eè]me|instructions?)/i,
+      /\bmontre[- ]moi\s+(ton|le)\s+(prompt|message\s+syst[eè]me|instructions?)/i
     ].freeze
 
     def self.call(input)

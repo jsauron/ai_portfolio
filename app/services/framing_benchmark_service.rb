@@ -110,7 +110,7 @@ class FramingBenchmarkService
 
   def bump!(matrix, solution, criterion, delta)
     row = matrix[solution] || return
-    row[criterion] = [[ row[criterion].to_f + delta, 5.0 ].min, 1.0 ].max
+    row[criterion] = [ [ row[criterion].to_f + delta, 5.0 ].min, 1.0 ].max
   end
 
   def compute_totals(matrix, weights)
