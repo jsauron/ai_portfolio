@@ -22,4 +22,6 @@ Rails.application.routes.draw do
   get "/experiences", to: "pages#experiences"
   get "/contact", to: "pages#contact"
   post "/contact", to: "pages#send_contact"
+
+  get "up" => "rails/health#show", as: :rails_health_check
 end
