@@ -24,6 +24,8 @@ class OrderQueryService
     end
 
     def order_history_context_for_llm(max_rows)
+      return "Aucune commande en base." if DemoOrder.none?
+
       n = [ max_rows.to_i, 1 ].max
       DemoOrder.includes(demo_order_items: :catalog_product).order(created_at: :desc).limit(n).map do |o|
         pieces = o.demo_order_items.map { |li| "#{li.catalog_product.sku} ×#{li.quantity}" }
