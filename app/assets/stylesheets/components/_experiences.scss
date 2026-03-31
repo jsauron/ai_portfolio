@@ -1,48 +1,93 @@
-@import "../variables";
+// -----------------------------------------------------------------------------
+// Page Expériences — cartes, grille, bandeau positionnement, bloc projet IA
+// -----------------------------------------------------------------------------
 
 .experiences-page {
-  padding: 56px 0 72px;
+  padding: 32px 0 48px;
+
+  @media (min-width: 768px) {
+    padding: 48px 0 72px;
+  }
 }
 
+// Même rythme typographique que `.projects-page__hero` (Mes projets, etc.)
 .experiences-page__hero {
-  max-width: 760px;
-  margin: 0 auto 30px;
+  max-width: 640px;
+  margin: 0 auto 24px;
   text-align: center;
+  padding: 0 4px;
+
+  .experiences-page__kicker {
+    margin: 0 0 8px;
+    font-size: #{"clamp(0.85rem, 1.3vw, 0.95rem)"};
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: $text-muted;
+  }
 
   h1 {
-    font-size: 2.2rem;
-    margin-bottom: 12px;
+    font-size: #{"clamp(1.5rem, 4vw, 2.2rem)"};
+    margin-bottom: 10px;
+    text-transform: none;
+    color: $text-dark;
   }
 
   p {
     margin: 0;
+    font-size: #{"clamp(0.92rem, 1.5vw, 1rem)"};
+    line-height: 1.5;
+    color: $text-muted;
   }
 }
 
-.experience-block,
-.skills-block {
-  background: #ffffff;
-  border: 1px solid rgba(42, 32, 64, 0.12);
+// Positionnement : carte comme les blocs expérience (plus de bandeau sombre)
+.positioning-banner {
+  max-width: 980px;
+  margin: 0 auto 18px;
+  background: $white;
+  border: 1px solid rgba($text-dark, 0.12);
   border-radius: $radius-lg;
-  box-shadow:
-    0 10px 30px rgba(42, 32, 64, 0.06),
-    0 1px 2px rgba(42, 32, 64, 0.04);
+  box-shadow: $shadow-card;
+  padding: 22px 28px;
+  color: $text-dark;
+  font-size: 0.95rem;
+  line-height: 1.65;
+
+  strong {
+    font-weight: 600;
+    color: $text-dark;
+  }
+}
+
+// Cartes blocs (expérience, compétences, projet, stack)
+.experience-block,
+.skills-block,
+.project-block,
+.stack-block {
+  background: $white;
+  border: 1px solid rgba($text-dark, 0.12);
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   padding: 26px;
   margin: 0 auto 18px;
   max-width: 980px;
 }
 
-.experience-block__title {
+.experience-block__title,
+.project-block__title {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 18px;
   margin-bottom: 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(42, 32, 64, 0.1);
+  border-bottom: 1px solid rgba($text-dark, 0.1);
 
   h2 {
     font-size: 1.1rem;
+    color: $text-dark;
+    text-transform: none;
+    letter-spacing: 0.02em;
   }
 
   span {
@@ -50,79 +95,211 @@
     letter-spacing: $letter-nav;
     font-size: 0.82rem;
     text-transform: uppercase;
+    white-space: nowrap;
   }
 }
 
-.experience-grid,
+.badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: 20px;
+  margin-left: 10px;
+  vertical-align: middle;
+  background: rgba($text-dark, 0.06);
+  color: $text-muted;
+}
+
+.badge--ia {
+  background: rgba($brand-cadrage-blue, 0.12);
+  color: $brand-cadrage-blue;
+}
+
+.experience-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+
+  article {
+    background: $white-soft;
+    border: 1px solid rgba($text-dark, 0.08);
+    border-radius: $radius-md;
+    padding: 14px;
+
+    &.full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  h3 {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 8px;
+    color: $text-muted;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: $text-dark;
+  }
+}
+
+.experience-grid__clients {
+  font-size: 0.9rem;
+  color: $text-muted;
+}
+
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tags-row--lg {
+  margin-top: 14px;
+}
+
+.tag {
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba($text-dark, 0.12);
+  color: $text-muted;
+  background: rgba(220, 232, 255, 0.35);
+}
+
+.tag--dark {
+  background: $text-dark;
+  color: rgba($white, 0.92);
+  border-color: $text-dark;
+}
+
+.skills-block h2,
+.stack-block h2 {
+  font-size: 1.2rem;
+  margin-bottom: 14px;
+  color: $text-dark;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 
   article {
-    background: #fcfcfd;
-    border: 1px solid rgba(42, 32, 64, 0.08);
+    background: $white-soft;
+    border: 1px solid rgba($text-dark, 0.08);
     border-radius: $radius-md;
     padding: 14px;
   }
 
   h3 {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
     margin-bottom: 8px;
-    color: #4e4368;
-  }
-
-  p {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    letter-spacing: 0.02em;
-  }
-}
-
-.skills-block {
-  h2 {
-    font-size: 1.2rem;
-    margin-bottom: 14px;
-  }
-
-  .skills-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    color: $text-muted;
   }
 
   ul {
     margin: 0;
-    padding-left: 18px;
+    padding-left: 16px;
   }
 
   li {
     color: $text-muted;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
     line-height: 1.45;
+    font-size: 0.92rem;
+  }
+}
+
+.stack-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stack-category {
+  background: $white-soft;
+  border: 1px solid rgba($text-dark, 0.08);
+  border-radius: $radius-md;
+  padding: 14px;
+
+  h3 {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 10px;
+    color: $text-muted;
+  }
+}
+
+.project-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 0;
+}
+
+.project-highlight {
+  background: rgba(220, 232, 255, 0.45);
+  border: 1px solid rgba($brand-cadrage-blue, 0.22);
+  border-radius: $radius-md;
+  padding: 14px;
+
+  h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $brand-cadrage-blue;
+    margin-bottom: 6px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  p {
+    font-size: 0.88rem;
+    color: $text-dark;
+    margin: 0;
+    line-height: 1.5;
   }
 }
 
 @media (max-width: 900px) {
   .experience-grid,
   .skills-grid,
-  .skills-block .skills-grid {
+  .stack-categories,
+  .project-highlights {
     grid-template-columns: 1fr;
+  }
+
+  .experience-grid article.full {
+    grid-column: 1;
   }
 }
 
 @media (max-width: 768px) {
-  .experiences-page {
-    padding: 32px 0 48px;
-  }
-
-  .experience-block,
-  .skills-block {
-    padding: 18px;
-  }
-
-  .experience-block__title {
+  .experience-block__title,
+  .project-block__title {
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 6px;
+  }
+
+  .positioning-banner {
+    padding: 18px 20px;
+    font-size: 0.9rem;
   }
 }
