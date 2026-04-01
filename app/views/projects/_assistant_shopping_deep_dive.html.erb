@@ -1,0 +1,80 @@
+<h1>Assistant IA — Agent e-commerce</h1>
+<p class="project-show__lead">Un assistant conversationnel de démonstration qui répond aux questions clients en s’appuyant sur un catalogue produit réel en base, des commandes de démo et des outils métier orchestrés par un LLM — sans halluciner les chiffres de stock ni le statut d’expédition.</p>
+<p class="project-show__cta-row">
+  <%= link_to "Ouvrir l’assistant en ligne", assistant_path, class: "project-show__cta" %>
+</p>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Le problème résolu</h2>
+  <div class="project-show__prose">
+    <p>Les chatbots e-commerce génériques inventent souvent des prix, des disponibilités ou des délais parce qu’ils ne sont reliés à aucune source de vérité. Pour un parcours d’achat ou un SAV crédible, il faut au contraire ancrer chaque réponse dans des données à jour : catalogue, stock, commandes, indicateurs de performance.</p>
+    <p>Ce projet montre comment combiner un grand modèle de langage avec des requêtes structurées vers la base applicative : l’IA formule et reformule, mais les faits viennent des services Ruby et d’ActiveRecord.</p>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Comment ça marche — du message à la réponse</h2>
+  <p class="project-show__pipeline-rail" aria-hidden="true">
+    <span title="Message utilisateur">💬</span>
+    <span class="project-show__pipeline-arrow">→</span>
+    <span title="Intention et routage">🎯</span>
+    <span class="project-show__pipeline-arrow">→</span>
+    <span title="Outils métier">🧰</span>
+    <span class="project-show__pipeline-arrow">→</span>
+    <span title="Synthèse naturelle">✍️</span>
+  </p>
+  <div class="project-show__prose">
+    <p><strong class="project-show__strong-label">Entrée utilisateur et contexte de session.</strong> Chaque message est normalisé ; un court historique (tronqué) peut être fusionné avec la requête pour les suites de conversation ou les précisions de budget. Le codebase inclut un module <code class="project-show__code">Llm::InputSanitizer</code> (longueur min/max, motifs d’injection de prompt) prêt à être branché sur le point d’entrée chat.</p>
+    <p><strong class="project-show__strong-label">Détection d’intention et routage.</strong> Un classifieur léger distingue les échanges purement sociaux des demandes orientées catalogue ou commandes. Pour le cœur métier, le routeur peut d’abord tenter une résolution heuristique (mots-clés, numéro de commande <code class="project-show__code">ORD-…</code>, intention « rupture de stock », « top produits de la semaine », etc.) afin d’éviter un aller-retour LLM inutile lorsque l’intention est évidente.</p>
+    <p><strong class="project-show__strong-label">Outils et données système.</strong> Lorsque la voie heuristique ne suffit pas, un premier appel au modèle produit une réponse structurée contenant des lignes du type <code class="project-show__code">TOOL:nom(argument)</code>, parsées par le routeur. Les outils exécutent du SQL via ActiveRecord : recherche catalogue avec correction légère de frappe, statut de commande, produits en rupture, classement par chiffre ou volume, recommandation d’ensemble cohérent à partir du panier contextuel. Les résultats sont des chaînes ou tableaux formatés prêts à être injectés dans le prompt de synthèse.</p>
+    <p><strong class="project-show__strong-label">Synthèse en langage naturel.</strong> Un second appel au modèle, avec un prompt système dédié au type d’outil, transforme ces données brutes en réponse fluide en français, ton boutique, sans Markdown agressif. Si la synthèse échoue ou si l’API est indisponible, des gabarits de secours réutilisent quand même le corps retourné par l’outil pour ne pas laisser l’utilisateur sans information chiffrée.</p>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Stack technique mise en œuvre</h2>
+  <div class="project-show__tech-grid">
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">Ruby on Rails 8</h3>
+      <p>Contrôleur léger, services pour le chat et le routage, modèles <code class="project-show__code">CatalogProduct</code> et <code class="project-show__code">DemoOrder</code> avec associations typiques d’un back-office marchand.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">RubyLLM</h3>
+      <p>Abstraction chat avec instructions système ; prise en charge d’OpenAI classique ou d’un jeton GitHub Models (<code class="project-show__code">github_pat_…</code>) via le même code, avec choix de modèle piloté par variables d’environnement.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">PostgreSQL</h3>
+      <p>Persistance du catalogue et des commandes de démonstration ; requêtes ciblées dans <code class="project-show__code">CatalogQueryService</code> et <code class="project-show__code">OrderQueryService</code> pour alimenter les outils.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">Prompts versionnés</h3>
+      <p>Fichiers texte pour le routeur, template ERB pour la synthèse, libellés d’outils en YAML — séparation nette entre code et consignes éditoriales.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">Hotwire &amp; Stimulus</h3>
+      <p>Interface conversationnelle intégrée au layout du portfolio : envoi asynchrone des messages, affichage des réponses sans rechargement complet de page.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">Sécurité et garde-fous</h3>
+      <p>Couche <code class="project-show__code">Llm::InputSanitizer</code> testée en RSpec ; les routes sensibles peuvent être couvertes par un rate limiting type Rack::Attack (déjà utilisé ailleurs sur le site pour les endpoints IA).</p>
+    </div>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Points techniques notables</h2>
+  <div class="project-show__prose">
+    <p><strong class="project-show__strong-label">Double passage LLM maîtrisé.</strong> Le routeur choisit l’outil ; la synthèse humanise le résultat. Chaque étape peut être court-circuitée par des heuristiques ou des fallbacks pour limiter la latence et le coût en tokens.</p>
+    <p><strong class="project-show__strong-label">Résilience API.</strong> Les erreurs d’authentification, de quota ou les exceptions inattendues sont capturées dans <code class="project-show__code">AssistantChatService</code> : lorsque c’est possible, la réponse s’appuie encore sur les données outil ; sinon un message d’aide contextualisé (clé API, modèle, rate limit GitHub Models) est renvoyé en développement.</p>
+    <p><strong class="project-show__strong-label">Outils extensibles.</strong> Le routeur expose un registre d’outils dynamiques pour brancher de nouvelles capacités sans dupliquer la logique de parsing <code class="project-show__code">TOOL:</code>.</p>
+    <p><strong class="project-show__strong-label">Démo éditable.</strong> En environnement contrôlé, l’interface permet d’ajouter ou retirer des produits et de créer des commandes de démo pour enrichir le jeu de données vu par l’assistant.</p>
+  </div>
+</div>
+
+<div class="project-show__block project-show__block--accent">
+  <h2 class="project-show__h2">Ce que ça démontre</h2>
+  <div class="project-show__prose">
+    <p>Le projet illustre un motif d’architecture « agent avec outils » en Rails : le LLM ne remplace pas la couche données, il l’orchestre. On y voit la gestion du contexte de session, le formatage sécurisé des réponses affichées au navigateur, et une chaîne de prompts maintenable hors du code métier.</p>
+    <p>C’est le type de socle qu’on peut faire évoluer vers un vrai connecteur ERP, un moteur de recherche vectoriel produit ou une authentification client, tout en gardant le même principe : faits en base, langage en modèle.</p>
+  </div>
+</div>

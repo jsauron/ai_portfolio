@@ -1,0 +1,81 @@
+<h1>Benchmark IA — Cadrage e-commerce B2B</h1>
+<p class="project-show__lead">Un outil d’aide à la décision qui score automatiquement les solutions e-commerce B2B en s’appuyant sur une base documentaire analysée par intelligence artificielle.</p>
+<p class="project-show__cta-row">
+  <%= link_to "Ouvrir l’outil en ligne", cadrage_ecommerce_path, class: "project-show__cta" %>
+</p>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Le problème résolu</h2>
+  <div class="project-show__prose">
+    <p>Choisir une plateforme e-commerce B2B — qu’il s’agisse d’OroCommerce, Shopify Plus, Adobe Commerce, BigCommerce ou d’autres acteurs du marché — reste un exercice long et souvent subjectif. Les équipes projet et les consultants croisent des dizaines de critères (maturité fonctionnelle, intégrations SI, coûts, délais) en s’appuyant majoritairement sur l’expérience et la mémoire collective.</p>
+    <p>Cet outil vise à structurer et à objectiver cette démarche : il propose un scoring cohérent, traçable, et une synthèse rédigée à partir de sources documentaires réelles plutôt que d’une simple opinion.</p>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Comment ça marche — le pipeline RAG</h2>
+  <p class="project-show__pipeline-rail" aria-hidden="true">
+    <span title="Documents">📄</span>
+    <span class="project-show__pipeline-arrow">→</span>
+    <span title="Découpage">✂️</span>
+    <span class="project-show__pipeline-arrow">→</span>
+    <span title="Recherche">🔍</span>
+    <span class="project-show__pipeline-arrow">→</span>
+    <span title="Scoring IA">🤖</span>
+  </p>
+  <div class="project-show__prose">
+    <p><strong class="project-show__strong-label">Ingestion.</strong> Des documents variés — fiches produit, retours d’intégrateurs, notes internes, synthèses d’analystes — sont ingérés puis découpés en passages d’environ cinq cents tokens. Chaque passage est enrichi automatiquement de métadonnées : solutions détectées dans le texte, critères fonctionnels concernés, tonalité grossière (sentiment). Le contenu est ensuite vectorisé à l’aide d’un modèle d’embedding (<code class="project-show__code">text-embedding-3-small</code>), et ces vecteurs sont stockés dans PostgreSQL grâce à l’extension <code class="project-show__code">pgvector</code>.</p>
+    <p><strong class="project-show__strong-label">Recherche vectorielle.</strong> Lorsque l’utilisateur décrit son contexte — secteur, ERP, CRM, budget, besoins prioritaires — cette description est elle aussi transformée en vecteur. La base retrouve alors les passages dont le sens est le plus proche, via un index HNSW et une mesure de distance cosinus, ce qui permet de ne pas dépendre d’une correspondance exacte de mots-clés.</p>
+    <p><strong class="project-show__strong-label">Découverte dynamique.</strong> Les solutions évaluées ne sont pas figées à l’avance : le système déduit les plateformes pertinentes à partir des documents effectivement retrouvés. Ajouter une fiche sur une nouvelle solution suffit à l’inclure dans les prochains benchmarks, sans modifier le code applicatif.</p>
+    <p><strong class="project-show__strong-label">Scoring IA et recommandation.</strong> Un grand modèle de langage (GPT-4.1 exposé via l’API GitHub Models) lit les extraits les plus pertinents et attribue à chaque solution une note de 1 à 5 sur cinq dimensions : maturité B2B native, intégration ERP / middleware, écosystème PIM et contenu, time-to-market et agilité, TCO et licensing. L’utilisateur ajuste la pondération de ces critères selon ses priorités métier. Une recommandation argumentée est générée automatiquement, en s’appuyant sur les justifications et les titres de documents sources.</p>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Stack technique mise en œuvre</h2>
+  <div class="project-show__tech-grid">
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">Ruby on Rails 8.1</h3>
+      <p>Backend structuré autour de services métier et d’une séparation claire des responsabilités, pour garder le pipeline RAG lisible et testable.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">PostgreSQL et pgvector</h3>
+      <p>Stockage des embeddings et recherche par similarité cosinus, avec index HNSW pour des requêtes de voisinage rapides à mesure que le corpus grossit.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">GitHub Models API</h3>
+      <p>Point d’accès unifié aux modèles OpenAI : embeddings pour l’indexation, modèle fort pour le scoring structuré, modèle plus léger pour la rédaction de la synthèse.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">Gem neighbor</h3>
+      <p>Couche ActiveRecord native au-dessus de pgvector : requêtes de proximité vectorielle intégrées au modèle <code class="project-show__code">BenchmarkChunk</code>.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">Tiktoken</h3>
+      <p>Tokenisation alignée sur les modèles OpenAI (encodage <code class="project-show__code">cl100k_base</code>) pour un chunking stable et prévisible.</p>
+    </div>
+    <div class="project-show__tech-item">
+      <h3 class="project-show__h3">RSpec et WebMock</h3>
+      <p>Plus de trente scénarios automatisés sur le client HTTP, le chunking, l’ingestion, la récupération et l’orchestrateur RAG, sans aucun appel réseau vers les API en environnement de test.</p>
+    </div>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Points techniques notables</h2>
+  <div class="project-show__prose">
+    <p><strong class="project-show__strong-label">Robustesse et fallback.</strong> Si les services d’IA externes sont indisponibles ou renvoient une réponse inutilisable, l’application bascule automatiquement sur un moteur de scoring déterministe précalibré. L’interface continue de livrer un classement et une recommandation de secours : l’outil reste utilisable en démonstration comme en préparation d’atelier.</p>
+    <p><strong class="project-show__strong-label">Client API centralisé.</strong> Tous les appels aux modèles conversationnels et aux embeddings passent par un unique service Ruby (<code class="project-show__code">GithubModelsClient</code>), qui centralise les en-têtes d’authentification, les retries avec backoff, la gestion des limites de débit et la normalisation des erreurs.</p>
+    <p><strong class="project-show__strong-label">Idempotence à l’ingestion.</strong> Chaque document est identifié par un hash SHA256 du contenu brut ; une réingestion du même fichier ne crée pas de doublon en base, sauf reindexation forcée explicite.</p>
+    <p><strong class="project-show__strong-label">Bascule par feature flag.</strong> Un simple paramètre d’environnement active ou désactive le parcours RAG complet au profit du mode historique, sans toucher au code ni au déploiement front.</p>
+    <p><strong class="project-show__strong-label">Chunking sémantique.</strong> Le texte est découpé selon sa structure (sections, paragraphes, phrases), avec un chevauchement d’environ soixante tokens entre passages consécutifs pour préserver le fil du discours aux frontières des blocs.</p>
+  </div>
+</div>
+
+<div class="project-show__block project-show__block--accent">
+  <h2 class="project-show__h2">Ce que ça démontre</h2>
+  <div class="project-show__prose">
+    <p>Le projet illustre une chaîne RAG bout en bout dans un écosystème Ruby on Rails : ingestion, vectorisation, recherche approximative dans PostgreSQL, prompts contraints pour obtenir du JSON structuré, puis agrégation métier (pondération, fallbacks, citations).</p>
+    <p>Il met en avant une approche pragmatique de la fiabilité — retries, gestion du 429, dégradation gracieuse — et une couverture de tests orientée services, typique de ce qu’on attend d’une base de code prête à être présentée à un profil technique exigeant.</p>
+  </div>
+</div>
