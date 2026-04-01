@@ -15,7 +15,7 @@
 }
 
 .home-showcase__inner {
-  max-width: 1120px;
+  max-width: 980px;
   margin: 0 auto;
 }
 
@@ -58,6 +58,11 @@
   font-size: 0.94rem;
   line-height: 1.55;
   color: $text-muted;
+
+  strong {
+    font-weight: 600;
+    color: $text-dark;
+  }
 }
 
 .home-showcase__bullets {
@@ -101,10 +106,20 @@
   }
 }
 
+/* CTA cards projets home : bouton + lien sur une ligne, centrés verticalement ; wrap si étroit */
+.home-showcase__actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .home-showcase__cta {
   @include cta-button;
-  // Après Tailwind en tête de page : forcer le fond / texte du CTA
-  background: $gradient-cta !important;
+  /* Home uniquement : états normal / hover inversés par rapport au mixin et au reste du site */
+  background: $gradient-site-button-hover !important;
+  background-image: $gradient-site-button-hover !important;
   color: $white !important;
 
   &:visited {
@@ -113,9 +128,35 @@
 
   &:hover {
     color: $white !important;
-    background: $gradient-site-button-hover !important;
-    background-image: $gradient-site-button-hover !important;
+    background: $gradient-cta !important;
+    background-image: $gradient-cta !important;
   }
+}
+
+.home-showcase__project-link {
+  font-size: 13px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: $text-muted;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: $text-dark;
+  }
+}
+
+.home-showcase__code {
+  font-family: ui-monospace, "DM Mono", monospace;
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(42, 32, 64, 0.07);
+  color: $text-dark;
+  word-break: break-word;
 }
 
 .home-showcase__preview {

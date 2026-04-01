@@ -1,80 +1,174 @@
 <h1>Assistant IA — Agent e-commerce</h1>
-<p class="project-show__lead">Un assistant conversationnel de démonstration qui répond aux questions clients en s’appuyant sur un catalogue produit réel en base, des commandes de démo et des outils métier orchestrés par un LLM — sans halluciner les chiffres de stock ni le statut d’expédition.</p>
+<blockquote class="project-show__pullquote">
+  <p>Copilote conversationnel connecté au catalogue, aux stocks et aux commandes d’une boutique de démo. Le LLM comprend et formule — les données viennent de la base, pas de sa mémoire.</p>
+</blockquote>
 <p class="project-show__cta-row">
-  <%= link_to "Ouvrir l’assistant en ligne", assistant_path, class: "project-show__cta" %>
+  <%= link_to "Tester l’assistant", assistant_path, class: "project-show__cta" %>
 </p>
 
 <div class="project-show__block">
-  <h2 class="project-show__h2">Le problème résolu</h2>
+  <h2 class="project-show__h2">Le problème</h2>
   <div class="project-show__prose">
-    <p>Les chatbots e-commerce génériques inventent souvent des prix, des disponibilités ou des délais parce qu’ils ne sont reliés à aucune source de vérité. Pour un parcours d’achat ou un SAV crédible, il faut au contraire ancrer chaque réponse dans des données à jour : catalogue, stock, commandes, indicateurs de performance.</p>
-    <p>Ce projet montre comment combiner un grand modèle de langage avec des requêtes structurées vers la base applicative : l’IA formule et reformule, mais les faits viennent des services Ruby et d’ActiveRecord.</p>
+    <p>Les chatbots e-commerce classiques sont soit scriptés (arbre de décision rigide), soit « intelligents » mais déconnectés des données réelles — le modèle invente un statut de commande ou un prix. En démo client ou en POC, une seule réponse fausse tue la crédibilité.</p>
+    <p>Cet assistant sépare clairement les rôles : l’IA gère la compréhension et la formulation, les données factuelles (stock, commande, prix, rupture) sont lues en base. Le même pattern qu’un copilote branché sur un ERP ou un OMS en production.</p>
   </div>
 </div>
 
 <div class="project-show__block">
-  <h2 class="project-show__h2">Comment ça marche — du message à la réponse</h2>
-  <p class="project-show__pipeline-rail" aria-hidden="true">
-    <span title="Message utilisateur">💬</span>
-    <span class="project-show__pipeline-arrow">→</span>
-    <span title="Intention et routage">🎯</span>
-    <span class="project-show__pipeline-arrow">→</span>
-    <span title="Outils métier">🧰</span>
-    <span class="project-show__pipeline-arrow">→</span>
-    <span title="Synthèse naturelle">✍️</span>
+  <h2 class="project-show__h2">Comment ça marche</h2>
+  <p class="project-show__process-flow" aria-hidden="true">
+    <span class="project-show__process-flow__step" title="Message">💬</span>
+    <span class="project-show__pipeline-arrow" aria-hidden="true">→</span>
+    <span class="project-show__process-flow__step" title="Intention">🎯</span>
+    <span class="project-show__pipeline-arrow" aria-hidden="true">→</span>
+    <span class="project-show__process-flow__step" title="Outils métier">🔧</span>
+    <span class="project-show__pipeline-arrow" aria-hidden="true">→</span>
+    <span class="project-show__process-flow__step" title="Synthèse">✍️</span>
   </p>
-  <div class="project-show__prose">
-    <p><strong class="project-show__strong-label">Entrée utilisateur et contexte de session.</strong> Chaque message est normalisé ; un court historique (tronqué) peut être fusionné avec la requête pour les suites de conversation ou les précisions de budget. Le codebase inclut un module <code class="project-show__code">Llm::InputSanitizer</code> (longueur min/max, motifs d’injection de prompt) prêt à être branché sur le point d’entrée chat.</p>
-    <p><strong class="project-show__strong-label">Détection d’intention et routage.</strong> Un classifieur léger distingue les échanges purement sociaux des demandes orientées catalogue ou commandes. Pour le cœur métier, le routeur peut d’abord tenter une résolution heuristique (mots-clés, numéro de commande <code class="project-show__code">ORD-…</code>, intention « rupture de stock », « top produits de la semaine », etc.) afin d’éviter un aller-retour LLM inutile lorsque l’intention est évidente.</p>
-    <p><strong class="project-show__strong-label">Outils et données système.</strong> Lorsque la voie heuristique ne suffit pas, un premier appel au modèle produit une réponse structurée contenant des lignes du type <code class="project-show__code">TOOL:nom(argument)</code>, parsées par le routeur. Les outils exécutent du SQL via ActiveRecord : recherche catalogue avec correction légère de frappe, statut de commande, produits en rupture, classement par chiffre ou volume, recommandation d’ensemble cohérent à partir du panier contextuel. Les résultats sont des chaînes ou tableaux formatés prêts à être injectés dans le prompt de synthèse.</p>
-    <p><strong class="project-show__strong-label">Synthèse en langage naturel.</strong> Un second appel au modèle, avec un prompt système dédié au type d’outil, transforme ces données brutes en réponse fluide en français, ton boutique, sans Markdown agressif. Si la synthèse échoue ou si l’API est indisponible, des gabarits de secours réutilisent quand même le corps retourné par l’outil pour ne pas laisser l’utilisateur sans information chiffrée.</p>
-  </div>
-</div>
 
-<div class="project-show__block">
-  <h2 class="project-show__h2">Stack technique mise en œuvre</h2>
-  <div class="project-show__tech-grid">
-    <div class="project-show__tech-item">
-      <h3 class="project-show__h3">Ruby on Rails 8</h3>
-      <p>Contrôleur léger, services pour le chat et le routage, modèles <code class="project-show__code">CatalogProduct</code> et <code class="project-show__code">DemoOrder</code> avec associations typiques d’un back-office marchand.</p>
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">💬</span> Compréhension du message</h3>
+    <div class="project-show__prose">
+      <p>L’utilisateur écrit en langage naturel. Le LLM analyse le message et identifie l’intention : suivi de commande, recherche produit, question stock, demande de conseil, ou simple conversation sociale. Les messages sociaux (salutations, remerciements) sont traités directement sans mobiliser la couche données.</p>
     </div>
-    <div class="project-show__tech-item">
-      <h3 class="project-show__h3">RubyLLM</h3>
-      <p>Abstraction chat avec instructions système ; prise en charge d’OpenAI classique ou d’un jeton GitHub Models (<code class="project-show__code">github_pat_…</code>) via le même code, avec choix de modèle piloté par variables d’environnement.</p>
+  </div>
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">🎯</span> Routage par intention</h3>
+    <div class="project-show__prose">
+      <p>Dès qu’une intention métier est détectée, le système route vers le bon outil : recherche catalogue, statut commande, vérification stock, tops produits, alertes rupture. Ce routage évite les appels LLM inutiles sur des requêtes simples et réduit la latence.</p>
     </div>
-    <div class="project-show__tech-item">
-      <h3 class="project-show__h3">PostgreSQL</h3>
-      <p>Persistance du catalogue et des commandes de démonstration ; requêtes ciblées dans <code class="project-show__code">CatalogQueryService</code> et <code class="project-show__code">OrderQueryService</code> pour alimenter les outils.</p>
+  </div>
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">🔧</span> Exécution métier (tool use)</h3>
+    <div class="project-show__prose">
+      <p>Le LLM ne « devine » pas le stock ou le prix. Il déclenche un appel serveur qui interroge la base de données et retourne un résultat structuré. C’est le pattern function calling / tool use : le modèle sait quoi demander, le serveur sait où chercher. Les chiffres viennent de la base, pas du modèle.</p>
     </div>
-    <div class="project-show__tech-item">
-      <h3 class="project-show__h3">Prompts versionnés</h3>
-      <p>Fichiers texte pour le routeur, template ERB pour la synthèse, libellés d’outils en YAML — séparation nette entre code et consignes éditoriales.</p>
-    </div>
-    <div class="project-show__tech-item">
-      <h3 class="project-show__h3">Hotwire &amp; Stimulus</h3>
-      <p>Interface conversationnelle intégrée au layout du portfolio : envoi asynchrone des messages, affichage des réponses sans rechargement complet de page.</p>
-    </div>
-    <div class="project-show__tech-item">
-      <h3 class="project-show__h3">Sécurité et garde-fous</h3>
-      <p>Couche <code class="project-show__code">Llm::InputSanitizer</code> testée en RSpec ; les routes sensibles peuvent être couvertes par un rate limiting type Rack::Attack (déjà utilisé ailleurs sur le site pour les endpoints IA).</p>
+  </div>
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">✍️</span> Synthèse et formulation</h3>
+    <div class="project-show__prose">
+      <p>Une seconde passe LLM transforme les données brutes en réponse naturelle, ton boutique, en français. Le modèle voit explicitement un bloc « données système » qu’il doit respecter — il reformule, il n’invente pas. Le résultat ressemble à un vrai vendeur qui consulte son écran avant de répondre.</p>
     </div>
   </div>
 </div>
 
 <div class="project-show__block">
-  <h2 class="project-show__h2">Points techniques notables</h2>
-  <div class="project-show__prose">
-    <p><strong class="project-show__strong-label">Double passage LLM maîtrisé.</strong> Le routeur choisit l’outil ; la synthèse humanise le résultat. Chaque étape peut être court-circuitée par des heuristiques ou des fallbacks pour limiter la latence et le coût en tokens.</p>
-    <p><strong class="project-show__strong-label">Résilience API.</strong> Les erreurs d’authentification, de quota ou les exceptions inattendues sont capturées dans <code class="project-show__code">AssistantChatService</code> : lorsque c’est possible, la réponse s’appuie encore sur les données outil ; sinon un message d’aide contextualisé (clé API, modèle, rate limit GitHub Models) est renvoyé en développement.</p>
-    <p><strong class="project-show__strong-label">Outils extensibles.</strong> Le routeur expose un registre d’outils dynamiques pour brancher de nouvelles capacités sans dupliquer la logique de parsing <code class="project-show__code">TOOL:</code>.</p>
-    <p><strong class="project-show__strong-label">Démo éditable.</strong> En environnement contrôlé, l’interface permet d’ajouter ou retirer des produits et de créer des commandes de démo pour enrichir le jeu de données vu par l’assistant.</p>
+  <h2 class="project-show__h2">Stack technique</h2>
+  <div class="project-show__table-wrap">
+    <table class="project-show__stack-table">
+      <thead>
+        <tr>
+          <th scope="col">Brique</th>
+          <th scope="col">Détail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Backend</td>
+          <td>Ruby on Rails 8.1 — services objects, orchestration multi-services</td>
+        </tr>
+        <tr>
+          <td>LLM</td>
+          <td>RubyLLM + GitHub Models API — GPT-4o-mini (routage + synthèse)</td>
+        </tr>
+        <tr>
+          <td>Orchestration</td>
+          <td>AssistantChatService — chef d’orchestre : intent detection → tool routing → synthèse</td>
+        </tr>
+        <tr>
+          <td>Outils métier</td>
+          <td>ToolRouter + services dédiés (catalogue, commandes, stocks, analytics)</td>
+        </tr>
+        <tr>
+          <td>Prompts</td>
+          <td>Versionnés dans app/prompts/ — system prompt, synthesis prompt (ERB), labels YAML</td>
+        </tr>
+        <tr>
+          <td>Contexte</td>
+          <td>Sliding window sur la session — le fil mémorise le contexte sans exploser les tokens</td>
+        </tr>
+        <tr>
+          <td>Résilience</td>
+          <td>Fallback multi-niveaux : si LLM down → données brutes, si données indisponibles → message clair</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
-<div class="project-show__block project-show__block--accent">
-  <h2 class="project-show__h2">Ce que ça démontre</h2>
+<div class="project-show__block">
+  <h2 class="project-show__h2">Ce qui est démontré techniquement</h2>
+  <div class="project-show__demo-sections">
+    <div class="project-show__demo-section">
+      <h3 class="project-show__h3">Orchestration LLM complète</h3>
+      <div class="project-show__prose">
+        <p>Un service central (AssistantChatService) gère tout le flow : analyse du message, détection d’intention, routage vers les outils métier, synthèse de la réponse. Chaque responsabilité est isolée dans son propre service (IntentDetector, ToolRouter, ResponseFormatter).</p>
+      </div>
+    </div>
+    <div class="project-show__demo-section">
+      <h3 class="project-show__h3">Pattern tool use / function calling</h3>
+      <div class="project-show__prose">
+        <p>Le LLM ne cherche pas dans la base lui-même. Il identifie le besoin, le ToolRouter déclenche le bon service métier (recherche produit, statut commande, stock…), et le résultat structuré est passé au LLM de synthèse. Les données factuelles ne transitent jamais par la « mémoire » du modèle.</p>
+      </div>
+    </div>
+    <div class="project-show__demo-section">
+      <h3 class="project-show__h3">Double passe : données puis formulation</h3>
+      <div class="project-show__prose">
+        <p>Premier LLM call = comprendre l’intention et récupérer les données. Second LLM call = formuler une réponse naturelle à partir des données vérifiées. Le prompt de synthèse inclut explicitement le bloc données système que le modèle doit respecter — pas de place pour l’hallucination sur les chiffres.</p>
+      </div>
+    </div>
+    <div class="project-show__demo-section">
+      <h3 class="project-show__h3">Détection d’intention fine</h3>
+      <div class="project-show__prose">
+        <p>L’IntentDetector distingue les conversations sociales (salutations, remerciements), les raffinements de prix (« moins cher », « en dessous de 50€ »), les changements de sujet, et les intentions métier. Les messages sociaux court-circuitent la chaîne données pour répondre instantanément.</p>
+      </div>
+    </div>
+    <div class="project-show__demo-section">
+      <h3 class="project-show__h3">Gestion du contexte conversationnel</h3>
+      <div class="project-show__prose">
+        <p>Un contexte de session léger permet d’enchaîner les questions sans tout répéter : « Et en bleu ? », « Moins cher ? », « Et pour la livraison ? ». Le TextNormalizer nettoie les messages courts, le merge de contexte gère les follow-ups intelligemment.</p>
+      </div>
+    </div>
+    <div class="project-show__demo-section">
+      <h3 class="project-show__h3">Résilience multi-niveaux</h3>
+      <div class="project-show__prose">
+        <p>Trois scénarios de dégradation gracieuse : erreur d’authentification API → réponse avec données brutes si disponibles. Rate limit → message explicatif avec conseil. Erreur inattendue → fallback heuristique puis message générique. L’utilisateur n’a jamais un écran vide.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Scénarios de démo</h2>
   <div class="project-show__prose">
-    <p>Le projet illustre un motif d’architecture « agent avec outils » en Rails : le LLM ne remplace pas la couche données, il l’orchestre. On y voit la gestion du contexte de session, le formatage sécurisé des réponses affichées au navigateur, et une chaîne de prompts maintenable hors du code métier.</p>
-    <p>C’est le type de socle qu’on peut faire évoluer vers un vrai connecteur ERP, un moteur de recherche vectoriel produit ou une authentification client, tout en gardant le même principe : faits en base, langage en modèle.</p>
+    <p>L’assistant gère un catalogue de boutique sport/outdoor avec des données réalistes :</p>
+  </div>
+  <ul class="project-show__sources-list">
+    <li><strong class="project-show__strong-label">SAV &amp; suivi</strong> — « Où en est ma commande CMD-2024-0042 ? » → statut, étapes, date estimée, lue en base</li>
+    <li><strong class="project-show__strong-label">Recherche produit</strong> — « Je cherche des chaussures de running pour homme » → résultats avec prix, stock, variantes</li>
+    <li><strong class="project-show__strong-label">Conseil &amp; panier</strong> — « Qu’est-ce qui irait bien avec ce t-shirt ? » → compléments contextuels, tops de la semaine</li>
+    <li><strong class="project-show__strong-label">Stock &amp; ruptures</strong> — « Le modèle X est-il disponible en 42 ? » → vérification temps réel, alternatives si rupture</li>
+    <li><strong class="project-show__strong-label">Analytics</strong> — « Quels sont vos best-sellers cette semaine ? » → top produits, tendances</li>
+  </ul>
+  <div class="project-show__prose">
+    <p>Toutes les réponses citent des données réelles issues de la base de démo, pas des fabrications du modèle.</p>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Cas d’usage métier</h2>
+  <div class="project-show__use-case-grid">
+    <div class="project-show__use-case">
+      <h3 class="project-show__h3">Sales &amp; avant-vente</h3>
+      <p>Démonstration crédible d’un SAV ou conseiller augmenté lors d’un rendez-vous client. Les réponses sont alignées avec un vrai catalogue — pas de promesse en l’air.</p>
+    </div>
+    <div class="project-show__use-case">
+      <h3 class="project-show__h3">Équipe produit</h3>
+      <p>Le découplage compréhension / données clarifie les rôles : l’équipe data branche les sources, l’équipe produit ajuste les prompts et le ton — sans recoder le flow.</p>
+    </div>
+    <div class="project-show__use-case">
+      <h3 class="project-show__h3">Direction technique</h3>
+      <p>Architecture extensible : ajouter un cas d’usage (retours, fidélité, dispo magasin) = ajouter un service métier + mettre à jour le prompt. Le contrat « question → donnée vérifiée → réponse » reste le même.</p>
+    </div>
   </div>
 </div>

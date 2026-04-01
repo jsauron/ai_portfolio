@@ -108,13 +108,13 @@
 }
 
 .project-show {
-  max-width: 760px;
+  max-width: 980px;
   margin: 0 auto;
   padding: 40px 0 64px;
 
-  &--benchmark,
-  &--assistant {
-    max-width: 900px;
+  /* Fiches détail longues (benchmark + assistant) : même largeur de colonne */
+  &--deep-dive {
+    max-width: 980px;
   }
 }
 
@@ -195,7 +195,8 @@
 
   &--accent {
     margin-top: 22px;
-    padding: 18px 16px 2px;
+    /* Pas de padding horizontal supplémentaire : même largeur de ligne que .project-show__prose */
+    padding: 18px 0 4px;
     border-top: 1px solid rgba(79, 111, 232, 0.2);
     border-radius: $radius-md;
     background: linear-gradient(165deg, rgba(79, 111, 232, 0.06) 0%, rgba(255, 255, 255, 0.4) 55%);
@@ -283,6 +284,184 @@
   }
 }
 
+.project-show__sources-list {
+  margin: 0 0 14px;
+  padding-left: 1.15rem;
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: $text-dark;
+
+  li {
+    margin-bottom: 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .project-show__code {
+    font-size: 0.82em;
+  }
+}
+
+/* ── Fiche benchmark : accroche, flux process, tableau stack, cas d’usage ── */
+.project-show__pullquote {
+  margin: 0 0 20px;
+  padding: 14px 0 14px 18px;
+  border-left: 4px solid rgba(79, 111, 232, 0.45);
+  background: linear-gradient(90deg, rgba(79, 111, 232, 0.06) 0%, transparent 100%);
+  border-radius: 0 $radius-md $radius-md 0;
+
+  p {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: $text-dark;
+    font-style: normal;
+  }
+}
+
+.project-show__process-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin: 8px 0 28px;
+  font-size: #{"clamp(1.45rem, 4vw, 2.15rem)"};
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  user-select: none;
+
+  .project-show__pipeline-arrow {
+    font-size: 0.55em;
+    opacity: 0.85;
+  }
+}
+
+.project-show__process-flow__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 1px 2px rgba(42, 32, 64, 0.08));
+}
+
+.project-show__step {
+  margin-bottom: 22px;
+
+  &:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.project-show__h3--with-emoji {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.project-show__step-emoji {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.project-show__table-wrap {
+  margin: 4px 0 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: $radius-md;
+  border: 1px solid rgba(42, 32, 64, 0.1);
+  background: #fff;
+}
+
+.project-show__stack-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.55;
+
+  th,
+  td {
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(42, 32, 64, 0.08);
+  }
+
+  th {
+    font-weight: 700;
+    color: $text-dark;
+    background: rgba(79, 111, 232, 0.06);
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  td {
+    color: $text-dark;
+
+    &:first-child {
+      font-weight: 600;
+      color: $text-dark;
+      white-space: nowrap;
+      width: 28%;
+      min-width: 7.5rem;
+    }
+
+    &:last-child {
+      color: $text-muted;
+    }
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.project-show__demo-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.project-show__demo-section {
+  .project-show__h3 {
+    margin-bottom: 8px;
+  }
+}
+
+.project-show__use-case-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+
+  @media (min-width: 720px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
+.project-show__use-case {
+  padding: 16px 18px;
+  border-radius: $radius-md;
+  border: 1px solid rgba(42, 32, 64, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 20px rgba(42, 32, 64, 0.04);
+
+  .project-show__h3 {
+    margin: 0 0 10px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.62;
+    color: $text-muted;
+  }
+}
+
 @media (max-width: 768px) {
   .project-show {
     padding: 24px 0 40px;
@@ -297,7 +476,7 @@
   }
 
   .project-show__block--accent {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: 0;
+    padding-right: 0;
   }
 }
