@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Recommandation textuelle (Claude) pour le benchmark de cadrage B2B — prompt aligné sur l’UI.
+# Recommandation textuelle (GitHub Models) pour le benchmark de cadrage B2B — prompt aligné sur l’UI.
 class CadrageBenchmarkRecoService
   def self.call(context)
     new(context).call
@@ -20,7 +20,7 @@ class CadrageBenchmarkRecoService
 
     prompt = build_prompt(name, scores)
 
-    text = fetch_anthropic(prompt)
+    text = fetch_github_models(prompt)
     {
       title: "#{name} — Recommandation pour votre profil",
       text: text
@@ -29,8 +29,8 @@ class CadrageBenchmarkRecoService
 
   private
 
-  def anthropic_key
-    ENV["ANTHROPIC_API_KEY"].presence
+  def github_models_configured?
+    ENV["GITHUB_TOKEN"].present? || ENV["OPENAI_API_KEY"].present?
   end
 
   def build_prompt(top_name, scores)
@@ -61,37 +61,14 @@ class CadrageBenchmarkRecoService
     PROMPT
   end
 
-  def fetch_anthropic(prompt)
-    raise "ANTHROPIC_API_KEY manquante" unless anthropic_key
+  def fetch_github_models(prompt)
+    raise "GITHUB_TOKEN ou OPENAI_API_KEY manquant" unless github_models_configured?
 
-    require "net/http"
-    require "json"
-    require "uri"
-
-    uri = URI("https://api.anthropic.com/v1/messages")
-    body = {
-      model: ENV.fetch("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"),
+    text = GithubModelsClient.new.chat(
+      messages: [ { role: "user", content: prompt } ],
       max_tokens: 1000,
-      messages: [
-        { role: "user", content: prompt }
-      ]
-    }
-
-    req = Net::HTTP::Post.new(uri)
-    req["x-api-key"] = anthropic_key
-    req["anthropic-version"] = "2023-06-01"
-    req["content-type"] = "application/json"
-    req.body = body.to_json
-
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = true
-    http.open_timeout = 15
-    http.read_timeout = 60
-    res = http.request(req)
-    raise "Anthropic HTTP #{res.code}" unless res.is_a?(Net::HTTPSuccess)
-
-    json = JSON.parse(res.body)
-    text = json.dig("content", 0, "text").to_s
+      temperature: 0.3
+    ).to_s
     raise "réponse vide" if text.blank?
 
     text

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Benchmark solutions e-commerce B2B (scoring déterministe + reco optionnelle via Anthropic).
+# Benchmark solutions e-commerce B2B (scoring déterministe + reco optionnelle via GitHub Models).
 class FramingBenchmarkService
   SOLUTIONS = [ "OroCommerce", "BigCommerce B2B", "Shopify Plus", "Adobe Commerce" ].freeze
 
@@ -25,6 +25,31 @@ class FramingBenchmarkService
     new(payload).analyze
   end
 
+  def self.normalized_weights_from_payload(payload)
+    p = payload.is_a?(Hash) ? payload.with_indifferent_access : {}.with_indifferent_access
+    raw = p[:weights].is_a?(Hash) ? p[:weights] : {}
+    CRITERIA.keys.index_with do |key|
+      v = raw[key].to_f
+      v = 50.0 if v <= 0
+      v
+    end
+  end
+
+  # Totaux pondérés pour une matrice arbitraire (clés = noms de solutions, sous-clés = critères).
+  def self.compute_weighted_totals(matrix, weights)
+    w = weights.is_a?(Hash) ? weights : {}
+    wsum = w.values.sum { |x| x.to_f }
+    wsum = 1.0 if wsum <= 0
+
+    matrix.keys.index_with do |name|
+      row = matrix[name]
+      next 0.0 unless row.is_a?(Hash)
+
+      num = CRITERIA.keys.sum { |c| w[c].to_f * row[c].to_f }
+      num / wsum
+    end
+  end
+
   def initialize(payload)
     @p = payload.is_a?(Hash) ? payload.with_indifferent_access : {}
   end
@@ -38,7 +63,7 @@ class FramingBenchmarkService
     reco = build_reco_text(ranked, totals)
     source = "deterministic"
 
-    if anthropic_key.present?
+    if github_models_configured?
       llm = fetch_llm_reco(ranked, totals, adjusted)
       if llm.present?
         reco = llm
@@ -57,8 +82,8 @@ class FramingBenchmarkService
 
   private
 
-  def anthropic_key
-    ENV["ANTHROPIC_API_KEY"].presence
+  def github_models_configured?
+    ENV["GITHUB_TOKEN"].present? || ENV["OPENAI_API_KEY"].present?
   end
 
   def normalized_weights
@@ -138,43 +163,18 @@ class FramingBenchmarkService
   end
 
   def fetch_llm_reco(ranked, totals, _adjusted)
-    require "net/http"
-    require "json"
-    require "uri"
+    prompt = <<~PROMPT.strip
+      Tu es un consultant e-commerce B2B. Résume en 5-8 phrases en français une recommandation pour le client,
+      à partir du classement suivant (scores sur 5 pondérés) : #{ranked.to_h { |k, v| [ k, v.round(2) ] }}.
+      Contexte : ERP #{@p.dig(:stack, :erp)}, CRM #{@p.dig(:stack, :crm)}, PIM prévu : #{@p.dig(:stack, :pim_planned)}.
+      Ton professionnel, sans markdown, sans liste à puces.
+    PROMPT
 
-    uri = URI("https://api.anthropic.com/v1/messages")
-    body = {
-      model: ENV.fetch("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"),
+    GithubModelsClient.new.chat(
+      messages: [ { role: "user", content: prompt } ],
       max_tokens: 900,
-      messages: [
-        {
-          role: "user",
-          content: <<~PROMPT
-            Tu es un consultant e-commerce B2B. Résume en 5-8 phrases en français une recommandation pour le client,
-            à partir du classement suivant (scores sur 5 pondérés) : #{ranked.to_h { |k, v| [ k, v.round(2) ] }}.
-            Contexte : ERP #{@p.dig(:stack, :erp)}, CRM #{@p.dig(:stack, :crm)}, PIM prévu : #{@p.dig(:stack, :pim_planned)}.
-            Ton professionnel, sans markdown, sans liste à puces.
-          PROMPT
-        }
-      ]
-    }
-
-    req = Net::HTTP::Post.new(uri)
-    req["x-api-key"] = anthropic_key
-    req["anthropic-version"] = "2023-06-01"
-    req["content-type"] = "application/json"
-    req.body = body.to_json
-
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = true
-    http.open_timeout = 15
-    http.read_timeout = 60
-    res = http.request(req)
-    return nil unless res.is_a?(Net::HTTPSuccess)
-
-    json = JSON.parse(res.body)
-    text = json.dig("content", 0, "text")
-    text.presence
+      temperature: 0.3
+    ).presence
   rescue StandardError => e
     Rails.logger.warn("[FramingBenchmarkService] LLM: #{e.message}")
     nil

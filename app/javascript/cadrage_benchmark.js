@@ -5,50 +5,17 @@ const BESOINS = [
   "Multi-sites / Multi-langues", "Moteur de recherche avancé (Algolia)", "Analytics & reporting"
 ];
 
+/** Clés alignées sur FramingBenchmarkService::CRITERIA (pondération serveur). */
 const CRITERES = [
-  { id: "b2b", label: "Maturité B2B native", default: 25 },
-  { id: "erp_crm", label: "Intégration ERP/CRM", default: 20 },
-  { id: "pim", label: "Connecteur PIM", default: 15 },
-  { id: "tco", label: "Budget / TCO", default: 15 },
-  { id: "roadmap", label: "Roadmap éditeur", default: 15 },
-  { id: "refs", label: "Références secteur", default: 10 }
-];
-
-const SOLUTIONS = [
-  {
-    id: "oro", name: "OroCommerce", tagline: "Natif B2B — open source",
-    tags: ["b2b", "partenaire"],
-    scores: { b2b: 5, erp_crm: 4, pim: 4, tco: 3, roadmap: 4, refs: 4 },
-    note: "Solution la plus mature nativement pour le B2B. Gestion des comptes, tarifs, workflow et devis intégrés de base. Connecteurs Sage X3 disponibles. Courbe d'apprentissage plus élevée mais ROI maximal sur des projets B2B complexes."
-  },
-  {
-    id: "bigcommerce", name: "BigCommerce", tagline: "Open SaaS — partenaire officiel",
-    tags: ["saas", "partenaire"],
-    scores: { b2b: 4, erp_crm: 4, pim: 4, tco: 4, roadmap: 5, refs: 3 },
-    note: "Plateforme Open SaaS très robuste avec un module B2B Edition complet. Excellente roadmap éditeur (Forrester Wave Q2 2022). Intégrations ERP via connecteurs tiers matures. Bon rapport qualité/coût."
-  },
-  {
-    id: "shopify", name: "Shopify Plus", tagline: "B2B features — time-to-market rapide",
-    tags: ["saas"],
-    scores: { b2b: 3, erp_crm: 3, pim: 3, tco: 4, roadmap: 5, refs: 4 },
-    note: "Leader en time-to-market et UX. Les fonctionnalités B2B s'améliorent rapidement mais restent limitées vs besoins complexes (gestion de compte, tarification fine). À privilégier si le besoin B2B est modéré."
-  },
-  {
-    id: "commercetools", name: "commercetools", tagline: "Composable commerce — API-first",
-    tags: ["composable"],
-    scores: { b2b: 3, erp_crm: 5, pim: 5, tco: 2, roadmap: 5, refs: 3 },
-    note: "Architecture MACH maximale : flexibilité et intégrations API-first incomparables. Budget plus élevé (licence + implémentation). Idéal si la roadmap technique vise un écosystème composable à long terme."
-  },
-  {
-    id: "sylius", name: "Sylius", tagline: "Open-source PHP — budget maîtrisé",
-    tags: ["open-source"],
-    scores: { b2b: 3, erp_crm: 3, pim: 3, tco: 5, roadmap: 3, refs: 2 },
-    note: "Framework e-commerce PHP open-source : budget licence nul, flexibilité maximale mais investissement dev important. Pertinent si l'équipe IT interne est structurée et si le budget licence est une contrainte forte."
-  }
+  { id: "b2b_native", label: "Maturité B2B native", default: 25 },
+  { id: "pim_ecosystem", label: "Écosystème PIM / contenu", default: 15 },
+  { id: "erp_integration", label: "Intégration ERP / middleware", default: 20 },
+  { id: "time_to_market", label: "Time-to-market & agilité", default: 15 },
+  { id: "tco", label: "TCO / licensing", default: 15 }
 ];
 
 const CRIT_COLORS = [
-  "var(--blue)", "var(--violet)", "var(--rose)", "#F59E0B", "#10B981", "#6366F1"
+  "var(--blue)", "var(--violet)", "var(--rose)", "#F59E0B", "#10B981"
 ];
 
 let selectedBesoins = new Set();
@@ -61,6 +28,20 @@ function csrfToken() {
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+function budgetToBand(value) {
+  const v = (value || "").toString();
+  if (v === "small") return 2;
+  if (v === "mid") return 3;
+  if (v === "large") return 4;
+  if (v === "enterprise") return 5;
+  return 3;
+}
+
+function pimPlannedFromChip(pim) {
+  const s = (pim || "").toString().toLowerCase();
+  return !(s === "none" || s === "non" || s === "aucun" || s === "");
 }
 
 function initBesoins() {
@@ -133,37 +114,8 @@ function updateStepUI(active) {
   });
 }
 
-async function callClaudeAPI(ctx) {
-  const res = await fetch("/framing/benchmark_reco", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      "X-CSRF-Token": csrfToken() || ""
-    },
-    credentials: "same-origin",
-    body: JSON.stringify({ context: ctx })
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || res.statusText);
-
-  const text = data.text || "";
-  const title = data.title || "";
-  if (!text) throw new Error("empty_reco");
-
-  return { title, text };
-}
-
-function generateFallbackReco(ctx) {
-  const top = ctx.scores[0];
-  return {
-    title: `${top.name} — Solution recommandée`,
-    text: `Sur la base de votre profil (${ctx.erp} + ${ctx.crm}, ${ctx.pctDigital}% CA en ligne, budget ${ctx.budget}), **${top.name}** obtient le meilleur score global avec ${top.totalScore}/100. Sa maturité B2B native répond directement aux enjeux de comptes multi-contacts et de tarification négociée. Point de vigilance : prévoir un accompagnement change management pour les équipes métier lors de la migration depuis ${ctx.currentPlatform}.`
-  };
-}
-
-function buildContext() {
+/** Payload POST /framing/analyze (clé benchmark, aligné strong params). */
+function buildAnalyzePayload() {
   const secteur = document.getElementById("secteur").value;
   const ca = document.getElementById("ca").value;
   const pctDigital = document.getElementById("pctDigital").value;
@@ -173,31 +125,266 @@ function buildContext() {
   const budget = document.getElementById("budget").value;
   const currentPlatform = document.getElementById("currentPlatform").value;
   const besoins = Array.from(selectedBesoins);
-  const pim = selectedPim;
 
-  const total = Object.values(weights).reduce((a, b) => a + b, 0) || 100;
-  const normWeights = {};
+  const w = {};
   CRITERES.forEach((c) => {
-    normWeights[c.id] = weights[c.id] / total;
+    w[c.id] = weights[c.id] ?? c.default;
   });
 
-  const scores = SOLUTIONS.map((sol) => {
-    let score = 0;
-    CRITERES.forEach((c) => {
-      let s = sol.scores[c.id];
-      if (c.id === "erp_crm" && erp === "sage_x3" && sol.id === "oro") s = Math.min(5, s + 0.5);
-      if (c.id === "erp_crm" && erp === "sap" && sol.id === "commercetools") s = Math.min(5, s + 0.5);
-      if (c.id === "tco" && budget === "small" && sol.id === "sylius") s = 5;
-      if (c.id === "tco" && budget === "enterprise" && sol.id === "commercetools") s = Math.min(5, s + 1);
-      if (c.id === "b2b" && nbComptes === "enterprise" && sol.id === "shopify") s = Math.max(1, s - 1);
-      score += s * normWeights[c.id] * 20;
-    });
-    return { ...sol, totalScore: Math.round(score * 10) / 10, detailScores: sol.scores };
-  }).sort((a, b) => b.totalScore - a.totalScore);
-
   return {
-    secteur, ca, pctDigital, nbComptes, erp, crm, budget, currentPlatform, besoins, pim, scores, normWeights
+    benchmark: {
+      secteur,
+      ca,
+      pctDigital,
+      nbComptes,
+      currentPlatform,
+      budget,
+      budget_band: budgetToBand(budget),
+      besoins,
+      weights: w,
+      stack: {
+        erp,
+        crm,
+        pim_planned: pimPlannedFromChip(selectedPim)
+      }
+    }
   };
+}
+
+/** Score serveur sur échelle ~1–5 → affichage /100 (cohérent avec l’ancienne UI). */
+function scoreToDisplay100(weighted) {
+  const n = Number(weighted);
+  if (Number.isNaN(n)) return 0;
+  return Math.round(n * 20 * 10) / 10;
+}
+
+function normalizeCriterionCell(raw) {
+  if (raw != null && typeof raw === "object" && !Array.isArray(raw) && "score" in raw) {
+    return {
+      score: Number(raw.score),
+      reason: raw.reason || "",
+      source_doc: raw.source_doc || null
+    };
+  }
+  const num = Number(raw);
+  return {
+    score: Number.isNaN(num) ? 0 : num,
+    reason: "",
+    source_doc: null
+  };
+}
+
+function criteriaOrderFromDetail(detail, solutionName) {
+  const row = detail && detail[solutionName];
+  if (row && typeof row === "object") {
+    const keys = Object.keys(row);
+    const ordered = [];
+    CRITERES.forEach((c) => {
+      if (keys.includes(c.id)) ordered.push(c.id);
+    });
+    keys.forEach((k) => {
+      if (!ordered.includes(k)) ordered.push(k);
+    });
+    return ordered.map((id) => {
+      const def = CRITERES.find((c) => c.id === id);
+      return { id, label: def ? def.label : id };
+    });
+  }
+  return CRITERES.map((c) => ({ id: c.id, label: c.label }));
+}
+
+function verdictFromDetail(detailRow) {
+  if (!detailRow || typeof detailRow !== "object") return "";
+  const parts = [];
+  Object.values(detailRow).forEach((cell) => {
+    const n = normalizeCriterionCell(cell);
+    if (n.reason && n.reason !== "Pas de données") parts.push(n.reason);
+  });
+  const t = parts.slice(0, 3).join(" ");
+  return t || "Synthèse basée sur les scores pondérés côté serveur.";
+}
+
+function sourceDisplayLabel(source) {
+  const s = (source || "").toString();
+  if (s === "rag+llm") return "RAG + IA";
+  if (s === "deterministic+llm_reco") return "Scoring déterministe + reco IA";
+  return "Scoring déterministe";
+}
+
+function clearAnalyzeChrome(panel) {
+  panel.querySelectorAll(".benchmark-source-tag, .benchmark-citations, .benchmark-analyze-error").forEach((el) => el.remove());
+}
+
+function renderSourceAndCitations(panel, data) {
+  const recoBox = document.getElementById("recoBox");
+  if (!recoBox) return;
+
+  const tag = document.createElement("div");
+  tag.className = "benchmark-source-tag";
+  tag.textContent = sourceDisplayLabel(data.source);
+  recoBox.insertAdjacentElement("afterend", tag);
+
+  const cites = Array.isArray(data.citations) ? data.citations : [];
+  if (cites.length === 0) return;
+
+  const box = document.createElement("div");
+  box.className = "benchmark-citations";
+  box.innerHTML = `<div class="benchmark-citations__label">Sources documentaires</div>
+    <ul class="benchmark-citations__list">
+      ${cites.map((c) => {
+        const title = escapeHtml(c.doc_title || "Document");
+        const url = c.source_url ? escapeHtml(c.source_url) : "";
+        const ex = escapeHtml((c.excerpt || "").toString());
+        const link = url
+          ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${title}</a>`
+          : title;
+        return `<li><span class="benchmark-citations__title">${link}</span>
+          ${ex ? `<span class="benchmark-citations__excerpt">${ex}</span>` : ""}</li>`;
+      }).join("")}
+    </ul>`;
+  tag.insertAdjacentElement("afterend", box);
+}
+
+function escapeHtml(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function showAnalyzeError(message) {
+  const panel = document.getElementById("resultsPanel");
+  const cards = document.getElementById("scoreCards");
+  if (!panel || !cards) return;
+
+  panel.classList.add("visible");
+  cards.innerHTML = "";
+  clearAnalyzeChrome(panel);
+
+  const err = document.createElement("div");
+  err.className = "benchmark-analyze-error";
+  err.setAttribute("role", "alert");
+  err.innerHTML = `<p><strong>Analyse indisponible</strong></p><p>${escapeHtml(message)}</p>`;
+  cards.appendChild(err);
+
+  document.getElementById("recoTitle").textContent = "";
+  document.getElementById("recoText").textContent = "";
+}
+
+async function postAnalyze() {
+  const res = await fetch("/framing/analyze", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "X-CSRF-Token": csrfToken() || ""
+    },
+    credentials: "same-origin",
+    body: JSON.stringify(buildAnalyzePayload())
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = data.error || data.detail || res.statusText || "Erreur réseau";
+    throw new Error(typeof msg === "string" ? msg : "Erreur serveur");
+  }
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+function renderResultsFromServer(data) {
+  const panel = document.getElementById("resultsPanel");
+  const cards = document.getElementById("scoreCards");
+  if (!panel || !cards) return;
+
+  cards.innerHTML = "";
+  clearAnalyzeChrome(panel);
+
+  const scoresObj = data.scores && typeof data.scores === "object" ? data.scores : {};
+  const detail = data.detail && typeof data.detail === "object" ? data.detail : {};
+  const ranked = Object.entries(scoresObj)
+    .map(([name, v]) => [name, Number(v)])
+    .filter(([, v]) => !Number.isNaN(v))
+    .sort((a, b) => b[1] - a[1]);
+
+  const sect = document.getElementById("secteur");
+  const sectLabel = sect ? sect.options[sect.selectedIndex].text : "";
+  document.getElementById("resultsTitle").textContent = `Benchmark — ${sectLabel}`;
+  document.getElementById("resultsSubtitle").textContent =
+    `${ranked.length} solution${ranked.length > 1 ? "s" : ""} analysée${ranked.length > 1 ? "s" : ""} · Score pondéré (échelle normalisée /100) · ERP: ${document.getElementById("erp").value.replace(/_/g, " ")} · CRM: ${document.getElementById("crm").value}`;
+
+  ranked.forEach(([name, weighted], i) => {
+    const rank = i + 1;
+    const card = document.createElement("div");
+    card.className = `score-card rank-${Math.min(rank, 5)}`;
+
+    const detailRow = detail[name] || {};
+    const critOrder = criteriaOrderFromDetail(detail, name);
+
+    const critBarsHTML = critOrder.map((c, ci) => {
+      const cell = normalizeCriterionCell(detailRow[c.id]);
+      const barPct = Math.min(100, Math.max(0, cell.score * 20));
+      const color = CRIT_COLORS[ci % CRIT_COLORS.length];
+      return `<div class="crit-row">
+        <div class="crit-label">${escapeHtml(c.label)}</div>
+        <div class="crit-bar-outer">
+          <div class="crit-bar-inner" style="width:0%;background:${color}" data-target="${barPct}%"></div>
+        </div>
+        <div class="crit-val">${Number(cell.score).toFixed(1)}/5</div>
+      </div>`;
+    }).join("");
+
+    const total100 = scoreToDisplay100(weighted);
+    const barTotalPct = Math.min(100, Math.max(0, total100));
+
+    card.innerHTML = `
+      <div class="score-card-header">
+        <div class="rank-badge">${rank}</div>
+        <div class="score-card-name">
+          <h4>${escapeHtml(name)}</h4>
+        </div>
+        <div class="score-total">
+          <div class="score-num">${total100}</div>
+          <div class="score-max">/100</div>
+        </div>
+      </div>
+      <div class="score-bar-outer">
+        <div class="score-bar-inner" style="width:0%" data-target="${barTotalPct}%"></div>
+      </div>
+      <div class="score-card-body ${rank === 1 ? "open" : ""}">
+        <div class="criteria-bars">${critBarsHTML}</div>
+        <div class="verdict">${escapeHtml(verdictFromDetail(detailRow))}</div>
+      </div>`;
+
+    const header = card.querySelector(".score-card-header");
+    header.addEventListener("click", () => toggleCard(header));
+
+    cards.appendChild(card);
+  });
+
+  const recoTitle = data.reco_title || "Recommandation";
+  const recoText = (data.reco || "").toString();
+  document.getElementById("recoTitle").textContent = recoTitle;
+  document.getElementById("recoText").innerHTML = recoText.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+
+  renderSourceAndCitations(panel, data);
+
+  panel.classList.add("visible");
+
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      document.querySelectorAll(".score-bar-inner[data-target]").forEach((el) => {
+        el.style.width = el.dataset.target;
+      });
+      document.querySelectorAll(".crit-bar-inner[data-target]").forEach((el) => {
+        el.style.width = el.dataset.target;
+      });
+    }, 100);
+  });
+}
+
+function toggleCard(header) {
+  const body = header.parentElement.querySelector(".score-card-body");
+  body.classList.toggle("open");
 }
 
 async function launchBenchmark() {
@@ -219,101 +406,18 @@ async function launchBenchmark() {
   const last = document.getElementById(steps[steps.length - 1]);
   if (last) last.classList.add("done");
 
-  const context = buildContext();
-
   try {
-    const aiResult = await callClaudeAPI(context);
+    const data = await postAnalyze();
     await sleep(400);
     document.getElementById("loadingPanel").classList.remove("visible");
-    renderResults(context.scores, aiResult);
+    renderResultsFromServer(data);
     updateStepUI(4);
-  } catch (_e) {
+  } catch (e) {
     await sleep(400);
     document.getElementById("loadingPanel").classList.remove("visible");
-    const fallback = generateFallbackReco(context);
-    renderResults(context.scores, fallback);
+    showAnalyzeError(e.message || "Une erreur est survenue.");
     updateStepUI(4);
   }
-}
-
-function renderResults(scores, aiResult) {
-  const panel = document.getElementById("resultsPanel");
-  const cards = document.getElementById("scoreCards");
-  cards.innerHTML = "";
-
-  const sect = document.getElementById("secteur");
-  const sectLabel = sect.options[sect.selectedIndex].text;
-  document.getElementById("resultsTitle").textContent = `Benchmark — ${sectLabel}`;
-  document.getElementById("resultsSubtitle").textContent =
-    `${scores.length} solutions analysées · Score pondéré sur 100 points · ERP: ${document.getElementById("erp").value.replace("_", " ")} · CRM: ${document.getElementById("crm").value}`;
-
-  scores.slice(0, 5).forEach((sol, i) => {
-    const rank = i + 1;
-    const card = document.createElement("div");
-    card.className = `score-card rank-${rank}`;
-
-    const critBarsHTML = CRITERES.map((c, ci) => {
-      const s = sol.detailScores[c.id];
-      return `<div class="crit-row">
-        <div class="crit-label">${c.label}</div>
-        <div class="crit-bar-outer">
-          <div class="crit-bar-inner" style="width:0%;background:${CRIT_COLORS[ci]}" data-target="${s * 20}%"></div>
-        </div>
-        <div class="crit-val">${s}/5</div>
-      </div>`;
-    }).join("");
-
-    const tagHTML = sol.tags.map((t) => {
-      const cls = t === "partenaire" ? "blue" : t === "b2b" ? "violet" : t === "composable" ? "rose" : "";
-      return `<span class="tag ${cls}">${t}</span>`;
-    }).join(" ");
-
-    card.innerHTML = `
-      <div class="score-card-header">
-        <div class="rank-badge">${rank}</div>
-        <div class="score-card-name">
-          <h4>${sol.name} <span style="font-weight:400;font-size:13px;color:var(--gray-mid)">— ${sol.tagline}</span></h4>
-          <div style="margin-top:4px">${tagHTML}</div>
-        </div>
-        <div class="score-total">
-          <div class="score-num">${sol.totalScore}</div>
-          <div class="score-max">/100</div>
-        </div>
-      </div>
-      <div class="score-bar-outer">
-        <div class="score-bar-inner" style="width:0%" data-target="${sol.totalScore}%"></div>
-      </div>
-      <div class="score-card-body ${rank === 1 ? "open" : ""}">
-        <div class="criteria-bars">${critBarsHTML}</div>
-        <div class="verdict">${sol.note}</div>
-      </div>`;
-
-    const header = card.querySelector(".score-card-header");
-    header.addEventListener("click", () => toggleCard(header));
-
-    cards.appendChild(card);
-  });
-
-  document.getElementById("recoTitle").textContent = aiResult.title;
-  document.getElementById("recoText").innerHTML = aiResult.text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-
-  panel.classList.add("visible");
-
-  requestAnimationFrame(() => {
-    setTimeout(() => {
-      document.querySelectorAll(".score-bar-inner[data-target]").forEach((el) => {
-        el.style.width = el.dataset.target;
-      });
-      document.querySelectorAll(".crit-bar-inner[data-target]").forEach((el) => {
-        el.style.width = el.dataset.target;
-      });
-    }, 100);
-  });
-}
-
-function toggleCard(header) {
-  const body = header.parentElement.querySelector(".score-card-body");
-  body.classList.toggle("open");
 }
 
 function resetForm() {
