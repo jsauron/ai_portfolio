@@ -41,7 +41,7 @@ Portfolio de démonstrations IA/LLM avec deux assistants principaux :
 - Penser au **caching** (Rails.cache, counter_cache) dès que pertinent
 
 ## LLM / IA
-- Isoler tous les appels LLM dans des services dédiés (`app/services/llm/`)
+- Isoler tous les appels LLM dans des services dédiés (`app/services/` ou `app/services/llm/` selon le périmètre) ; le benchmark cadrage B2B utilise **`GithubModelsClient`** (GitHub Models API, `GITHUB_TOKEN`) et l’index sémantique **`BenchmarkChunk`** (pgvector + gem `neighbor`)
 - Toujours gérer les erreurs et timeouts des API externes (rescue, retry avec backoff)
 - Logger les prompts et réponses en développement pour debug
 - Externaliser les prompts dans des fichiers dédiés (`app/prompts/`) ou des constantes

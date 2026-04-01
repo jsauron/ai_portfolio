@@ -10,9 +10,52 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_30_114258) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_31_130003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "vector"
+
+  create_table "benchmark_chunks", force: :cascade do |t|
+    t.bigint "benchmark_document_id", null: false
+    t.integer "chunk_index", default: 0, null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.vector "embedding", limit: 1536
+    t.jsonb "metadata", default: {}, null: false
+    t.integer "token_count"
+    t.datetime "updated_at", null: false
+    t.index ["benchmark_document_id", "chunk_index"], name: "idx_on_benchmark_document_id_chunk_index_046b19b190"
+    t.index ["benchmark_document_id"], name: "index_benchmark_chunks_on_benchmark_document_id"
+    t.index ["embedding"], name: "index_benchmark_chunks_on_embedding_hnsw", opclass: :vector_cosine_ops, using: :hnsw
+  end
+
+  create_table "benchmark_documents", force: :cascade do |t|
+    t.bigint "benchmark_solution_id"
+    t.string "content_hash", null: false
+    t.datetime "created_at", null: false
+    t.datetime "indexed_at"
+    t.jsonb "metadata", default: {}, null: false
+    t.string "source_type", null: false
+    t.string "source_url"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["benchmark_solution_id"], name: "index_benchmark_documents_on_benchmark_solution_id"
+    t.index ["content_hash"], name: "index_benchmark_documents_on_content_hash", unique: true
+    t.index ["source_type"], name: "index_benchmark_documents_on_source_type"
+  end
+
+  create_table "benchmark_solutions", force: :cascade do |t|
+    t.string "aliases", default: [], array: true
+    t.string "category", default: "b2b", null: false
+    t.datetime "created_at", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.datetime "updated_at", null: false
+    t.string "vendor"
+    t.index ["aliases"], name: "index_benchmark_solutions_on_aliases", using: :gin
+    t.index ["slug"], name: "index_benchmark_solutions_on_slug", unique: true
+  end
 
   create_table "catalog_products", force: :cascade do |t|
     t.string "category"
@@ -63,6 +106,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_114258) do
     t.datetime "updated_at", null: false
   end
 
+  add_foreign_key "benchmark_chunks", "benchmark_documents"
+  add_foreign_key "benchmark_documents", "benchmark_solutions"
   add_foreign_key "demo_order_items", "catalog_products"
   add_foreign_key "demo_order_items", "demo_orders"
 end
