@@ -200,7 +200,7 @@ module CadrageBenchmark
           Float(value.to_s)
         end
       f = 3.0 if f.nil? || f.nan?
-      [[ f, 1.0 ].max, 5.0 ].min
+      [ [ f, 1.0 ].max, 5.0 ].min
     rescue ArgumentError, TypeError
       3.0
     end
