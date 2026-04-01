@@ -6,6 +6,9 @@
   </div>
 </div>
 
+<% home_project_benchmark = Project.find_by(title: "Benchmark Ecommerce") %>
+<% home_project_assistant = Project.find_by(title: "AI Shopping Assistant") %>
+
 <section class="home-showcase" aria-labelledby="home-framing-title">
   <div class="home-showcase__inner">
     <div class="home-showcase__card">
@@ -13,20 +16,26 @@
         <div class="home-showcase__copy">
           <h2 id="home-framing-title">Benchmark IA — cadrage projet e-commerce B2B</h2>
           <ul class="home-showcase__tags" aria-label="Thématiques du benchmark">
+            <li>RAG pgvector</li>
+            <li>Scoring LLM</li>
             <li>Cadrage B2B</li>
-            <li>Scoring plateformes</li>
-            <li>Synthèse IA</li>
+            <li>Ruby on Rails</li>
           </ul>
           <p class="home-showcase__lead">
-            Outil type cas d’usage agence : profil client (textile B2B, % digital), stack SI (Magento, Sage X3, Salesforce), besoins B2B cochables,
-            pondération des critères — scoring serveur et recommandation enrichie si la clé Anthropic est configurée.
+            Outil de pré-cadrage pour projets e-commerce B2B : l’utilisateur décrit un profil client (secteur, ERP, CRM, budget, besoins fonctionnels) et obtient un classement des solutions adaptées, scoré par IA à partir d’une base documentaire indexée (docs éditeurs, retours intégrateurs, comparatifs analystes).
           </p>
           <ul class="home-showcase__bullets">
-            <li>Grille de critères pondérée (maturité B2B, PIM, ERP, TCO…)</li>
-            <li>Ajustements contextuels (ERP Sage, CRM, projet PIM)</li>
-            <li>Synthèse rédigée optionnelle (Claude)</li>
+            <li>Recherche vectorielle (pgvector) sur un corpus de documents e-commerce, découverte dynamique des solutions pertinentes</li>
+            <li>Scoring par critère (maturité B2B, PIM, ERP, TTM, TCO) avec pondération ajustable et justifications sourcées</li>
+            <li>Recommandation rédigée automatiquement, citations des passages documentaires utilisés</li>
+            <li>Fallback déterministe si l’IA est indisponible — l’outil retourne toujours un résultat</li>
           </ul>
-          <a href="/cadrage-ecommerce" class="home-showcase__cta">Ouvrir l’outil de benchmark</a>
+          <div class="home-showcase__actions">
+            <%= link_to "Tester l’outil", cadrage_ecommerce_path, class: "home-showcase__cta" %>
+            <% if home_project_benchmark %>
+              <%= link_to "Voir la fiche projet →", project_path(home_project_benchmark), class: "home-showcase__project-link" %>
+            <% end %>
+          </div>
         </div>
         <div class="home-showcase__preview">
           <div class="home-demo-panel" aria-hidden="true">
@@ -55,23 +64,28 @@
     <div class="home-showcase__card">
       <div class="home-showcase__grid">
         <div class="home-showcase__copy">
-          <h2 id="home-assistant-title">Agent e-commerce avec IA</h2>
+          <h2 id="home-assistant-title">Assistant Shopping — Agent IA e-commerce</h2>
           <ul class="home-showcase__tags" aria-label="Axes du projet IA e-commerce">
-            <li>AI Shopping Assistant</li>
-            <li>Analyse des performances produit</li>
-            <li>Assistant e-commerce avec IA</li>
-            <li>Recommandation personnalisée</li>
+            <li>LLM orchestration</li>
+            <li>Intent detection</li>
+            <li>Catalogue &amp; stocks</li>
+            <li>Ruby on Rails</li>
           </ul>
           <p class="home-showcase__lead">
-            Un copilote métier connecté au catalogue, aux stocks et aux commandes (démo) : suivi colis, ruptures,
-            top produits de la semaine et tenues running — pas une simple FAQ.
+            Copilote e-commerce connecté au catalogue, aux stocks et aux commandes (démo) : l’utilisateur pose une question en langage naturel et l’agent identifie l’intention, interroge les données métier, et formule une réponse ancrée sur des chiffres réels — pas de l’hallucination.
           </p>
           <ul class="home-showcase__bullets">
-            <li>SAV &amp; logistique sur numéro de commande</li>
-            <li>Merchandising &amp; recherche prix / intention</li>
-            <li>Analytics &amp; recommandations contextualisées</li>
+            <li>SAV &amp; suivi de commande : statut colis, délais, historique — réponses basées sur les enregistrements, pas sur la mémoire du modèle</li>
+            <li>Conseil produit &amp; panier : recommandations contextuelles, compléments cohérents, alertes rupture, tops de la semaine</li>
+            <li>Orchestration multi-intents : un seul fil de conversation gère suivi, recherche prix, dispo stock et merchandising</li>
+            <li>Fallback sans coupure : si le LLM plafonne, l’agent bascule sur des réponses heuristiques — jamais d’écran vide</li>
           </ul>
-          <a href="/assistant" class="home-showcase__cta">Essayer l’agent e-commerce</a>
+          <div class="home-showcase__actions">
+            <%= link_to "Tester l’assistant", assistant_path, class: "home-showcase__cta" %>
+            <% if home_project_assistant %>
+              <%= link_to "Voir la fiche projet →", project_path(home_project_assistant), class: "home-showcase__project-link" %>
+            <% end %>
+          </div>
         </div>
         <div class="home-showcase__preview">
           <div class="home-demo-panel" aria-hidden="true">
