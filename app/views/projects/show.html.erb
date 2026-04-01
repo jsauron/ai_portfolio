@@ -1,11 +1,18 @@
-<section class="project-show">
+<section class="project-show<%= " project-show--benchmark" if @project.title == "Benchmark Ecommerce" %><%= " project-show--assistant" if @project.title == "AI Shopping Assistant" %>">
   <%= link_to "← Retour aux projets", projects_path, class: "project-show__back" %>
 
   <article class="project-show__card">
-    <h1><%= @project.title %></h1>
-    <% if @project.description.present? %>
-      <p class="project-show__lead"><%= @project.description %></p>
+    <% case @project.title %>
+    <% when "Benchmark Ecommerce" %>
+      <%= render "projects/benchmark_ecommerce_deep_dive" %>
+    <% when "AI Shopping Assistant" %>
+      <%= render "projects/assistant_shopping_deep_dive" %>
+    <% else %>
+      <h1><%= @project.title %></h1>
+      <% if @project.description.present? %>
+        <p class="project-show__lead"><%= @project.description %></p>
+      <% end %>
+      <p class="project-show__body"><%= @project.content.presence || "—" %></p>
     <% end %>
-    <p class="project-show__body"><%= @project.content.presence || "—" %></p>
   </article>
 </section>
