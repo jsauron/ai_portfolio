@@ -83,25 +83,14 @@
   }
 
   &__link {
+    @include cta-button;
+    @include cta-button-inverted;
     align-self: flex-start;
-    font-size: 0.88rem;
-    letter-spacing: $letter-nav;
-    text-decoration: none;
-    padding: 10px 20px;
-    border-radius: $radius-md;
-    background: $gradient-main;
-    color: $white;
-    box-shadow: $shadow-neuro;
-    transition:
-      opacity 0.2s,
-      background 0.22s ease,
-      background-image 0.22s ease;
+    text-align: center;
 
-    &:hover {
-      opacity: 1;
-      color: $white;
-      background: $gradient-site-button-hover;
-      background-image: $gradient-site-button-hover;
+    @media (max-width: #{$bp-tablet - 1}) {
+      width: 100%;
+      box-sizing: border-box;
     }
   }
 }
@@ -193,13 +182,14 @@
   margin: 4px 0 0;
 }
 
-/* CTA fiche projet : même rendu que @include cta-button (gradient indigo → violet). */
+/* CTA fiche projet : mixin + inversion comme les CTA home (.home-showcase__cta). */
 .project-cta,
 .project-show__cta,
 .project-show a.btn,
 .project-show .btn,
 .project-show button[type="submit"] {
   @include cta-button;
+  @include cta-button-inverted;
   width: auto;
   text-align: center;
   box-sizing: border-box;
