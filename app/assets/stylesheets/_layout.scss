@@ -6,6 +6,13 @@
   display: flex;
   flex-direction: column;
   background: $white-soft;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+/* Menu mobile ouvert : évite le scroll de fond */
+body.nav-menu-open {
+  overflow: hidden;
 }
 
 .app-main {
@@ -14,11 +21,16 @@
   max-width: 1400px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-left: 12px;
+  padding-right: 12px;
   min-width: 0;
 
-  @media (min-width: 640px) {
+  @media (min-width: $bp-tablet) {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  @media (min-width: $bp-desktop) {
     padding-left: 24px;
     padding-right: 24px;
   }
@@ -28,10 +40,15 @@
 .cadrage-benchmark--bleed {
   width: auto;
   max-width: none;
-  margin-left: -16px;
-  margin-right: -16px;
+  margin-left: -12px;
+  margin-right: -12px;
 
-  @media (min-width: 640px) {
+  @media (min-width: $bp-tablet) {
+    margin-left: -20px;
+    margin-right: -20px;
+  }
+
+  @media (min-width: $bp-desktop) {
     margin-left: -24px;
     margin-right: -24px;
   }

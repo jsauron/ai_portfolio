@@ -13,11 +13,11 @@
   </head>
 
   <body class="app-shell">
-  <header id="site-header" class="site-header">
+  <header id="site-header" class="site-header" data-controller="nav-burger">
     <div class="container">
 
       <%= link_to root_path, class: "logo", "aria-label": "Jeanne Sauron — Accueil" do %>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 168 168" width="50" height="50" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 168 168" width="50" height="50" class="logo__svg" aria-hidden="true">
           <defs>
             <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#dce8ff"/>
@@ -34,7 +34,13 @@
         <span class="logo__name">Jeanne Sauron</span>
       <% end %>
 
-      <nav>
+      <button type="button" class="burger" id="burgerToggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" data-nav-burger-target="toggle" data-action="click->nav-burger#toggle">
+        <span class="burger__line" aria-hidden="true"></span>
+        <span class="burger__line" aria-hidden="true"></span>
+        <span class="burger__line" aria-hidden="true"></span>
+      </button>
+
+      <nav id="site-nav" data-nav-burger-target="menu" data-action="click->nav-burger#closeOnLink">
         <%= link_to "Home", root_path %>
         <%= link_to "Projets", projects_path %>
         <%= link_to "Expériences", experiences_path %>

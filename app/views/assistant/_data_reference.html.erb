@@ -112,24 +112,34 @@
   </div>
 
   <% if catalog_crud_enabled? %>
+    <% products_for_demo_order = @catalog_products.select { |p| p.stock_quantity.positive? } %>
     <div class="assistant-data-ref__forms-row">
       <div class="assistant-data-ref__form-wrap">
-        <h3 class="assistant-data-ref__form-title">Ajouter un article</h3>
-        <%= form_with model: @catalog_product, url: assistant_catalog_products_path, local: true, class: "assistant-data-ref__form" do |f| %>
+        <h3 id="assistant-data-ref-form-catalog-title" class="assistant-data-ref__form-title">Ajouter un article</h3>
+        <%= form_with model: @catalog_product, url: assistant_catalog_products_path, local: true,
+              html: { class: "assistant-data-ref__form", "aria-labelledby": "assistant-data-ref-form-catalog-title" } do |f| %>
           <p class="assistant-data-ref__field-hint">Le <strong>SKU</strong> est généré automatiquement à partir de la catégorie.</p>
           <div class="assistant-data-ref__field">
             <%= f.label :name, "Nom" %>
             <%= f.text_field :name, required: true %>
           </div>
           <div class="assistant-data-ref__field">
-            <%= f.label :category, "Catégorie" %>
             <% if @catalog_categories.any? %>
-              <%= f.select :category,
-                    @catalog_categories.map { |c| [ c, c ] },
-                    { include_blank: "Choisir…" },
-                    required: true,
-                    class: "assistant-data-ref__select" %>
+              <fieldset class="assistant-data-ref__fieldset">
+                <legend class="assistant-data-ref__fieldset-legend">Catégorie</legend>
+                <div class="assistant-data-ref__radio-group">
+                  <% @catalog_categories.each_with_index do |cat, i| %>
+                    <% cid = "catalog_product_category_#{i}" %>
+                    <label class="assistant-data-ref__radio-option" for="<%= cid %>">
+                      <%= radio_button_tag "catalog_product[category]", cat, @catalog_product.category.to_s == cat,
+                            id: cid, required: i.zero? %>
+                      <span><%= cat %></span>
+                    </label>
+                  <% end %>
+                </div>
+              </fieldset>
             <% else %>
+              <span class="assistant-data-ref__fieldset-legend">Catégorie</span>
               <p class="assistant-data-ref__field-hint">Aucune catégorie en base : exécute les seeds ou ajoute un produit autrement pour alimenter la liste.</p>
             <% end %>
           </div>
@@ -163,50 +173,70 @@
       </div>
 
       <div class="assistant-data-ref__form-wrap">
-        <h3 class="assistant-data-ref__form-title">Ajouter une commande</h3>
-        <%= form_with model: @demo_order, url: assistant_demo_orders_path, local: true, class: "assistant-data-ref__form" do |f| %>
+        <h3 id="assistant-data-ref-form-order-title" class="assistant-data-ref__form-title">Ajouter une commande</h3>
+        <%= form_with model: @demo_order, url: assistant_demo_orders_path, local: true,
+              html: { class: "assistant-data-ref__form", "aria-labelledby": "assistant-data-ref-form-order-title" } do |f| %>
+          <% if products_for_demo_order.empty? %>
+            <p class="assistant-data-ref__field-hint" role="status">
+              Aucun produit avec stock disponible : ajoute d’abord des articles au catalogue ou réapprovisionne le stock.
+            </p>
+          <% end %>
           <div class="assistant-data-ref__field">
             <%= label_tag "demo_order_catalog_product_id", "Produit" %>
-            <%= select_tag "demo_order[catalog_product_id]",
-                  options_from_collection_for_select(@catalog_products.select { |p| p.stock_quantity.positive? }, :id, lambda { |p| "#{p.sku} — #{p.name} (#{p.stock_quantity} dispo)" }),
-                  include_blank: "Choisir…",
-                  required: true,
-                  class: "assistant-data-ref__select" %>
+            <div class="assistant-data-ref__native-select-shell">
+              <%= select_tag "demo_order[catalog_product_id]",
+                    options_from_collection_for_select(products_for_demo_order, :id, lambda { |p| "#{p.sku} — #{p.name} (#{p.stock_quantity} dispo)" }),
+                    include_blank: "Choisir…",
+                    required: true,
+                    class: "assistant-data-ref__select",
+                    disabled: products_for_demo_order.empty? %>
+            </div>
           </div>
           <div class="assistant-data-ref__field">
             <%= label_tag "demo_order_quantity", "Quantité" %>
-            <%= number_field_tag "demo_order[quantity]", 1, min: 1, required: true %>
+            <%= number_field_tag "demo_order[quantity]", 1, min: 1, required: true, class: "assistant-data-ref__input", disabled: products_for_demo_order.empty? %>
           </div>
           <p class="assistant-data-ref__field-hint">Le <strong>n° de commande</strong> est généré automatiquement (ex. ORD-2025-1234).</p>
           <div class="assistant-data-ref__field">
-            <%= f.label :carrier, "Transporteur" %>
-            <%= f.select :carrier,
-                  DemoOrder::KNOWN_CARRIERS.map { |c| [ c, c ] },
-                  {},
-                  required: true,
-                  class: "assistant-data-ref__select" %>
+            <fieldset class="assistant-data-ref__fieldset" <%= "disabled" if products_for_demo_order.empty? %>>
+              <legend class="assistant-data-ref__fieldset-legend">Transporteur</legend>
+              <div class="assistant-data-ref__radio-group">
+                <% DemoOrder::KNOWN_CARRIERS.each_with_index do |car, i| %>
+                  <% rid = "demo_order_carrier_#{car.parameterize(separator: "_")}" %>
+                  <label class="assistant-data-ref__radio-option" for="<%= rid %>">
+                    <%= radio_button_tag "demo_order[carrier]", car, @demo_order.carrier.to_s == car,
+                          id: rid, required: i.zero?, disabled: products_for_demo_order.empty? %>
+                    <span><%= car %></span>
+                  </label>
+                <% end %>
+              </div>
+            </fieldset>
           </div>
           <p class="assistant-data-ref__field-hint">Le numéro de suivi est généré automatiquement selon le transporteur.</p>
           <div class="assistant-data-ref__field">
-            <%= f.label :status, "Statut" %>
-            <% demo_order_status_labels = {
-                 "expedie" => "Expédié",
-                 "en_route" => "En route",
-                 "prepare" => "En préparation",
-                 "livre" => "Livré"
-               } %>
-            <%= f.select :status,
-                  @demo_order_statuses.map { |s| [ demo_order_status_labels.fetch(s, s), s ] },
-                  {},
-                  required: true,
-                  class: "assistant-data-ref__select" %>
+            <fieldset class="assistant-data-ref__fieldset" <%= "disabled" if products_for_demo_order.empty? %>>
+              <legend class="assistant-data-ref__fieldset-legend">Statut</legend>
+              <div class="assistant-data-ref__radio-group">
+                <% @demo_order_statuses.each_with_index do |st, i| %>
+                  <% sid = "demo_order_status_#{st.parameterize(separator: "_")}" %>
+                  <label class="assistant-data-ref__radio-option" for="<%= sid %>">
+                    <%= radio_button_tag "demo_order[status]", st, @demo_order.status.to_s == st,
+                          id: sid, required: i.zero?, disabled: products_for_demo_order.empty? %>
+                    <span><%= demo_order_status_choice_label(st) %></span>
+                  </label>
+                <% end %>
+              </div>
+            </fieldset>
           </div>
           <div class="assistant-data-ref__field">
             <%= f.label :destination_city, "Ville" %>
-            <%= f.text_field :destination_city %>
+            <%= f.text_field :destination_city, class: "assistant-data-ref__input", autocomplete: "address-level2", disabled: products_for_demo_order.empty? %>
           </div>
           <div class="assistant-data-ref__form-actions">
-            <%= f.submit "Créer la commande démo", class: "assistant-data-ref__submit assistant-btn" %>
+            <%= f.submit "Créer la commande démo",
+                  class: "assistant-data-ref__submit assistant-btn",
+                  disabled: products_for_demo_order.empty?,
+                  title: (products_for_demo_order.empty? ? "Ajoute au moins un produit avec du stock pour créer une commande." : nil) %>
           </div>
         <% end %>
       </div>

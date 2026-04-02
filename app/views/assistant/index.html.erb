@@ -16,12 +16,14 @@
 <%= render "shared/ia_hero" %>
 
 <section class="assistant-page"
+         aria-labelledby="assistant-chat-title"
          data-turbo-cache="false"
          data-controller="assistant-chat"
          data-assistant-chat-url-value="/assistant/chat"
          data-assistant-chat-storage-key-value="ai_portfolio_assistant_chat_v1"
          data-assistant-chat-max-messages-value="80">
   <div class="assistant-card">
+    <h2 id="assistant-chat-title" class="assistant-sr-only">Chat avec l’assistant e-commerce</h2>
     <div class="assistant-quick-actions">
       <button type="button" data-assistant-chat-target="quickButton" data-action="click->assistant-chat#quickSend" data-assistant-chat-quick-message-param="Où est ma commande ORD-2024-1042 ?">Suivi commande</button>
       <button type="button" data-assistant-chat-target="quickButton" data-action="click->assistant-chat#quickSend" data-assistant-chat-quick-message-param="Quels produits sont en rupture ou stock limité ?">Ruptures &amp; stocks</button>
@@ -30,16 +32,30 @@
       <button type="button" data-assistant-chat-target="quickButton" data-action="click->assistant-chat#quickSend" data-assistant-chat-quick-message-param="Je veux une tenue complète pour courir le weekend">Tenue running</button>
     </div>
 
-    <div data-assistant-chat-target="chatBox" class="assistant-chat" aria-live="polite"></div>
+    <div data-assistant-chat-target="chatBox"
+         id="assistant-chat-log"
+         class="assistant-chat"
+         role="log"
+         aria-live="polite"
+         aria-relevant="additions"
+         aria-labelledby="assistant-chat-title"></div>
 
     <p class="assistant-chat__meta">
-      <button type="button" class="assistant-clear-history btn" data-assistant-chat-target="clearButton" data-action="click->assistant-chat#clearHistory" title="Effacer l'historique de cet onglet">Effacer l'historique</button>
+      <button type="button" class="assistant-clear-history" data-assistant-chat-target="clearButton" data-action="click->assistant-chat#clearHistory" title="Effacer l'historique de cet onglet">Effacer l'historique</button>
     </p>
 
-    <div class="assistant-input-row">
-      <input data-assistant-chat-target="input" class="assistant-input" placeholder="Ex. chaussures running moins de 70 €…" autocomplete="off" data-action="keydown.enter->assistant-chat#send" />
-      <button data-assistant-chat-target="sendButton" class="assistant-send assistant-btn" type="button" data-action="click->assistant-chat#send">Envoyer</button>
-    </div>
+    <form class="assistant-compose" data-action="submit->assistant-chat#send">
+      <div class="assistant-input-row">
+        <label for="assistant-chat-message" class="assistant-sr-only">Message à envoyer à l’assistant</label>
+        <input id="assistant-chat-message"
+               data-assistant-chat-target="input"
+               class="assistant-input"
+               type="text"
+               placeholder="Ex. chaussures running moins de 70 €…"
+               autocomplete="off" />
+        <button data-assistant-chat-target="sendButton" class="assistant-send assistant-btn" type="submit">Envoyer</button>
+      </div>
+    </form>
   </div>
 
   <%= render "data_reference" %>

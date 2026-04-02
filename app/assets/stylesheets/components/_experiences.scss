@@ -2,10 +2,16 @@
 // Page Expériences — cartes, grille, bandeau positionnement, bloc projet IA
 // -----------------------------------------------------------------------------
 
-.experiences-page {
-  padding: 32px 0 48px;
+@import "../variables";
 
-  @media (min-width: 768px) {
+.experiences-page {
+  padding: 28px 0 40px;
+
+  @media (min-width: $bp-tablet) {
+    padding: 40px 0 56px;
+  }
+
+  @media (min-width: $bp-desktop) {
     padding: 48px 0 72px;
   }
 }
@@ -48,10 +54,20 @@
   border: 1px solid rgba($text-dark, 0.12);
   border-radius: $radius-lg;
   box-shadow: $shadow-card;
-  padding: 22px 28px;
+  padding: 16px 18px;
   color: $text-dark;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   line-height: 1.65;
+
+  @media (min-width: $bp-tablet) {
+    padding: 20px 22px;
+    font-size: 0.92rem;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: 22px 28px;
+    font-size: 0.95rem;
+  }
 
   strong {
     font-weight: 600;
@@ -68,9 +84,17 @@
   border: 1px solid rgba($text-dark, 0.12);
   border-radius: $radius-lg;
   box-shadow: $shadow-card;
-  padding: 26px;
+  padding: 18px 16px;
   margin: 0 auto 18px;
   max-width: 980px;
+
+  @media (min-width: $bp-tablet) {
+    padding: 22px 20px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: 26px;
+  }
 }
 
 .experience-block__title,
@@ -120,8 +144,13 @@
 
 .experience-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: 1fr;
+  gap: 12px;
+
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
 
   article {
     background: $white-soft;
@@ -193,8 +222,13 @@
 
 .skills-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: 1fr;
+  gap: 12px;
+
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
 
   article {
     background: $white-soft;
@@ -227,8 +261,13 @@
 
 .stack-categories {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: 1fr;
+  gap: 12px;
+
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
 }
 
 .stack-category {
@@ -249,9 +288,14 @@
 
 .project-highlights {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: 1fr;
+  gap: 12px;
   margin-top: 0;
+
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
 }
 
 .project-highlight {
@@ -277,29 +321,19 @@
   }
 }
 
-@media (max-width: 900px) {
-  .experience-grid,
-  .skills-grid,
-  .stack-categories,
-  .project-highlights {
-    grid-template-columns: 1fr;
-  }
-
-  .experience-grid article.full {
-    grid-column: 1;
-  }
+.experience-grid article.full {
+  grid-column: 1 / -1;
 }
 
-@media (max-width: 768px) {
+@media (max-width: #{$bp-tablet - 1}) {
   .experience-block__title,
   .project-block__title {
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-  }
 
-  .positioning-banner {
-    padding: 18px 20px;
-    font-size: 0.9rem;
+    span {
+      white-space: normal;
+    }
   }
 }

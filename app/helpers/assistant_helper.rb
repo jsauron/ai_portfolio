@@ -13,6 +13,16 @@ module AssistantHelper
     end
   end
 
+  # Libellés français pour le formulaire « Ajouter une commande » (radios statut).
+  def demo_order_status_choice_label(status)
+    {
+      "expedie" => "Expédié",
+      "en_route" => "En route",
+      "prepare" => "En préparation",
+      "livre" => "Livré"
+    }.fetch(status.to_s, status.to_s)
+  end
+
   # Modificateur CSS pour pastilles de statut commande (cohérent avec les seeds / valeurs libres).
   def demo_order_status_modifier(status)
     return "other" if status.blank?

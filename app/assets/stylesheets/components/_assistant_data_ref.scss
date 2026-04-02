@@ -45,7 +45,7 @@
   min-width: 0;
 }
 
-@media (min-width: 900px) {
+@media (min-width: $bp-tablet) {
   .assistant-data-ref__grid {
     grid-template-columns: 1fr 1fr;
     align-items: stretch;
@@ -343,7 +343,7 @@
   border-top: 1px solid rgba(42, 32, 64, 0.1);
   grid-template-columns: 1fr;
 
-  @media (min-width: 900px) {
+  @media (min-width: $bp-tablet) {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
@@ -351,6 +351,8 @@
 
 .assistant-data-ref__form-wrap {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .assistant-data-ref__form-title {
@@ -363,6 +365,95 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* Conteneur dédié au seul <select> long (produit) : overflow visible pour limiter les bugs de picker natif mobile. */
+.assistant-data-ref__native-select-shell {
+  overflow: visible;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.assistant-data-ref__fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.assistant-data-ref__fieldset-legend {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: $text-muted;
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+.assistant-data-ref__radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// Aligné sur .pim-chip / .pim-chip.selected (cadrage_benchmark.scss)
+.assistant-data-ref__radio-option {
+  cursor: pointer;
+  margin: 0;
+
+  input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  span {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1.5px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+    color: $text-muted;
+    background: #eef1f6;
+    box-sizing: border-box;
+    transition: all 0.2s;
+  }
+
+  &:hover:not(:has(input:disabled)) span {
+    border-color: $brand-cadrage-violet;
+    color: $brand-cadrage-violet;
+    background: $white;
+  }
+
+  input[type="radio"]:checked + span {
+    background: $white;
+    border-color: $brand-cadrage-violet;
+    color: $brand-cadrage-violet;
+    box-shadow: none;
+  }
+
+  input[type="radio"]:disabled + span {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &:focus-within span {
+    outline: 2px solid rgba(112, 96, 168, 0.55);
+    outline-offset: 2px;
+  }
+
+  input[type="radio"]:focus {
+    outline: none;
+  }
 }
 
 .assistant-data-ref__field-hint {
@@ -385,12 +476,32 @@
   }
 
   input,
-  select {
+  select,
+  textarea,
+  .assistant-data-ref__input {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     border: 1px solid rgba(42, 32, 64, 0.15);
     border-radius: $radius-md;
     padding: 8px 10px;
     font-size: 0.88rem;
     background: #fff;
+  }
+
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  .assistant-data-ref__input:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    background: rgba(252, 252, 253, 0.9);
+  }
+
+  textarea {
+    min-height: 88px;
+    resize: vertical;
   }
 }
 
@@ -434,5 +545,95 @@
   &:hover {
     background: $gradient-site-button-hover !important;
     color: $white !important;
+  }
+}
+
+/* Mobile : pas de débordement, champs pleine largeur, 16px pour éviter le zoom iOS */
+@media (max-width: #{$bp-tablet - 1}) {
+  .assistant-data-ref {
+    margin-top: 28px;
+    padding: 18px 12px 16px;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  .assistant-data-ref__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assistant-data-ref__forms-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-top: 22px;
+    padding-top: 20px;
+  }
+
+  .assistant-data-ref__panel {
+    padding: 12px 12px 10px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .assistant-data-ref__table-wrap {
+    max-width: 100%;
+  }
+
+  .assistant-data-ref__table {
+    th,
+    td {
+      padding: 8px 10px;
+    }
+  }
+
+  .assistant-data-ref__articles {
+    max-width: none;
+  }
+
+  .assistant-data-ref__tags-cell {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .assistant-data-ref__field {
+    input,
+    select,
+    textarea,
+    .assistant-data-ref__input {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 8px 12px;
+      font-size: 16px;
+    }
+  }
+
+  .assistant-data-ref__select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    font-size: 16px;
+  }
+
+  .assistant-data-ref__form-actions {
+    width: 100%;
+  }
+
+  .assistant-data-ref__submit {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px 12px;
+    font-size: 16px;
+  }
+
+  .assistant-data-ref__submit.assistant-btn {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px 12px;
+    font-size: 16px;
   }
 }
