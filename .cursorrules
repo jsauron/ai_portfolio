@@ -55,6 +55,20 @@ Portfolio de démonstrations IA/LLM avec deux assistants principaux :
 - Mobile-first pour tous les composants
 - Regrouper les styles par composant, pas par page
 
+## Responsive
+- Tout nouveau code CSS/SCSS doit être responsive par défaut (mobile-first)
+- Trois breakpoints obligatoires :
+  - Mobile : < 768px (défaut, styles de base)
+  - Tablette/iPad : 768px – 1024px
+  - Desktop : > 1024px
+- Toute grille, tout layout, tout formulaire, toute card doit être testé mentalement sur ces 3 tailles avant d'être livré
+- En mobile : 1 colonne, boutons pleine largeur, padding réduit, font-sizes adaptés
+- En tablette : 2 colonnes max, spacing intermédiaire
+- En desktop : layout normal
+- Les images et SVG doivent avoir max-width: 100%
+- Les tableaux doivent être scrollables horizontalement (overflow-x: auto) ou stackés en mobile
+- Touch-friendly : les éléments cliquables doivent faire minimum 44px × 44px en mobile
+
 ## Qualité de code
 - Chaque méthode doit faire **une seule chose** (SRP)
 - Longueur max recommandée : **10-15 lignes** par méthode
