@@ -1,13 +1,23 @@
 @import "variables";
 
-// Démos home : partial racine (underscore) — importé depuis _hero.
+// Démos home : importé depuis `application.scss`.
 // Cartes benchmark + agent : micro-animations en boucle (voir prefers-reduced-motion).
 
 // ── Sections projet (texte | démo) — cartes homogènes ─────────────────
 .home-showcase {
-  padding: 20px 16px 28px;
+  padding: 20px 12px 28px;
   background: $white-soft;
   border-top: 1px solid rgba(42, 32, 64, 0.06);
+  max-width: 100%;
+  box-sizing: border-box;
+
+  @media (min-width: $bp-tablet) {
+    padding: 20px 16px 28px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: 20px 18px 28px;
+  }
 
   &:first-of-type {
     border-top: none;
@@ -17,6 +27,8 @@
 .home-showcase__inner {
   max-width: 980px;
   margin: 0 auto;
+  width: 100%;
+  min-width: 0;
 }
 
 .home-showcase__card {
@@ -26,15 +38,33 @@
   box-shadow:
     0 1px 0 rgba(200, 190, 230, 0.35),
     0 12px 40px rgba(42, 32, 64, 0.07);
-  padding: clamp(22px, 4vw, 32px);
+  padding: 18px 14px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  @media (min-width: $bp-tablet) {
+    padding: 22px 18px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: clamp(22px, 4vw, 32px);
+  }
 }
 
 .home-showcase__grid {
   display: grid;
-  gap: 36px;
+  grid-template-columns: 1fr;
+  gap: 28px;
   align-items: center;
+  min-width: 0;
 
-  @media (min-width: 900px) {
+  @media (min-width: $bp-tablet) {
+    gap: 36px;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, #{"min(34vw, 360px)"});
+  }
+
+  @media (min-width: $bp-desktop) {
     grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
     gap: 48px;
   }
@@ -42,14 +72,24 @@
 
 .home-showcase__copy {
   text-align: left;
+  min-width: 0;
 
   h2 {
-    font-size: clamp(1.2rem, 2.5vw, 1.4rem);
+    font-size: 1.1rem;
     font-weight: 600;
     margin: 0 0 10px;
     color: $text-dark;
-    line-height: 1.28;
+    line-height: 1.3;
     letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+
+    @media (min-width: $bp-tablet) {
+      font-size: 1.2rem;
+    }
+
+    @media (min-width: $bp-desktop) {
+      font-size: clamp(1.2rem, 2.5vw, 1.4rem);
+    }
   }
 }
 
@@ -72,7 +112,7 @@
 
   li {
     position: relative;
-    padding-left: 18px;
+    padding-left: 14px;
     margin-bottom: 8px;
     font-size: 0.9rem;
     line-height: 1.45;
@@ -85,6 +125,12 @@
       color: rgba(112, 96, 168, 0.7);
     }
   }
+
+  @media (min-width: $bp-tablet) {
+    li {
+      padding-left: 18px;
+    }
+  }
 }
 
 .home-showcase__tags {
@@ -94,29 +140,51 @@
   list-style: none;
   margin: 0 0 14px;
   padding: 0;
+  max-width: 100%;
+  min-width: 0;
 
   li {
     font-size: 0.78rem;
     letter-spacing: 0.04em;
-    padding: 6px 12px;
+    padding: 6px 10px;
     border-radius: 999px;
     border: 1px solid rgba(42, 32, 64, 0.12);
     background: rgba(255, 255, 255, 0.85);
     color: $text-muted;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
   }
 }
 
-/* CTA cards projets home : bouton + lien sur une ligne, centrés verticalement ; wrap si étroit */
+/* Mobile : CTA empilés ; desktop : ligne + wrap si étroit */
 .home-showcase__actions {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
+  width: 100%;
+
+  @media (min-width: $bp-tablet) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: auto;
+  }
 }
 
 .home-showcase__cta {
   @include cta-button;
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+  box-sizing: border-box;
+
+  @media (min-width: $bp-tablet) {
+    width: auto;
+    max-width: none;
+  }
+
   /* Home uniquement : états normal / hover inversés par rapport au mixin et au reste du site */
   background: $gradient-site-button-hover !important;
   background-image: $gradient-site-button-hover !important;
@@ -143,6 +211,11 @@
   border: none;
   padding: 0;
   transition: color 0.15s ease;
+  text-align: center;
+
+  @media (min-width: $bp-tablet) {
+    text-align: left;
+  }
 
   &:hover {
     color: $text-dark;
@@ -162,9 +235,13 @@
 .home-showcase__preview {
   min-width: 0;
 
-  @media (min-width: 900px) {
+  @media (min-width: $bp-tablet) {
     justify-self: end;
     width: 100%;
+    max-width: #{"min(100%, 320px)"};
+  }
+
+  @media (min-width: $bp-desktop) {
     max-width: 400px;
   }
 }
@@ -257,15 +334,22 @@
 
 .home-framing-bars__row {
   display: grid;
-  grid-template-columns: 130px 1fr;
+  grid-template-columns: 1fr;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-  font-size: 0.75rem;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 0.72rem;
   color: $text-muted;
 
   &:last-child {
     margin-bottom: 0;
+  }
+
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: 130px 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
   }
 }
 

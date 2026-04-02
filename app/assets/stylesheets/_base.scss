@@ -1,5 +1,11 @@
 @import "variables";
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   scrollbar-gutter: stable;
 }
@@ -47,7 +53,17 @@ main a,
 
 .site-flash {
   margin: 12px 0 8px;
-  padding: 10px 14px;
+  padding: 10px 12px;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  @media (min-width: $bp-tablet) {
+    padding: 10px 12px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: 10px 14px;
+  }
   border-radius: $radius-md;
   font-size: 0.9rem;
   letter-spacing: 0.02em;

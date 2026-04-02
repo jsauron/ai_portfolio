@@ -1,23 +1,27 @@
 @import "../variables";
 
-// #site-header : spécificité élevée + règles dédiées (hors `main a` du _base) pour gagner sur Tailwind @layer base.
+// Header : mobile < $bp-tablet (burger) ; tablette / desktop ≥ $bp-tablet (nav ligne) ; tailles pleines ≥ $bp-desktop.
 #site-header.site-header {
   background: $white;
   border: 1px solid $border-lilas;
   box-shadow: 0 1px 0 rgba(200, 190, 230, 0.6), 0 4px 24px rgba(160, 148, 220, 0.25);
-  border-radius: $radius-lg;
-  padding: 12px 24px;
+  border-radius: 12px;
+  padding: 10px 16px;
   position: sticky;
-  top: 16px;
+  top: 8px;
   z-index: 100;
-  margin: 16px 24px 0;
+  margin: 8px 12px 0;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
 
   .container {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     max-width: 1200px;
     margin: 0 auto;
+    min-width: 0;
   }
 
   .logo {
@@ -26,17 +30,23 @@
     gap: 12px;
     text-decoration: none;
     color: inherit;
+    min-width: 0;
 
-    svg {
+    svg,
+    .logo__svg {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
       overflow: visible;
     }
 
     .logo__name {
-      font-size: 1.1rem;
+      font-size: 0.9rem;
       font-weight: 400;
       letter-spacing: $letter-wide;
       text-transform: uppercase;
       color: $text-dark;
+      overflow-wrap: anywhere;
     }
 
     &:hover .logo__name {
@@ -45,19 +55,126 @@
     }
   }
 
+  .burger {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    z-index: 110;
+    flex-shrink: 0;
+  }
+
+  .burger__line {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: $text-dark;
+    border-radius: 2px;
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease;
+  }
+
+  .burger.is-open .burger__line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .burger.is-open .burger__line:nth-child(2) {
+    opacity: 0;
+  }
+
+  .burger.is-open .burger__line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Mobile : overlay toujours en flex ; visibilité = opacity + visibility (+ stagger liens) */
   nav {
     display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    flex-direction: column;
     align-items: center;
-    gap: 28px;
+    justify-content: center;
+    gap: 32px;
+    z-index: 105;
+    padding: 24px 16px;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-20px);
+    pointer-events: none;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease,
+      transform 0.3s ease;
 
     > a {
-      font-size: 0.85rem;
+      font-size: 1.2rem;
       color: $text-muted;
       text-decoration: none;
-      transition: color 0.2s ease, opacity 0.2s ease;
+      opacity: 0;
+      transform: translateY(10px);
+      transition:
+        opacity 0.35s ease,
+        transform 0.35s ease,
+        color 0.2s ease;
 
       &:hover {
         color: $brand-cadrage-blue;
+      }
+    }
+
+    &.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+
+      > a {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      > a:nth-child(1) {
+        transition-delay: 0.05s;
+      }
+
+      > a:nth-child(2) {
+        transition-delay: 0.1s;
+      }
+
+      > a:nth-child(3) {
+        transition-delay: 0.15s;
+      }
+
+      > a:nth-child(4) {
+        transition-delay: 0.2s;
+      }
+
+      > a:nth-child(5) {
+        transition-delay: 0.25s;
+      }
+
+      > a:nth-child(6) {
+        transition-delay: 0.3s;
+      }
+
+      > a:nth-child(7) {
+        transition-delay: 0.35s;
+      }
+
+      > a:nth-child(8) {
+        transition-delay: 0.4s;
       }
     }
   }
@@ -70,7 +187,10 @@
     gap: 4px;
     text-decoration: none;
     color: $text-muted;
-    transition: color 0.2s ease;
+    transition:
+      opacity 0.35s ease,
+      transform 0.35s ease,
+      color 0.2s ease;
 
     &:hover {
       color: $brand-cadrage-violet;
@@ -87,6 +207,8 @@
     border: 1px solid rgba(160, 144, 220, 0.55);
     background: linear-gradient(135deg, rgba(220, 232, 255, 0.5), rgba(232, 214, 255, 0.45));
     color: $text-muted;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     transition:
       background 0.22s ease,
       color 0.22s ease,
@@ -94,12 +216,105 @@
       box-shadow 0.22s ease;
   }
 
-  // Dégradé au survol du bloc lien (pastilles B2B / e-commerce)
   a.nav__item--stacked:hover .nav__tag {
     color: $white !important;
     border-color: rgba(255, 255, 255, 0.45) !important;
     background: linear-gradient(135deg, #4f6fe8, #8b5cf6, #ec4899) !important;
     background-image: linear-gradient(135deg, #4f6fe8, #8b5cf6, #ec4899) !important;
     box-shadow: 0 2px 14px rgba(139, 92, 246, 0.38) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    nav {
+      transition-duration: 0.01ms;
+
+      > a {
+        transition-duration: 0.01ms;
+        transition-delay: 0s !important;
+      }
+    }
+
+    nav.open > a {
+      transition-delay: 0s !important;
+    }
+  }
+
+  @media (min-width: $bp-tablet) {
+    border-radius: $radius-lg;
+    padding: 11px 20px;
+    top: 12px;
+    margin: 12px 18px 0;
+    max-width: none;
+
+    .logo svg,
+    .logo .logo__svg {
+      width: 42px;
+      height: 42px;
+    }
+
+    .logo .logo__name {
+      font-size: 1rem;
+    }
+
+    .burger {
+      display: none !important;
+    }
+
+    nav {
+      display: flex !important;
+      position: static;
+      inset: auto;
+      width: auto;
+      height: auto;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 24px;
+      z-index: auto;
+      padding: 0;
+      overflow: visible;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+      pointer-events: auto !important;
+      transition: none;
+
+      > a {
+        font-size: 0.85rem;
+        opacity: 1 !important;
+        transform: none !important;
+        transition: color 0.2s ease, opacity 0.2s ease;
+        transition-delay: 0s !important;
+      }
+    }
+
+    a.nav__item--stacked {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: color 0.2s ease;
+    }
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: 12px 24px;
+    top: 16px;
+    margin: 16px 24px 0;
+
+    .logo svg,
+    .logo .logo__svg {
+      width: 50px;
+      height: 50px;
+    }
+
+    .logo .logo__name {
+      font-size: 1.1rem;
+    }
+
+    nav {
+      gap: 28px;
+    }
   }
 }

@@ -23,10 +23,21 @@ $ia-grad-text: linear-gradient(135deg, #4f6fe8, #8b5cf6, #ec4899);
 .ia-hero {
   background: transparent;
   margin-bottom: 24px;
-  padding: 24px 0;
+  padding: 16px 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  @media (min-width: $bp-tablet) {
+    padding: 20px 0;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: 24px 0;
+  }
 }
 
 .ia-hero__content.hero {
@@ -43,14 +54,26 @@ $ia-grad-text: linear-gradient(135deg, #4f6fe8, #8b5cf6, #ec4899);
   color: #0b1d3a;
 
   h1 {
-    font-size: #{"clamp(22px, 5vw, 42px)"};
+    font-size: 1.1rem;
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.04em;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
     margin: 0 0 12px;
     text-transform: none;
     color: #0b1d3a;
-    word-wrap: break-word;
+    overflow-wrap: anywhere;
+
+    @media (min-width: $bp-tablet) {
+      font-size: #{"clamp(20px, 3.8vw, 32px)"};
+      line-height: 1.22;
+      letter-spacing: -0.035em;
+    }
+
+    @media (min-width: $bp-desktop) {
+      font-size: #{"clamp(22px, 5vw, 42px)"};
+      line-height: 1.2;
+      letter-spacing: -0.04em;
+    }
   }
 
   h1 em {

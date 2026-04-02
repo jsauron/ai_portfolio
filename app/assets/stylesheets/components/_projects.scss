@@ -1,9 +1,13 @@
 @import "../variables";
 
 .projects-page {
-  padding: 32px 0 48px;
+  padding: 28px 0 40px;
 
-  @media (min-width: 768px) {
+  @media (min-width: $bp-tablet) {
+    padding: 40px 0 56px;
+  }
+
+  @media (min-width: $bp-desktop) {
     padding: 48px 0 72px;
   }
 }
@@ -34,7 +38,12 @@
   max-width: 1100px;
   margin: 0 auto;
 
-  @media (min-width: 640px) {
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (min-width: $bp-desktop) {
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 18px;
   }
@@ -110,7 +119,15 @@
 .project-show {
   max-width: 980px;
   margin: 0 auto;
-  padding: 40px 0 64px;
+  padding: 24px 0 40px;
+
+  @media (min-width: $bp-tablet) {
+    padding: 32px 0 52px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: 40px 0 64px;
+  }
 
   /* Fiches détail longues (benchmark + assistant) : même largeur de colonne */
   &--deep-dive {
@@ -135,7 +152,16 @@
   background: #ffffff;
   border: 1px solid rgba(42, 32, 64, 0.12);
   border-radius: $radius-lg;
-  padding: 28px 32px;
+  padding: 20px;
+
+  @media (min-width: $bp-tablet) {
+    padding: 24px 26px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: 28px 32px;
+  }
+
   box-shadow:
     0 10px 30px rgba(42, 32, 64, 0.06),
     0 1px 2px rgba(42, 32, 64, 0.04);
@@ -269,7 +295,7 @@
   grid-template-columns: 1fr;
   gap: 18px;
 
-  @media (min-width: 640px) {
+  @media (min-width: $bp-tablet) {
     grid-template-columns: repeat(2, 1fr);
     gap: 20px 24px;
   }
@@ -437,9 +463,13 @@
   grid-template-columns: 1fr;
   gap: 18px;
 
-  @media (min-width: 720px) {
-    grid-template-columns: repeat(3, 1fr);
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: repeat(2, 1fr);
     gap: 20px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -462,14 +492,8 @@
   }
 }
 
-@media (max-width: 768px) {
-  .project-show {
-    padding: 24px 0 40px;
-  }
-
+@media (max-width: #{$bp-tablet - 1}) {
   .project-show__card {
-    padding: 20px;
-
     h1 {
       font-size: #{"clamp(1.25rem, 4vw, 1.6rem)"};
     }
@@ -478,5 +502,45 @@
   .project-show__block--accent {
     padding-left: 0;
     padding-right: 0;
+  }
+
+  .project-show__process-flow {
+    font-size: #{"clamp(1.05rem, 5.5vw, 1.35rem)"};
+    gap: 8px 12px;
+    margin-bottom: 22px;
+
+    .project-show__pipeline-arrow {
+      font-size: 0.65em;
+    }
+  }
+
+  .project-show__pipeline-rail {
+    font-size: 0.95rem;
+    gap: 4px 8px;
+  }
+
+  .project-show__demo-sections {
+    gap: 16px;
+  }
+
+  .project-show__demo-section {
+    padding: 0 2px;
+  }
+
+  .project-show__cta {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  .project-show__table-wrap {
+    margin-left: -4px;
+    margin-right: -4px;
+    border-radius: $radius-md;
+  }
+
+  .project-show__stack-table {
+    min-width: 480px;
   }
 }
