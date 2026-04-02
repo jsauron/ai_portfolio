@@ -185,20 +185,7 @@
     max-width: none;
   }
 
-  /* Home uniquement : états normal / hover inversés par rapport au mixin et au reste du site */
-  background: $gradient-site-button-hover !important;
-  background-image: $gradient-site-button-hover !important;
-  color: $white !important;
-
-  &:visited {
-    color: $white !important;
-  }
-
-  &:hover {
-    color: $white !important;
-    background: $gradient-cta !important;
-    background-image: $gradient-cta !important;
-  }
+  @include cta-button-inverted;
 }
 
 .home-showcase__project-link {
