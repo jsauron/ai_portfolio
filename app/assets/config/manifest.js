@@ -9,4 +9,5 @@
 //= link controllers/hello_controller.js
 //= link controllers/index.js
 //= link controllers/assistant_chat_controller.js
-//= link controllers/nav_burger_controller.js//= link_tree ../builds
+//= link controllers/nav_burger_controller.js
+//= link_tree ../builds
