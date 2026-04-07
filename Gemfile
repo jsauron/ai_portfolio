@@ -86,3 +86,7 @@ gem "hashid-rails"
 gem "neighbor", "~> 0.6.0"
 gem "tiktoken_ruby", "~> 0.0.15"
 gem "pdf-reader", "~> 2.15"
+
+# Urban Assist (DVF + markdown des réponses LLM)
+gem "csv"
+gem "redcarpet", "~> 3.6"

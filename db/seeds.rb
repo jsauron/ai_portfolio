@@ -14,6 +14,11 @@ Project.find_or_create_by!(title: "Benchmark Ecommerce") do |p|
   p.content = "Assistant IA permettant de benchmarker les principales solutions e-commerce (Shopify, Magento, Salesforce Commerce Cloud) afin de cadrer en amont un projet de refonte ou de création de site marchand."
 end
 
+Project.find_or_create_by!(title: "Urban Assist") do |p|
+  p.description = "Assistant IA pour analyser le marché immobilier français à partir des données DVF."
+  p.content = "Posez vos questions en langage naturel : l’assistant interroge une base PostgreSQL alimentée par les transactions DVF, et le LLM synthétise des réponses lisibles avec cartes communes et favoris."
+end
+
 DemoOrderItem.delete_all
 DemoOrder.delete_all
 CatalogProduct.delete_all

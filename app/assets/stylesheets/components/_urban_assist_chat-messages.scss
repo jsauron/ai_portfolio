@@ -1,0 +1,54 @@
+
+// ─────────────────────────────────────────────
+// _chat-messages.scss
+// ─────────────────────────────────────────────
+
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__item {
+    display: flex;
+
+    &--user {
+      justify-content: flex-end;
+    }
+
+    &--assistant {
+      justify-content: flex-start;
+      flex-direction: column;
+    }
+  }
+
+  &__bubble {
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 10px 14px;
+    max-width: 80%;
+
+
+    &--user {
+      background: #185FA5;
+      padding: 10px 14px;
+      border-radius: 14px 14px 2px 14px;
+      max-width: 80%;
+      margin-right: 10px;
+      color: white;
+    }
+
+    &--assistant {
+      background:#F0F0F0;
+      color: black;
+      border-radius: 14px 14px 14px 2px;
+      line-height: 1.6;
+      max-width: 90%;
+      margin-right: 10px;
+    }
+  }
+}

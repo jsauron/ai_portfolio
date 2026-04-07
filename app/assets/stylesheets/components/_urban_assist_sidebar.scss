@@ -1,0 +1,136 @@
+// ─────────────────────────────────────────────
+// _sidebar.scss
+// ─────────────────────────────────────────────
+
+.sidebar {
+  border-right: 1px solid #ddd;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  gap: 4px;
+  flex-shrink: 0;
+
+  &__title {
+    font-size: 11px;
+    font-weight: 500;
+    color: black;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 8px;
+  }
+
+  &__item {
+    font-size: 13px;
+    color: black;
+    padding: 6px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.6;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    gap: 0;
+    padding-left: 12px;
+  }
+
+  &__list-item {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    a {
+      padding: 7px 10px;
+      font-size: 12px;
+
+      &:hover,
+      &:active {
+        font-weight: bold;
+      }
+    }
+
+    &--active a {
+      font-weight: bold;
+    }
+  }
+
+  &__title-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__chat-title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: default;
+  }
+
+  &__title-form {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 4px;
+  }
+
+  &__edit-input {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    font-size: 13px;
+    font-family: inherit;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background: white;
+    box-sizing: border-box;
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__title-wrapper.editing &__chat-title {
+    visibility: hidden;
+  }
+
+  &__title-wrapper.editing &__edit-input {
+    display: block;
+  }
+
+  &__icon-btn {
+    font-size: 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0 2px;
+    opacity: 0.5;
+    flex-shrink: 0;
+    text-decoration: none;
+    color: inherit;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  &__delete-btn {
+    @extend .sidebar__icon-btn;
+    color: #d9534f;
+  }
+}

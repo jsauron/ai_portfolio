@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_130003) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_07_120001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "unaccent"
   enable_extension "vector"
 
   create_table "benchmark_chunks", force: :cascade do |t|
@@ -75,6 +76,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_130003) do
     t.index ["sku"], name: "index_catalog_products_on_sku", unique: true
   end
 
+  create_table "chats", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.string "visitor_token", null: false
+    t.index ["visitor_token"], name: "index_chats_on_visitor_token"
+  end
+
+  create_table "communes", force: :cascade do |t|
+    t.integer "altitude_maximale"
+    t.integer "altitude_minimale"
+    t.integer "altitude_moyenne"
+    t.decimal "avg_price_sqm"
+    t.float "avg_rent_sqm"
+    t.datetime "created_at", null: false
+    t.integer "densite"
+    t.string "department"
+    t.string "insee_code"
+    t.date "last_updated"
+    t.float "latitude_centre"
+    t.float "latitude_mairie"
+    t.float "longitude_centre"
+    t.float "longitude_mairie"
+    t.decimal "median_price_sqm"
+    t.string "name"
+    t.float "nb_obs_commune"
+    t.integer "niveau_equipements_services"
+    t.integer "population"
+    t.decimal "price_evolution_1y"
+    t.decimal "price_evolution_3y"
+    t.string "region"
+    t.float "rent_quality"
+    t.float "superficie_km2"
+    t.integer "total_transactions"
+    t.integer "transactions_last_year"
+    t.datetime "updated_at", null: false
+    t.string "url_villedereve"
+    t.string "url_wikipedia"
+  end
+
   create_table "demo_order_items", force: :cascade do |t|
     t.bigint "catalog_product_id", null: false
     t.datetime "created_at", null: false
@@ -98,6 +139,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_130003) do
     t.index ["order_number"], name: "index_demo_orders_on_order_number", unique: true
   end
 
+  create_table "favorites", force: :cascade do |t|
+    t.bigint "chat_id", null: false
+    t.bigint "commune_id", null: false
+    t.datetime "created_at", null: false
+    t.text "note"
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_favorites_on_chat_id"
+    t.index ["commune_id"], name: "index_favorites_on_commune_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.bigint "chat_id", null: false
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.string "role"
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_messages_on_chat_id"
+  end
+
   create_table "projects", force: :cascade do |t|
     t.text "content"
     t.datetime "created_at", null: false
@@ -110,4 +170,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_130003) do
   add_foreign_key "benchmark_documents", "benchmark_solutions"
   add_foreign_key "demo_order_items", "catalog_products"
   add_foreign_key "demo_order_items", "demo_orders"
+  add_foreign_key "favorites", "chats"
+  add_foreign_key "favorites", "communes"
+  add_foreign_key "messages", "chats"
 end

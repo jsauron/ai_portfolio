@@ -1,0 +1,57 @@
+<div class="urban-assist-chat-layout">
+  <%= render "urban_assist/sidebar" %>
+
+  <div class="chat-layout__main">
+    <%= render "urban_assist/topbar" %>
+
+    <div class="chat-layout__body">
+
+      <div class="chat-messages" id="messages-container">
+        <% @messages.each do |message| %>
+          <div class="chat-messages__item chat-messages__item--<%= message.role %>">
+            <div class="chat-messages__bubble chat-messages__bubble--<%= message.role %>">
+              <%= urban_assist_markdown(message.content) %>
+            </div>
+          </div>
+        <% end %>
+
+        <% if @suggested_communes.present? %>
+          <div class="suggested-communes">
+            <p class="suggested-communes__label">📍 Communes suggérées</p>
+            <div class="cards-grid">
+              <% @suggested_communes.each do |commune| %>
+                <%= render "urban_assist/commune_card",
+                    commune: commune,
+                    favorite: nil,
+                    chat: @chat,
+                    mode: "chat" %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="chat-input">
+        <%= form_with(model: Message.new, url: urban_assist_messages_path) do |f| %>
+          <div class="chat-input__row">
+            <%= f.text_area :content,
+                placeholder: "Posez votre question sur le marché immobilier (DVF)…",
+                class: "chat-input__field",
+                id: "chat-input",
+                required: true %>
+            <%= f.hidden_field :role, value: "user" %>
+            <% if @chat %>
+              <%= hidden_field_tag :chat_id, @chat.id %>
+            <% end %>
+            <%= f.button type: "submit", class: "chat-input__send", id: "send-btn", disabled: true do %>
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M12 7L2 2l2 5-2 5 10-5z"></path>
+              </svg>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+    </div>
+  </div>
+</div>

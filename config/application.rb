@@ -26,5 +26,8 @@ module AiPortfolio
 
     # Évite le double préchargement CSS (Link: preload) qui déclenche des warnings Chrome.
     config.action_view.preload_links_header = false
+
+    # Outils RubyLLM (ex. CommunesTool) — même convention que urban_assist.
+    config.autoload_paths << Rails.root.join("app/tools")
   end
 end
