@@ -83,6 +83,6 @@ gem "rack-attack"
 gem "secure_headers"
 gem "hashid-rails"
 
-gem "neighbor", "~> 0.6.0"
+gem "neighbor", "~> 1.0.0"
 gem "tiktoken_ruby", "~> 0.0.15"
 gem "pdf-reader", "~> 2.15"
