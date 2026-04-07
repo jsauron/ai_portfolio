@@ -5,7 +5,7 @@ module UrbanAssist
     def show
       if params[:chat_id].present?
         @chat = urban_assist_chats.find(params[:chat_id])
-        @messages = @chat.messages.order(:created_at)
+        @messages = @chat.messages_for_display
         @suggested_communes = Commune.where(id: session[:urban_assist_suggested_commune_ids] || [])
         @favorite_commune_ids = @chat.favorites.pluck(:commune_id)
       else

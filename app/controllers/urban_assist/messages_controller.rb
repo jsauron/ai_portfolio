@@ -28,12 +28,7 @@ module UrbanAssist
         user_content: content
       )
 
-      session[:urban_assist_suggested_commune_ids] =
-        if result.commune_ids.present?
-          Commune.where(id: result.commune_ids).pluck(:id)
-        else
-          []
-        end
+      session[:urban_assist_suggested_commune_ids] = result.commune_ids.presence || []
 
       @chat.messages.create!(
         content: result.assistant_content,

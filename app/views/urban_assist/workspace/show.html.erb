@@ -10,7 +10,13 @@
         <% @messages.each do |message| %>
           <div class="chat-messages__item chat-messages__item--<%= message.role %>">
             <div class="chat-messages__bubble chat-messages__bubble--<%= message.role %>">
-              <%= urban_assist_markdown(message.content) %>
+              <% if message.role == "assistant" %>
+                <div class="chat-messages__assistant-prose">
+                  <%= urban_assist_message_html(message) %>
+                </div>
+              <% else %>
+                <%= urban_assist_markdown(message.content) %>
+              <% end %>
             </div>
           </div>
         <% end %>

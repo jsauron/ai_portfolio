@@ -99,6 +99,7 @@
       <li>Intégration d’une mini-app Rails dans le portfolio (namespace <code>/urban-assist</code>, scoping par session).</li>
       <li>Séparation stricte : pas d’appels LLM directs dans les contrôleurs — service dédié et prompts externalisés.</li>
       <li>Pattern données réelles + LLM : réduction du risque d’hallucination sur les volumes et prix en passant par SQL.</li>
+      <li>Perf : index PostgreSQL sur <code>communes</code>, requêtes outil sans <code>RANDOM()</code>, fenêtre de contexte LLM bornée, timeout configurable, affichage des messages limité, seed CSV par <code>insert_all</code>.</li>
     </ul>
   </div>
 </div>
