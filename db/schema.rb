@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_07_120001) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_08_060430) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -93,6 +93,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_120001) do
     t.datetime "created_at", null: false
     t.integer "densite"
     t.string "department"
+    t.datetime "dvf_last_fetched_at"
+    t.string "dvf_source", default: "csv_insee", null: false
     t.string "insee_code"
     t.date "last_updated"
     t.float "latitude_centre"
@@ -114,6 +116,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_120001) do
     t.datetime "updated_at", null: false
     t.string "url_villedereve"
     t.string "url_wikipedia"
+    t.index ["department"], name: "index_communes_on_department"
+    t.index ["insee_code"], name: "index_communes_on_insee_code"
+    t.index ["region"], name: "index_communes_on_region"
+    t.index ["transactions_last_year", "price_evolution_1y"], name: "index_communes_on_transactions_and_evolution"
   end
 
   create_table "demo_order_items", force: :cascade do |t|
@@ -137,6 +143,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_120001) do
     t.string "tracking_number"
     t.datetime "updated_at", null: false
     t.index ["order_number"], name: "index_demo_orders_on_order_number", unique: true
+  end
+
+  create_table "dvf_transactions", force: :cascade do |t|
+    t.integer "annee_source"
+    t.string "commune_name"
+    t.datetime "created_at", null: false
+    t.date "date_mutation"
+    t.string "department_code"
+    t.datetime "fetched_at"
+    t.string "id_mutation", null: false
+    t.string "insee_code", null: false
+    t.float "latitude"
+    t.float "longitude"
+    t.string "nature_mutation"
+    t.integer "nombre_pieces_principales"
+    t.decimal "prix_m2", precision: 10, scale: 2
+    t.string "source", default: "datagouv_dvf", null: false
+    t.decimal "surface_reelle_bati", precision: 8, scale: 2
+    t.decimal "surface_terrain", precision: 10, scale: 2
+    t.string "type_local"
+    t.datetime "updated_at", null: false
+    t.decimal "valeur_fonciere", precision: 14, scale: 2
+    t.index ["date_mutation"], name: "index_dvf_transactions_on_date_mutation"
+    t.index ["id_mutation", "annee_source"], name: "index_dvf_transactions_on_id_mutation_and_annee_source", unique: true
+    t.index ["insee_code", "date_mutation"], name: "index_dvf_transactions_on_insee_code_and_date_mutation"
+    t.index ["insee_code", "type_local"], name: "index_dvf_transactions_on_insee_code_and_type_local"
+    t.index ["insee_code"], name: "index_dvf_transactions_on_insee_code"
   end
 
   create_table "favorites", force: :cascade do |t|

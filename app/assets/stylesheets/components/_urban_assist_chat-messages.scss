@@ -43,12 +43,78 @@
     }
 
     &--assistant {
-      background:#F0F0F0;
-      color: black;
-      border-radius: 14px 14px 14px 2px;
-      line-height: 1.6;
+      background: #f4f6f9;
+      color: #1a1d24;
+      border-radius: 16px 16px 16px 4px;
+      line-height: 1.65;
       max-width: 90%;
       margin-right: 10px;
+      font-size: 14px;
+      box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+    }
+  }
+}
+
+// Typographie des réponses assistant (markdown)
+.chat-messages__assistant-prose {
+  word-break: break-word;
+
+  > *:first-child {
+    margin-top: 0;
+  }
+
+  > *:last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 0 0 0.9em;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul,
+  ol {
+    margin: 0.4em 0 0.9em;
+    padding-left: 1.4em;
+  }
+
+  li {
+    margin: 0.4em 0;
+  }
+
+  li > p {
+    margin: 0.2em 0;
+  }
+
+  strong {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  a {
+    color: #185fa5;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: #124a84;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-size: 1.05em;
+    font-weight: 600;
+    margin: 1em 0 0.45em;
+    color: #0f172a;
+    line-height: 1.35;
+
+    &:first-child {
+      margin-top: 0;
     }
   }
 }

@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class CommunesTool < RubyLLM::Tool
+  # Tri déterministe : évite ORDER BY RANDOM() (coûteux à grande échelle).
+  SAMPLE_ORDER = Arel.sql("transactions_last_year DESC NULLS LAST, id ASC").freeze
+
   # Mapping nom de département → code
   DEPARTMENT_MAPPING = {
     "ain" => "01", "aisne" => "02", "allier" => "03", "alpes-de-haute-provence" => "04",
@@ -33,15 +36,24 @@ class CommunesTool < RubyLLM::Tool
 
   description <<~DESC
     Récupère des données immobilières enrichies depuis la table communes.
-    
+
     IMPORTANT - FORMAT DES PRIX :
-    - avg_price_sqm et median_price_sqm sont en EUROS par m² (nombre entier)
+    - avg_price_sqm et median_price_sqm sont en EUROS par m² (entiers dans le JSON)
+    - Tu dois RECOPIER ces nombres EXACTEMENT depuis la réponse (interdiction de les arrondir,
+      « lisser » ou les retrouver de mémoire : pas de « environ 3327 » si le JSON dit 3356).
     - Afficher SANS virgule de séparation des milliers
     - Exemple : 3580 €/m² (PAS 3,580 €/m²)
     - price_evolution_1y et price_evolution_3y sont en pourcentage
-    
+
+    BUDGET D'ACHAT — paramètre budget_euros (optionnel) :
+    - Si l'utilisateur donne un budget total, passe-le en budget_euros (entier, ex. 150000).
+    - Chaque commune renvoyée peut alors inclure surface_indicative_m2_pour_budget : surface en m²
+      calculée par le serveur = budget_euros ÷ median_price_sqm (valeur base, pas une approximation LLM).
+    - Cite ce champ tel quel quand il est présent. C'est un ordre de grandeur statistique (médiane DVF),
+      pas une annonce immobilière disponible ni une « surface précise » sur le marché réel.
+
     CHAMPS DISPONIBLES DANS LA BASE :
-    
+
     Données immobilières :
     - avg_price_sqm : Prix moyen au m² (en €) - POUR ACHAT
     - median_price_sqm : Prix médian au m² (en €) - POUR ACHAT
@@ -52,7 +64,7 @@ class CommunesTool < RubyLLM::Tool
     - avg_rent_sqm : Loyer moyen au m² (en €/ mois) - POUR LOCATION
     - rent_quality : Indice de qualité du loyer (0-1)
     - nb_obs_commune : Nombre d'observations pour la commune
-    
+
     Données démographiques et géographiques :
     - population : Population totale de la commune
     - superficie_km2 : Superficie en km²
@@ -65,133 +77,257 @@ class CommunesTool < RubyLLM::Tool
     - niveau_equipements_services : Niveau d'équipements (1-4)
     - url_wikipedia : Lien Wikipedia
     - url_villedereve : Lien villedereve.fr
-    
+
     Données administratives :
-    - insee_code : Code INSEE de la commune (identifiant unique)
+    - insee_code : Code INSEE (usage interne / cartes ; ne pas l'écrire dans le texte utilisateur)
     - name : Nom de la commune
     - department : Code du département (2 chiffres)
     - region : Nom de la région
-    
+    - Aucun identifiant interne n'est renvoyé : ne jamais inventer de « ID » numérique pour une commune.
+
     SÉLECTION DES COMMUNES :
-    Pour les recherches par département ou région, retourne les 5 communes les PLUS PERTINENTES
-    selon les critères suivants (par ordre de priorité) :
-    1. Prix médian dans la fourchette demandée par l'utilisateur (si spécifié)
-    2. Nombre de transactions élevé (marché actif)
-    3. Évolution des prix favorable
-    4. Qualité du loyer élevée (si recherche locative)
+    Pour département, région ou national : retourne au plus 5 communes après filtres.
+
+    PLAFOND DE PRIX (achat) — paramètre max_median_price_sqm :
+    - Quand l'utilisateur donne un budget total ET une surface visée (m²), calcule :
+      plafond = budget_total ÷ surface_visée (€/m², arrondi à l'entier inférieur).
+    - Passe ce plafond dans max_median_price_sqm pour ne garder que les communes où
+      median_price_sqm <= plafond (marché potentiellement compatible avec le couple budget/surface).
+    - Sans ce plafond sur une zone large (région, national), les résultats peuvent être des
+      marchés très actifs mais chers : ne les présente pas comme « villes où ce budget suffit »
+      si tu n'as pas appliqué le filtre.
+    - Recherche d'une commune par nom exact : ne pas passer max_median_price_sqm pour exclure
+      la commune ; tu expliqueras dans ta réponse si le budget est tendu par rapport au médian.
+
+    Tri ensuite (sort_by ou défaut) : transactions, évolution, etc.
+
+    CHAMP meta (chaque réponse) :
+    - meta.communes_de_ce_resultat : liste EXACTE des noms (name) présents dans data.
+    - Tu ne dois JAMAIS citer d'autres communes comme « résultat de cette recherche » que celles de cette liste
+      pour l'appel correspondant. Pas d'exemples nationaux, pas de grandes villes « en plus ».
+    - meta rappelle aussi zone_type, zone_name, max_median_price_sqm et budget_euros lorsqu'ils ont été utilisés :
+      aligne ton texte sur ces critères (ex. si max_median_price_sqm est renseigné, dis que ce sont des communes
+      dont le médian au m² est sous ce plafond).
   DESC
 
   param :zone_type, desc: "commune, departement, region ou national"
   param :zone_name, desc: "Nom de la zone (optionnel)", required: false
   param :sort_by, desc: "Critère de tri : price_asc, price_desc, transactions, evolution (optionnel)", required: false
   param :min_population, desc: "Population minimum (optionnel)", required: false
+  param :max_median_price_sqm,
+    desc: "Plafond €/m² (médian). Budget d'achat ÷ surface cible. Filtre multi-communes (département, région, national).",
+    required: false
+  param :budget_euros,
+    desc: "Budget total d'achat en euros (entier). Ajoute surface_indicative_m2_pour_budget par commune.",
+    required: false
 
   # IMPORTANT : Il faut l'extension postgresql "unaccent"
 
-  def execute(zone_type:, zone_name: nil, sort_by: nil, min_population: nil)
+  def execute(zone_type:, zone_name: nil, sort_by: nil, min_population: nil, max_median_price_sqm: nil,
+              budget_euros: nil)
+    min_pop = parse_min_population(min_population)
+    max_median = parse_max_median_price_sqm(max_median_price_sqm)
+    budget = parse_budget_euros(budget_euros)
 
-    # Le scope est défini par l'input utilisateur, le LLM détecte les mots et sait comment chercher
-    scope =
-      case zone_type
-      when "commune"
-        Commune.where("unaccent(lower(name)) = unaccent(lower(?))", zone_name).first ||
-        Commune.where("unaccent(lower(name)) LIKE unaccent(lower(?))", "%#{zone_name}%").first
-      when "department", "departement"
-        normalized_name = normalize_name(zone_name)
-        Commune.where("unaccent(lower(department)) = unaccent(lower(?))", normalized_name).order("RANDOM()").limit(15) ||
-        Commune.where("unaccent(lower(department)) LIKE unaccent(lower(?))", "%#{normalized_name}%").order("RANDOM()").limit(15)
-      when "region"
-        Commune.where("unaccent(lower(region)) = unaccent(lower(?))", zone_name).order("RANDOM()").limit(15) ||
-        Commune.where("unaccent(lower(region)) LIKE unaccent(lower(?))", "%#{zone_name}%").order("RANDOM()").limit(15)
-      when "national"
-        Commune.order("RANDOM()").limit(15)
-      else
-        return { error: "zone_type invalide" }
-      end
+    rows = case zone_type
+           when "commune"
+             commune_rows(zone_name, min_pop)
+           when "department", "departement"
+             multi_zone_rows(resolve_department(zone_name), min_pop, sort_by, max_median)
+           when "region"
+             multi_zone_rows(resolve_region(zone_name), min_pop, sort_by, max_median)
+           when "national"
+             base = if max_median
+                      Commune.all
+                    else
+                      # Sans plafond prix : échantillon à forte activité (évite de trier toute la table).
+                      Commune.order(SAMPLE_ORDER).limit(100)
+                    end
+             multi_zone_rows(base, min_pop, sort_by, max_median)
+           else
+             return { error: "zone_type invalide" }
+           end
 
-    # Si rien trouvé
-    if scope.blank?
-      Rails.logger.info("📊 Aucune donnée trouvée pour #{zone_type} / #{zone_name}")
-      return { data: [] }
+    if rows.empty?
+      Rails.logger.info("📊 Aucune donnée pour #{zone_type} / #{zone_name}")
+      return tool_response_payload([], zone_type: zone_type, zone_name: zone_name, max_median: max_median,
+                                   budget: budget)
     end
 
-    # Normalisation : on renvoie toujours un tableau de hashes
-    records = scope.is_a?(Commune) ? [scope] : scope
-
-    # Filtrer par population si spécifié
-    if min_population && !min_population.empty? && records.is_a?(ActiveRecord::Relation)
-      records = records.where("population >= ?", min_population)
-      Rails.logger.info("👥 Filtre population >= #{min_population} : #{records.count} communes")
-    end
-
-    # Pour les recherches multiples (département, région, national), on trie par pertinence
-    if records.is_a?(ActiveRecord::Relation) && records.count > 1
-      records = apply_smart_sorting(records, sort_by)
-      # Limite à 5 communes les plus pertinentes
-      records = records.limit(5)
-    end
-
-    # Le hash final, résultat de l'itération sur la db
-    # Les prix sont convertis en entiers pour éviter les problèmes de formatage
-    data = records.map do |c|
-      {
-        id: c.id,
-        name: c.name,
-        department: c.department,
-        region: c.region,
-        insee_code: c.insee_code,
-        avg_price_sqm: c.avg_price_sqm&.round,
-        median_price_sqm: c.median_price_sqm&.round,
-        total_transactions: c.total_transactions,
-        transactions_last_year: c.transactions_last_year,
-        price_evolution_1y: c.price_evolution_1y&.round(2),
-        price_evolution_3y: c.price_evolution_3y&.round(2),
-        avg_rent_sqm: c.avg_rent_sqm&.round(2),
-        rent_quality: c.rent_quality&.round(2),
-        nb_obs_commune: c.nb_obs_commune&.round,
-        population: c.population,
-        superficie_km2: c.superficie_km2&.round(2),
-        densite: c.densite,
-        altitude_moyenne: c.altitude_moyenne,
-        altitude_minimale: c.altitude_minimale,
-        altitude_maximale: c.altitude_maximale,
-        latitude_mairie: c.latitude_mairie&.round(6),
-        longitude_mairie: c.longitude_mairie&.round(6),
-        niveau_equipements_services: c.niveau_equipements_services,
-        url_wikipedia: c.url_wikipedia,
-        url_villedereve: c.url_villedereve
-      }
-    end
-
-    # On logue pour bien s'assurer que le LLM a fait appel à la DB
+    data = rows.map { |c| commune_payload(c, budget_euros: budget) }
     Rails.logger.info("📊 Résultat: #{data.count} commune(s) trouvée(s)")
-    
-    # On lui retourne la data demandée avec instructions de formatage
-    return {
-      "data" => data
-    }
+    tool_response_payload(data, zone_type: zone_type, zone_name: zone_name, max_median: max_median, budget: budget)
   end
 
   private
 
+  def tool_response_payload(data, zone_type:, zone_name:, max_median:, budget:)
+    names = data.filter_map { |h| h[:name].presence }
+    {
+      "meta" => {
+        "zone_type" => zone_type,
+        "zone_name" => zone_name,
+        "max_median_price_sqm" => max_median,
+        "budget_euros" => budget,
+        "communes_de_ce_resultat" => names,
+        "nombre_communes" => names.size
+      },
+      "data" => data
+    }
+  end
+
+  def commune_rows(zone_name, min_pop)
+    return [] if zone_name.blank?
+
+    z = zone_name.to_s.strip
+    c = Commune.where("unaccent(lower(name)) = unaccent(lower(?))", z).first
+    c ||= begin
+      pattern = "%#{sanitize_like(z)}%"
+      Commune.where("unaccent(lower(name)) LIKE unaccent(lower(?))", pattern).first
+    end
+    return [] if c.nil?
+
+    filtered_single(c, min_pop)
+  end
+
+  def multi_zone_rows(relation, min_pop, sort_by, max_median)
+    return [] if relation.nil? || relation.none?
+
+    rel = relation
+    rel = apply_median_cap(rel, max_median)
+    return [] if rel.none?
+
+    rel = rel.where("population >= ?", min_pop) if min_pop
+    return [] if rel.none?
+
+    rel = apply_smart_sorting(rel, sort_by).limit(5)
+    rel.to_a
+  end
+
+  def filtered_single(commune, min_pop)
+    if min_pop && commune.population.present? && commune.population < min_pop
+      []
+    else
+      [commune]
+    end
+  end
+
+  def resolve_department(zone_name)
+    return Commune.none if zone_name.blank?
+
+    normalized = normalize_name(zone_name)
+    exact = Commune.where("unaccent(lower(department)) = unaccent(lower(?))", normalized)
+    if exact.exists?
+      exact
+    else
+      pattern = "%#{sanitize_like(normalized.to_s)}%"
+      Commune.where(
+        "unaccent(lower(department)) LIKE unaccent(lower(?))",
+        pattern
+      )
+    end
+  end
+
+  def resolve_region(zone_name)
+    return Commune.none if zone_name.blank?
+
+    z = zone_name.to_s.strip
+    exact = Commune.where("unaccent(lower(region)) = unaccent(lower(?))", z)
+    if exact.exists?
+      exact
+    else
+      pattern = "%#{sanitize_like(z)}%"
+      Commune.where("unaccent(lower(region)) LIKE unaccent(lower(?))", pattern)
+    end
+  end
+
+  def parse_min_population(raw)
+    return nil if raw.blank?
+
+    n = raw.to_i
+    n.positive? ? n : nil
+  end
+
+  def parse_max_median_price_sqm(raw)
+    return nil if raw.blank?
+
+    n = raw.to_i
+    n.positive? ? n : nil
+  end
+
+  def parse_budget_euros(raw)
+    return nil if raw.blank?
+
+    n = raw.to_i
+    n.positive? ? n : nil
+  end
+
+  def apply_median_cap(relation, max_median)
+    return relation if max_median.nil?
+
+    relation.where.not(median_price_sqm: nil).where("median_price_sqm <= ?", max_median)
+  end
+
+  def sanitize_like(value)
+    ActiveRecord::Base.sanitize_sql_like(value.to_s)
+  end
+
+  def commune_payload(c, budget_euros: nil)
+    median = c.median_price_sqm
+    payload = {
+      name: c.name,
+      department: c.department,
+      region: c.region,
+      insee_code: c.insee_code,
+      avg_price_sqm: c.avg_price_sqm&.round,
+      median_price_sqm: median&.round,
+      total_transactions: c.total_transactions,
+      transactions_last_year: c.transactions_last_year,
+      price_evolution_1y: c.price_evolution_1y&.round(2),
+      price_evolution_3y: c.price_evolution_3y&.round(2),
+      avg_rent_sqm: c.avg_rent_sqm&.round(2),
+      rent_quality: c.rent_quality&.round(2),
+      nb_obs_commune: c.nb_obs_commune&.round,
+      population: c.population,
+      superficie_km2: c.superficie_km2&.round(2),
+      densite: c.densite,
+      altitude_moyenne: c.altitude_moyenne,
+      altitude_minimale: c.altitude_minimale,
+      altitude_maximale: c.altitude_maximale,
+      latitude_mairie: c.latitude_mairie&.round(6),
+      longitude_mairie: c.longitude_mairie&.round(6),
+      niveau_equipements_services: c.niveau_equipements_services,
+      url_wikipedia: c.url_wikipedia,
+      url_villedereve: c.url_villedereve
+    }
+    append_surface_for_budget!(payload, budget_euros, median)
+    payload
+  end
+
+  def append_surface_for_budget!(payload, budget_euros, median_raw)
+    return if budget_euros.blank? || median_raw.blank?
+
+    m = median_raw.to_d
+    return unless m.positive?
+
+    payload[:surface_indicative_m2_pour_budget] = (budget_euros.to_d / m).round(2).to_f
+  end
+
   def normalize_name(name)
     return name if name.nil? || name.empty?
-    
-    # Normaliser le nom (minuscules, sans accents)
+
     normalized = name.to_s.downcase.strip
-    normalized = normalized.gsub(/[àáâãäå]/, 'a')
-                           .gsub(/[èéêë]/, 'e')
-                           .gsub(/[ìíîï]/, 'i')
-                           .gsub(/[òóôõö]/, 'o')
-                           .gsub(/[ùúûü]/, 'u')
-                           .gsub(/[ç]/, 'c')
-    
-    # Retourner le code si trouvé, sinon le nom original
+    normalized = normalized.gsub(/[àáâãäå]/, "a")
+      .gsub(/[èéêë]/, "e")
+      .gsub(/[ìíîï]/, "i")
+      .gsub(/[òóôõö]/, "o")
+      .gsub(/[ùúûü]/, "u")
+      .gsub(/[ç]/, "c")
+
     DEPARTMENT_MAPPING[normalized] || name
   end
 
   def apply_smart_sorting(records, sort_by)
-    # Tri intelligent selon le critère demandé ou par défaut
     case sort_by
     when "price_asc"
       records.order(median_price_sqm: :asc)
@@ -202,8 +338,6 @@ class CommunesTool < RubyLLM::Tool
     when "evolution"
       records.order(price_evolution_1y: :desc)
     else
-      # Tri par défaut : communes avec le plus de transactions (marché actif)
-      # puis par évolution positive des prix
       records
         .where.not(transactions_last_year: nil)
         .order(transactions_last_year: :desc)

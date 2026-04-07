@@ -1,5 +1,7 @@
 // Urban Assist: scroll messages, chat input (Enter / send button), sidebar rename UX.
-// Uses event delegation where possible so Turbo navigations do not stack duplicate listeners.
+// Garde-fous anti double envoi (Enter + requête Turbo, double clic, IME).
+
+const URBAN_ASSIST_SUBMITTING_ATTR = "data-urban-assist-submitting"
 
 function scrollMessagesToBottom(smooth) {
   const container = document.getElementById("messages-container")
@@ -17,6 +19,36 @@ function updateSendButtonState() {
   if (!input || !button) return
   button.disabled = input.value.trim() === ""
 }
+
+function isUrbanAssistMessageForm(form) {
+  return form instanceof HTMLFormElement && form.querySelector("#chat-input") != null
+}
+
+document.addEventListener("turbo:submit-start", (e) => {
+  const form = e.target
+  if (!isUrbanAssistMessageForm(form)) return
+
+  if (form.getAttribute(URBAN_ASSIST_SUBMITTING_ATTR) === "true") {
+    e.preventDefault()
+    return
+  }
+
+  form.setAttribute(URBAN_ASSIST_SUBMITTING_ATTR, "true")
+  const btn = form.querySelector("#send-btn")
+  const input = form.querySelector("#chat-input")
+  if (btn) btn.disabled = true
+  if (input) input.readOnly = true
+})
+
+document.addEventListener("turbo:submit-end", (e) => {
+  const form = e.target
+  if (!isUrbanAssistMessageForm(form)) return
+
+  form.removeAttribute(URBAN_ASSIST_SUBMITTING_ATTR)
+  const input = form.querySelector("#chat-input")
+  if (input) input.readOnly = false
+  updateSendButtonState()
+})
 
 document.addEventListener("turbo:load", () => {
   scrollMessagesToBottom(true)
@@ -42,8 +74,20 @@ document.addEventListener(
   (e) => {
     if (e.key !== "Enter" || e.shiftKey) return
     if (e.target?.id !== "chat-input") return
+    // Répétition clavier / IME : évite un 2e envoi ou conflit avec la composition
+    if (e.repeat) return
+    if (e.isComposing || e.keyCode === 229) return
+
+    const form = e.target.closest("form")
+    if (!form || !isUrbanAssistMessageForm(form)) return
+    if (form.getAttribute(URBAN_ASSIST_SUBMITTING_ATTR) === "true") {
+      e.preventDefault()
+      return
+    }
+
     e.preventDefault()
-    e.target.closest("form")?.requestSubmit()
+    e.stopPropagation()
+    form.requestSubmit()
   },
   true
 )

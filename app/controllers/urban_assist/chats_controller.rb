@@ -9,7 +9,7 @@ module UrbanAssist
     end
 
     def show
-      @messages = @chat.messages.order(created_at: :asc)
+      @messages = @chat.messages_for_display
       @suggested_communes = Commune.where(id: session[:urban_assist_suggested_commune_ids] || [])
       @favorite_commune_ids = @chat.favorites.pluck(:commune_id)
     end
