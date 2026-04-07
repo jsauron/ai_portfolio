@@ -4,6 +4,10 @@ if ActiveRecord::Base.connection.data_source_exists?("benchmark_solutions")
   load Rails.root.join("db/seeds/benchmark_solutions.rb")
 end
 
+if ActiveRecord::Base.connection.data_source_exists?("communes")
+  load Rails.root.join("db/seeds/communes.rb")
+end
+
 Project.find_or_create_by!(title: "AI Shopping Assistant") do |p|
   p.description = "Assistant e-commerce avec IA"
   p.content = "Démonstration d'un assistant shopping intelligent basé sur un LLM, avec recommandations produits, vérification de stock et suivi de commandes en temps réel."
