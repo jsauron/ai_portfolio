@@ -1,0 +1,23 @@
+<div class="urban-assist-chat-layout">
+  <%= render "urban_assist/sidebar" %>
+
+  <div class="urban-assist-favorites-wrap">
+    <%= render "urban_assist/topbar" %>
+
+    <div class="urban-assist-favorites-body">
+      <% if @favorites.blank? %>
+        <p class="urban-assist-muted">Aucun favori pour le moment.</p>
+      <% else %>
+        <div class="cards-grid">
+          <% @favorites.each do |fav| %>
+            <%= render "urban_assist/commune_card",
+                commune: fav.commune,
+                favorite: fav,
+                chat: nil,
+                mode: "favorites" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,54 @@
+
+// ─────────────────────────────────────────────
+// _chat-input.scss
+// ─────────────────────────────────────────────
+
+.chat-input {
+  padding: 14px 20px;
+
+  &__row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    border: 0.5px solid #ddd;
+    border-radius: 99px;
+    padding: 8px 8px 8px 16px;
+  }
+
+  &__field {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 13px;
+    resize: none;           // Empêche le resize manuel si tu veux
+    overflow-y: auto;       // Permet de scroller si le texte dépasse
+    white-space: pre-wrap;  // Permet le retour à la ligne
+    word-wrap: break-word;  // Casse les mots trop longs
+  }
+
+  &__send {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #185FA5;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    color: white;
+
+    svg {
+      width: 13px;
+      height: 13px;
+      color: white;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+}

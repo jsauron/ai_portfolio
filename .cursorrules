@@ -81,7 +81,7 @@ Portfolio de démonstrations IA/LLM avec deux assistants principaux :
 
 ### Authentification & Autorisation
 - Toujours utiliser `strong parameters` dans les controllers
-- Protéger tous les endpoints sensibles avec `before_action :authenticate_user!`
+- Si une authentification est en place (Devise, etc.), protéger les endpoints sensibles avec `before_action :authenticate_user!` ou équivalent
 - Utiliser **Pundit** ou **CanCanCan** pour la gestion des permissions (autorisation)
 - Ne jamais faire confiance aux données côté client pour déterminer les droits d'accès
 - Implémenter un **rate limiting** sur les endpoints LLM (gem `rack-attack`)

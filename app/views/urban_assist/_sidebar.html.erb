@@ -1,0 +1,51 @@
+<div class="sidebar">
+
+  <div class="sidebar__title">Navigation</div>
+
+  <div class="sidebar__item">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M2 6.5L8 2l6 4.5V13a1 1 0 01-1 1H3a1 1 0 01-1-1V6.5z"></path>
+    </svg>
+    <%= link_to "Nouvelle recherche", urban_assist_root_path %>
+  </div>
+
+  <div class="sidebar__item">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="8" cy="8" r="6"></circle>
+      <path d="M8 5v3l2 2"></path>
+    </svg>
+    Historique
+  </div>
+
+  <ul class="sidebar__list">
+    <% @chats.each do |chat| %>
+      <li class="sidebar__list-item <%= "sidebar__list-item--active" if @chat == chat %>">
+
+        <div class="sidebar__title-wrapper">
+          <%= link_to chat.title.presence || "(vide)", urban_assist_root_path(chat_id: chat.id), class: "sidebar__chat-title" %>
+
+          <%= form_with model: chat, url: urban_assist_chat_path(chat), method: :patch, class: "sidebar__title-form" do |f| %>
+            <%= f.text_field :title,
+                            value: chat.title.presence || "",
+                            placeholder: "(sans titre)",
+                            class: "sidebar__edit-input" %>
+          <% end %>
+        </div>
+
+        <button type="button" class="sidebar__icon-btn" title="Renommer">✏️</button>
+
+        <%= link_to urban_assist_chat_path(chat),
+            data: { turbo_method: :delete, turbo_confirm: "Supprimer cette conversation ?" },
+            class: "sidebar__icon-btn",
+            title: "Supprimer" do %>🗑️<% end %>
+
+      </li>
+    <% end %>
+  </ul>
+
+  <%= link_to urban_assist_favorites_path, class: "sidebar__title #{"sidebar__title--active" if controller_name == "favorites"}" do %>
+    Favoris / Communes sauvegardées
+    <span><%= @favorites&.size || 0 %></span>
+  <% end %>
+
+</div>

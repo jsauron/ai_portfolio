@@ -5,6 +5,15 @@ Rails.application.routes.draw do
     get "/.well-known/appspecific/com.chrome.devtools.json", to: proc { [ 204, {}, [] ] }
   end
 
+  namespace :urban_assist, path: "urban-assist" do
+    root to: "workspace#show"
+    resources :chats, only: %i[index show destroy update] do
+      resources :favorites, only: %i[create destroy]
+    end
+    resources :messages, only: [:create]
+    resources :favorites, only: [:index]
+  end
+
   root "pages#home"
 
   resources :projects, only: [ :index, :show ]

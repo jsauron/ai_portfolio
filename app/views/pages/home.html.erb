@@ -8,6 +8,7 @@
 
 <% home_project_benchmark = Project.find_by(title: "Benchmark Ecommerce") %>
 <% home_project_assistant = Project.find_by(title: "AI Shopping Assistant") %>
+<% home_project_urban = Project.find_by(title: "Urban Assist") %>
 
 <section class="home-showcase" aria-labelledby="home-framing-title">
   <div class="home-showcase__inner">
@@ -109,6 +110,57 @@
                 <span class="home-demo-panel__typing-dot"></span>
                 <span class="home-demo-panel__typing-dot"></span>
                 <span class="home-demo-panel__typing-dot"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="home-showcase" aria-labelledby="home-urban-title">
+  <div class="home-showcase__inner">
+    <div class="home-showcase__card">
+      <div class="home-showcase__grid">
+        <div class="home-showcase__copy">
+          <h2 id="home-urban-title">Urban Assist</h2>
+          <ul class="home-showcase__tags" aria-label="Stack Urban Assist">
+            <li>Ruby on Rails</li>
+            <li>PostgreSQL</li>
+            <li>LLM</li>
+            <li>DVF</li>
+          </ul>
+          <p class="home-showcase__lead">
+            Assistant IA pour analyser le marché immobilier français. Posez vos questions en langage naturel, obtenez des réponses basées sur les données DVF réelles.
+          </p>
+          <ul class="home-showcase__bullets">
+            <li>Requêtes en langage naturel : le modèle délègue la recherche de communes et de statistiques à des outils branchés sur PostgreSQL (données DVF)</li>
+            <li>Historique de conversation, favoris et notes par commune pour un usage type « veille marché »</li>
+            <li>Réponses enrichies en markdown : tableaux, listes, synthèses lisibles — sans exposer de clés API côté client</li>
+            <li>Données de conversation liées à la session navigateur (démo sans compte)</li>
+          </ul>
+          <div class="home-showcase__actions">
+            <%= link_to "Lancer l’app", urban_assist_root_path, class: "home-showcase__cta" %>
+            <% if home_project_urban %>
+              <%= link_to "Voir le projet →", project_path(home_project_urban), class: "home-showcase__project-link" %>
+            <% end %>
+          </div>
+        </div>
+        <div class="home-showcase__preview">
+          <div class="home-demo-panel" aria-hidden="true">
+            <div class="home-demo-panel__chrome">
+              <span class="home-demo-panel__dot"></span>
+              <span class="home-demo-panel__dot"></span>
+              <span class="home-demo-panel__dot"></span>
+              <span class="home-demo-panel__label">DVF · démo</span>
+            </div>
+            <div class="home-demo-panel__body home-demo-panel__body--chat">
+              <div class="home-demo-panel__bubble home-demo-panel__bubble--user">
+                <span>Prix au m² médian à Annecy sur 3 ans ?</span>
+              </div>
+              <div class="home-demo-panel__bubble home-demo-panel__bubble--ai">
+                <span>Voici la synthèse à partir des ventes en base (requête SQL + agrégats)…</span>
               </div>
             </div>
           </div>

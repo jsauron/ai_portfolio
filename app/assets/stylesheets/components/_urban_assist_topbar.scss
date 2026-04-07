@@ -1,0 +1,43 @@
+
+// ─────────────────────────────────────────────
+// _topbar.scss
+// ─────────────────────────────────────────────
+
+.topbar {
+  padding: 14px 20px;
+  border-bottom: 0.5px solid grey;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__icon {
+    width: 28px;
+    height: 28px;
+    background: #E6F1FB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      color: #185FA5;
+    }
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  &__subtitle {
+    font-size: 12px;
+    color: black;
+  }
+}

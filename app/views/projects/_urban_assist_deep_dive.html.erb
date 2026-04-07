@@ -1,0 +1,104 @@
+<h1>Urban Assist — Marché immobilier &amp; DVF</h1>
+<blockquote class="project-show__pullquote">
+  <p>Assistant conversationnel qui répond en langage naturel à partir des données de transactions immobilières (DVF) stockées en PostgreSQL. Le LLM orchestre les requêtes ; les chiffres viennent de la base.</p>
+</blockquote>
+<p class="project-show__cta-row">
+  <%= link_to "Lancer l’app", urban_assist_root_path, class: "project-show__cta" %>
+</p>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Le problème</h2>
+  <div class="project-show__prose">
+    <p>Les fichiers DVF sont riches mais peu exploitables pour un non-spécialiste : volumes, formats, agrégations par commune ou par période demandent du SQL et une bonne compréhension du schéma. Un chat « générique » sans accès aux données risque d’inventer des prix ou des tendances.</p>
+    <p>Urban Assist combine un LLM (compréhension et formulation) avec des outils serveur qui exécutent des requêtes sur une base normalisée. La réponse reste ancrée sur ce que la base contient réellement.</p>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Comment ça marche</h2>
+  <p class="project-show__process-flow" aria-hidden="true">
+    <span class="project-show__process-flow__step" title="DVF">📊</span>
+    <span class="project-show__pipeline-arrow" aria-hidden="true">→</span>
+    <span class="project-show__process-flow__step" title="SQL">🗄️</span>
+    <span class="project-show__pipeline-arrow" aria-hidden="true">→</span>
+    <span class="project-show__process-flow__step" title="LLM">🤖</span>
+    <span class="project-show__pipeline-arrow" aria-hidden="true">→</span>
+    <span class="project-show__process-flow__step" title="Réponse">💬</span>
+  </p>
+
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">📊</span> Données DVF en base</h3>
+    <div class="project-show__prose">
+      <p>Les ventes et attributs utiles à l’analyse (localisation, typologie, surfaces, prix, dates…) sont importées et indexées dans PostgreSQL. Les communes sont une table de référence : l’assistant peut cibler une ville ou un ensemble de communes pour des comparaisons.</p>
+    </div>
+  </div>
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">🗄️</span> SQL via outils (tool use)</h3>
+    <div class="project-show__prose">
+      <p>Le modèle ne « devine » pas les agrégats : il appelle un outil (<code>CommunesTool</code>) qui interroge ActiveRecord / SQL et renvoie des résultats structurés (identifiants communes, indicateurs). C’est le même principe que le function calling : le serveur est la source de vérité.</p>
+    </div>
+  </div>
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">🤖</span> LLM : consignes et synthèse</h3>
+    <div class="project-show__prose">
+      <p>Les instructions système et le contexte de conversation sont centralisés (<code>UrbanAssistPrompt</code>). RubyLLM enchaîne l’historique, les appels d’outils et produit une réponse en markdown (tableaux, listes) rendue côté navigateur de façon sécurisée.</p>
+    </div>
+  </div>
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">💬</span> Réponse naturelle</h3>
+    <div class="project-show__prose">
+      <p>L’utilisateur lit une synthèse en français ; les communes pertinentes peuvent s’afficher sous forme de cartes, avec favoris et notes personnelles pour suivre un territoire. En cas d’erreur API ou timeout, un message générique évite d’exposer la stack.</p>
+    </div>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Stack technique</h2>
+  <div class="project-show__table-wrap">
+    <table class="project-show__stack-table">
+      <thead>
+        <tr>
+          <th scope="col">Brique</th>
+          <th scope="col">Détail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Backend</td>
+          <td>Ruby on Rails — contrôleurs sous <code>UrbanAssist::</code>, logique LLM dans <code>UrbanAssist::LlmChatService</code></td>
+        </tr>
+        <tr>
+          <td>Données</td>
+          <td>PostgreSQL — schéma communes / messages / chats / favoris ; extension <code>unaccent</code> pour la recherche texte</td>
+        </tr>
+        <tr>
+          <td>LLM</td>
+          <td>RubyLLM — chat avec outils, température basse pour des réponses plus stables sur les chiffres</td>
+        </tr>
+        <tr>
+          <td>Outil métier</td>
+          <td><code>CommunesTool</code> (RubyLLM::Tool) — recherche et agrégats sur les communes / DVF</td>
+        </tr>
+        <tr>
+          <td>Session</td>
+          <td>Jeton opaque <code>visitor_token</code> en session Rails — chats et favoris isolés par navigateur, sans compte</td>
+        </tr>
+        <tr>
+          <td>Présentation</td>
+          <td>Vues ERB sous <code>app/views/urban_assist/</code>, markdown via Redcarpet (helper dédié)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Ce qui est démontré techniquement</h2>
+  <div class="project-show__prose">
+    <ul>
+      <li>Intégration d’une mini-app Rails dans le portfolio (namespace <code>/urban-assist</code>, scoping par session).</li>
+      <li>Séparation stricte : pas d’appels LLM directs dans les contrôleurs — service dédié et prompts externalisés.</li>
+      <li>Pattern données réelles + LLM : réduction du risque d’hallucination sur les volumes et prix en passant par SQL.</li>
+    </ul>
+  </div>
+</div>
