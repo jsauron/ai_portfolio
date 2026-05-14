@@ -7,11 +7,11 @@ Rails.application.routes.draw do
 
   namespace :urban_assist, path: "urban-assist" do
     root to: "workspace#show"
-    resources :chats, only: %i[index show destroy update] do
+    resources :chats, only: %i[destroy update] do
       resources :favorites, only: %i[create destroy]
     end
-    resources :messages, only: [:create]
-    resources :favorites, only: [:index]
+    resources :messages, only: [ :create ]
+    resources :favorites, only: [ :index ]
   end
 
   root "pages#home"

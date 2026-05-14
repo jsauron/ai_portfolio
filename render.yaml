@@ -1,5 +1,6 @@
 databases:
   - name: ai-portfolio-db
+    region: frankfurt
     plan: free
     databaseName: ai_portfolio_production
     user: ai_portfolio
@@ -9,8 +10,10 @@ services:
   - type: web
     name: ai-portfolio-web
     runtime: ruby
+    region: frankfurt
     plan: free
     buildCommand: bin/render-build.sh
+    preDeployCommand: bundle exec rails db:migrate && bundle exec rails db:migrate:queue && bundle exec rails db:migrate:cache && bundle exec rails db:migrate:cable
     startCommand: bundle exec thrust bundle exec puma -C config/puma.rb
     healthCheckPath: /up
     envVars:

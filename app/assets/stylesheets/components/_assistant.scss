@@ -1,4 +1,4 @@
-@import "../variables";
+@use "../variables" as *;
 
 /* Masqué visuellement, reste lu par les lecteurs d’écran (titres, label du champ message). */
 .assistant-sr-only {
@@ -239,7 +239,18 @@
 }
 
 .assistant-btn {
-  @extend .home-showcase__cta;
+  @include cta-button;
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+  box-sizing: border-box;
+
+  @media (min-width: $bp-tablet) {
+    width: auto;
+    max-width: none;
+  }
+
+  @include cta-button-inverted;
 }
 
 @media (max-width: #{$bp-tablet - 1}) {

@@ -1,4 +1,4 @@
-@import "../variables";
+@use "../variables" as *;
 
 // Header : mobile < $bp-tablet (burger) ; tablette / desktop ≥ $bp-tablet (nav ligne) ; tailles pleines ≥ $bp-desktop.
 #site-header.site-header {

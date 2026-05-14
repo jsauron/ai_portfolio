@@ -70,7 +70,7 @@ namespace :dvf do
   end
 
   desc "Import par département. Optionnel: DVF_FORCE=1. rails \"dvf:import_by_dep[77]\""
-  task :import_by_dep, [:dep] => :environment do |_t, args|
+  task :import_by_dep, [ :dep ] => :environment do |_t, args|
     abort "Table dvf_transactions absente — lancez db:migrate." unless dvf_table_ready?
 
     dep = args[:dep].to_s.strip.presence || abort('Usage: rails "dvf:import_by_dep[77]"')

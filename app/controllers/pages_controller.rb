@@ -2,6 +2,9 @@
 
 class PagesController < ApplicationController
   def home
+    @home_project_benchmark = home_project_by_title("Benchmark Ecommerce")
+    @home_project_assistant = home_project_by_title("AI Shopping Assistant")
+    @home_project_urban = home_project_by_title("Urban Assist")
   end
 
   def experiences
@@ -28,5 +31,14 @@ class PagesController < ApplicationController
     ).deliver_later
 
     redirect_to contact_path, notice: "Message envoyé ! Je reviens vers vous rapidement."
+  end
+
+  private
+
+  def home_project_by_title(title)
+    Project.find_by(title: title)
+  rescue ActiveRecord::ActiveRecordError => e
+    Rails.logger.warn("Projet home indisponible (#{title}) : #{e.class} - #{e.message}")
+    nil
   end
 end

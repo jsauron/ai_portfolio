@@ -1,20 +1,20 @@
 // Point d'entrée unique : les partials `_*.scss` ne sont pas pris en charge par
 // `require_tree` seul — sans ces imports, hero / cartes home / header, etc. manquent au bundle.
 
-@import "base";
-@import "layout";
-@import "components/header";
-@import "components/hero";
-@import "home_showcase_demo";
-@import "components/projects";
-@import "components/footer";
-@import "components/assistant";
-@import "components/contact";
-@import "components/experiences";
-@import "ia_hero";
-@import "components/urban_assist_layout";
-@import "components/urban_assist_sidebar";
-@import "components/urban_assist_chat-input";
-@import "components/urban_assist_topbar";
-@import "components/urban_assist_chat-messages";
-@import "components/urban_assist_commune-card";
+@use "base" as *;
+@use "layout" as *;
+@use "components/header" as *;
+@use "components/hero" as *;
+@use "home_showcase_demo" as *;
+@use "components/projects" as *;
+@use "components/footer" as *;
+@use "components/assistant" as *;
+@use "components/contact" as *;
+@use "components/experiences" as *;
+@use "ia_hero" as *;
+@use "components/urban_assist_layout" as *;
+@use "components/urban_assist_sidebar" as *;
+@use "components/urban_assist_chat-input" as *;
+@use "components/urban_assist_topbar" as *;
+@use "components/urban_assist_chat-messages" as *;
+@use "components/urban_assist_commune-card" as *;

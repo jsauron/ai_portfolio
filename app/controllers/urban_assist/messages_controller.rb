@@ -8,9 +8,9 @@ module UrbanAssist
 
       @chat = if params[:chat_id].present?
                 urban_assist_chats.find(params[:chat_id])
-              else
+      else
                 urban_assist_chats.build
-              end
+      end
 
       @message = @chat.messages.build(message_params)
       @message.role = "user"
@@ -41,7 +41,7 @@ module UrbanAssist
     private
 
     def message_params
-      params.require(:message).permit(:content, :role)
+      params.require(:message).permit(:content)
     end
   end
 end

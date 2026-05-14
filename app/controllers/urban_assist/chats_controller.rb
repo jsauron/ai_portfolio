@@ -2,17 +2,7 @@
 
 module UrbanAssist
   class ChatsController < UrbanAssist::BaseController
-    before_action :set_chat, only: %i[show destroy update]
-
-    def index
-      @chats = urban_assist_chats.order(updated_at: :desc)
-    end
-
-    def show
-      @messages = @chat.messages_for_display
-      @suggested_communes = Commune.where(id: session[:urban_assist_suggested_commune_ids] || [])
-      @favorite_commune_ids = @chat.favorites.pluck(:commune_id)
-    end
+    before_action :set_chat, only: %i[destroy update]
 
     def update
       if @chat.update(chat_params)

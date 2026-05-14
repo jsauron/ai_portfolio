@@ -7,6 +7,7 @@ class Rack::Attack
     /assistant/chat
     /framing/analyze
     /framing/benchmark_reco
+    /urban-assist/messages
   ].to_set.freeze
 
   throttle("llm_endpoints/ip", limit: 25, period: 60) do |req|
