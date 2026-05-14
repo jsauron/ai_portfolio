@@ -73,7 +73,7 @@ group :test do
 end
 
 
-gem "ruby_llm", "~> 1.2.0"
+gem "ruby_llm", "~> 1.15.0"
 
 gem "dotenv", "~> 3.1", groups: [ :development, :test ]
 
