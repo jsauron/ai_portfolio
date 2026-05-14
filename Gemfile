@@ -90,3 +90,6 @@ gem "pdf-reader", "~> 2.15"
 # Urban Assist (DVF + markdown des réponses LLM)
 gem "csv"
 gem "redcarpet", "~> 3.6"
+
+# CVE net-imap 0.6.3 (dépendance transitive de mail) — bundler-audit CI
+gem "net-imap", ">= 0.6.4"
