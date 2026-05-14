@@ -2,7 +2,7 @@
 
 module UrbanAssist
   class FavoritesController < UrbanAssist::BaseController
-    before_action :set_chat, only: [:create]
+    before_action :set_chat, only: [ :create ]
 
     def index
       @favorites = Favorite.joins(:chat)

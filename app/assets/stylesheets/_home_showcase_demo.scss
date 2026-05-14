@@ -1,4 +1,4 @@
-@import "variables";
+@use "variables" as *;
 
 // Démos home : importé depuis `application.scss`.
 // Cartes benchmark + agent : micro-animations en boucle (voir prefers-reduced-motion).

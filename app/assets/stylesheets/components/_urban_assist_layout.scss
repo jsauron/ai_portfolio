@@ -1,4 +1,16 @@
-@import "../variables";
+@use "../variables" as *;
+
+/*
+ * Hauteur de la zone Urban Assist = espace visible sous le header (flex sur .app-main),
+ * sans redimensionnement quand le contenu des messages change : le défilement est dans .chat-messages.
+ */
+.app-main:has(.urban-assist-chat-layout) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
 
 /* Conteneur principal Urban Assist (sous le layout portfolio). */
 .urban-assist-chat-layout {
@@ -12,17 +24,18 @@
   box-shadow:
     0 10px 30px rgba(42, 32, 64, 0.06),
     0 1px 2px rgba(42, 32, 64, 0.04);
-  min-height: 520px;
-  max-height: min(88vh, 720px);
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
   overflow: hidden;
   box-sizing: border-box;
 
   .chat-layout__main {
     flex: 1;
     min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    min-height: 0;
   }
 
   .chat-layout__body {
@@ -36,6 +49,7 @@
 .urban-assist-favorites-wrap {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;

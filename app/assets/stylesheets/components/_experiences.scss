@@ -2,7 +2,7 @@
 // Page Expériences — cartes, grille, bandeau positionnement, bloc projet IA
 // -----------------------------------------------------------------------------
 
-@import "../variables";
+@use "../variables" as *;
 
 .experiences-page {
   padding: 28px 0 40px;

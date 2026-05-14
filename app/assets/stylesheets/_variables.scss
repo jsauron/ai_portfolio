@@ -1,4 +1,5 @@
-@import "breakpoints";
+@forward "breakpoints";
+@use "breakpoints" as *;
 
 // Couleurs
 $white:        #ffffff;

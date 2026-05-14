@@ -1,4 +1,4 @@
-@import "../variables";
+@use "../variables" as *;
 
 .contact-page {
   min-height: 80vh;

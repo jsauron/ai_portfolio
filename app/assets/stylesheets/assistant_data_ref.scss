@@ -1,2 +1,2 @@
 // Feuille dédiée page Assistant : évite que le cache du bundle `application` masque les changements BDD.
-@import "components/assistant_data_ref";
+@use "components/assistant_data_ref" as *;

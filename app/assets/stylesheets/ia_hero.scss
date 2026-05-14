@@ -1,4 +1,4 @@
-@import "variables";
+@use "variables" as *;
 
 $ia-grad-text: linear-gradient(135deg, #4f6fe8, #8b5cf6, #ec4899);
 

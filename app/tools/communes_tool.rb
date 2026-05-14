@@ -130,23 +130,23 @@ class CommunesTool < RubyLLM::Tool
     budget = parse_budget_euros(budget_euros)
 
     rows = case zone_type
-           when "commune"
+    when "commune"
              commune_rows(zone_name, min_pop)
-           when "department", "departement"
+    when "department", "departement"
              multi_zone_rows(resolve_department(zone_name), min_pop, sort_by, max_median)
-           when "region"
+    when "region"
              multi_zone_rows(resolve_region(zone_name), min_pop, sort_by, max_median)
-           when "national"
+    when "national"
              base = if max_median
                       Commune.all
-                    else
+             else
                       # Sans plafond prix : échantillon à forte activité (évite de trier toute la table).
                       Commune.order(SAMPLE_ORDER).limit(100)
-                    end
+             end
              multi_zone_rows(base, min_pop, sort_by, max_median)
-           else
+    else
              return { error: "zone_type invalide" }
-           end
+    end
 
     if rows.empty?
       Rails.logger.info("📊 Aucune donnée pour #{zone_type} / #{zone_name}")
@@ -208,7 +208,7 @@ class CommunesTool < RubyLLM::Tool
     if min_pop && commune.population.present? && commune.population < min_pop
       []
     else
-      [commune]
+      [ commune ]
     end
   end
 

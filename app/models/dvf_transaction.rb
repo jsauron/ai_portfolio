@@ -35,7 +35,7 @@ class DvfTransaction < ApplicationRecord
         AND date_mutation >= ?
     SQL
 
-    row = connection.select_one(sanitize_sql_array([sql, last_year, code, cutoff]))
+    row = connection.select_one(sanitize_sql_array([ sql, last_year, code, cutoff ]))
 
     avg_price = row["avg_p"]
     median_price = row["med_p"]
