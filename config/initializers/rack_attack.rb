@@ -3,6 +3,20 @@
 Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
 
 class Rack::Attack
+  # Scanners automatiques (backups, .env, etc.) — réponse 404 sans RoutingError Rails.
+  BACKUP_PROBE_PATH = %r{
+    \.(?:sql(?:\.(?:gz|bz2|zst))?|gz|bz2|zst|zip|tar(?:\.gz)?|bak|old|backup)\z
+  }ix.freeze
+
+  blocklist("backup_and_env_probes") do |req|
+    path = req.path
+    path.match?(BACKUP_PROBE_PATH) ||
+      path.start_with?("/.env") ||
+      path.include?("/.git")
+  end
+
+  self.blocklisted_responder = ->(_env) { [ 404, { "Content-Type" => "text/plain" }, [ "" ] ] }
+
   LLM_PATHS = %w[
     /assistant/chat
     /framing/analyze
