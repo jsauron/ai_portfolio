@@ -5,6 +5,9 @@ Rails.application.routes.draw do
     get "/.well-known/appspecific/com.chrome.devtools.json", to: proc { [ 204, {}, [] ] }
   end
 
+  # Alias sans tiret (évite une 404 si l’URL est tapée à la main).
+  get "/urbanassist", to: redirect("/urban-assist")
+
   namespace :urban_assist, path: "urban-assist" do
     root to: "workspace#show"
     resources :chats, only: %i[destroy update] do
