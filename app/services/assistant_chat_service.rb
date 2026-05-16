@@ -5,14 +5,10 @@
 #
 # Dépendances : ToolRouter, IntentDetector, ResponseFormatter,
 #               TextNormalizer, RubyLLM, app/prompts/*.
-class AssistantChatService
+class AssistantChatService < BaseService
   PROMPTS_DIR = Rails.root.join("app/prompts").freeze
 
-  def self.call(user_input:, session_ctx:)
-    new(user_input, session_ctx).call
-  end
-
-  def initialize(user_input, session_ctx)
+  def initialize(user_input:, session_ctx:)
     @user_input  = user_input.to_s.strip
     @session_ctx = session_ctx.to_s.presence
   end

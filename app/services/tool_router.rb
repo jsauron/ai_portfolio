@@ -2,7 +2,7 @@
 
 # Orchestration : détection d'intention → choix d'outil → exécution → formatage.
 # Point d'entrée public appelé par AssistantController.
-# Dépendances : IntentDetector, CatalogQueryService, OrderQueryService, ResponseFormatter.
+# Dépendances : IntentDetector, CatalogProducts::TextFormatter, Orders::OrderQuery, ResponseFormatter.
 class ToolRouter
   TOOL_LINE = /TOOL:(\w+)\(([^)]*)\)/i
 
@@ -204,19 +204,19 @@ class ToolRouter
 
       case key
       when "order_status"
-        OrderQueryService.order_status(arg.presence || "")
+        Orders::OrderQuery.order_status(arg.presence || "")
       when "stock_outages"
-        CatalogQueryService.stock_outages
+        CatalogProducts::TextFormatter.stock_outages
       when "weekly_top_products"
-        CatalogQueryService.weekly_top_products
+        CatalogProducts::TextFormatter.weekly_top_products
       when "catalog_products"
-        CatalogQueryService.catalog_products_plain
+        CatalogProducts::TextFormatter.catalog_products_plain
       when "catalog_search"
         combined = [ merged_message, arg ].compact.map { |s| s.to_s.strip }.reject(&:blank?).join(" ").squish
         only_in_stock = combined.downcase.match?(/\b(stock|disponible|en stock)\b/)
-        CatalogQueryService.catalog_search(combined.presence || "", only_in_stock: only_in_stock)
+        CatalogProducts::TextFormatter.catalog_search(combined.presence || "", only_in_stock: only_in_stock)
       when "outfit_recommendation"
-        CatalogQueryService.outfit_from_context(arg, merged_message: merged_message)
+        CatalogProducts::TextFormatter.outfit_from_context(arg, merged_message: merged_message)
       else
         "Outil inconnu : #{name}"
       end
