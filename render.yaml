@@ -6,7 +6,6 @@ databases:
     user: ai_portfolio
 
 services:
-  # ── Web (Rails + Puma + Thruster) ──────────────────────────────
   - type: web
     name: ai-portfolio-web
     runtime: ruby
@@ -33,16 +32,17 @@ services:
         value: "2"
       - key: RAILS_MAX_THREADS
         value: "3"
-      # ── LLM (GitHub Models / OpenAI) ─────────────────────────────
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_MODEL
         value: openai/gpt-4o-mini
-      # ── Hashid salt (fallback: SECRET_KEY_BASE) ──────────────────
       - key: HASHID_SALT
         sync: false
-      # ── Mailer ───────────────────────────────────────────────────
       - key: GMAIL_USERNAME
         sync: false
       - key: GMAIL_PASSWORD
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
         sync: false
