@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # Transformation texte brut → réponse lisible pour l'assistant.
-# Aucun accès DB direct ; consomme IntentDetector, CatalogQueryService,
-# OrderQueryService pour assembler le contexte LLM.
+# Aucun accès DB direct ; consomme IntentDetector, CatalogProducts::TextFormatter,
+# Orders::OrderQuery pour assembler le contexte LLM.
 class ResponseFormatter
   TOOL_LINE = /TOOL:(\w+)\(([^)]*)\)/i
 
@@ -77,9 +77,9 @@ class ResponseFormatter
     def llm_context_for_prompt(session_catalog_ctx: nil, max_catalog_lines: 45, max_orders: 10)
       lines = []
       lines << "--- Vue catalogue (extrait indexé, démo) ---"
-      lines << CatalogQueryService.catalog_overview_for_llm(max_catalog_lines)
+      lines << CatalogProducts::TextFormatter.catalog_overview_for_llm(max_catalog_lines)
       lines << "--- Historique des commandes (démo) ---"
-      lines << OrderQueryService.order_history_context_for_llm(max_orders)
+      lines << Orders::OrderQuery.order_history_context_for_llm(max_orders)
       if session_catalog_ctx.present?
         lines << "--- Préférences / sujets récents (session) ---"
         lines << session_catalog_ctx.to_s.truncate(800)

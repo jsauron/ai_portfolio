@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
 # Façade rétro-compatible pour l'agent e-commerce.
-# Délègue vers : IntentDetector, ToolRouter, CatalogQueryService,
-# OrderQueryService, ResponseFormatter, TextNormalizer, ProductPresenter.
+# Délègue vers : IntentDetector, ToolRouter, CatalogProducts::TextFormatter,
+# Orders::OrderQuery, ResponseFormatter, TextNormalizer, ProductPresenter.
 #
 # Toutes les méthodes sont @deprecated — migrer les appelants vers
 # les services dédiés puis supprimer cette classe.
 class BusinessAssistantTools
   TOOL_LINE   = ToolRouter::TOOL_LINE
   MARGIN_AROUND = 20 * 100
-  CATALOG_SEARCH_STOP_WORDS = CatalogQueryService::CATALOG_SEARCH_STOP_WORDS
+  CATALOG_SEARCH_STOP_WORDS = CatalogProducts::SearchQuery::STOP_WORDS
 
   class << self
     # --- TextNormalizer ------------------------------------------------
@@ -144,37 +144,37 @@ class BusinessAssistantTools
       )
     end
 
-    # --- CatalogQueryService -------------------------------------------
+    # --- CatalogProducts::TextFormatter --------------------------------
 
-    # @deprecated Use CatalogQueryService.catalog_overview_for_llm
-    def catalog_overview_for_llm(max_lines) = CatalogQueryService.catalog_overview_for_llm(max_lines)
+    # @deprecated Use CatalogProducts::TextFormatter.catalog_overview_for_llm
+    def catalog_overview_for_llm(max_lines) = CatalogProducts::TextFormatter.catalog_overview_for_llm(max_lines)
 
-    # @deprecated Use CatalogQueryService.catalog_products_plain
-    def catalog_products_plain = CatalogQueryService.catalog_products_plain
+    # @deprecated Use CatalogProducts::TextFormatter.catalog_products_plain
+    def catalog_products_plain = CatalogProducts::TextFormatter.catalog_products_plain
 
-    # @deprecated Use CatalogQueryService.catalog_search
+    # @deprecated Use CatalogProducts::TextFormatter.catalog_search
     def catalog_search(query, only_in_stock: false)
-      CatalogQueryService.catalog_search(query, only_in_stock: only_in_stock)
+      CatalogProducts::TextFormatter.catalog_search(query, only_in_stock: only_in_stock)
     end
 
-    # @deprecated Use CatalogQueryService.outfit_from_context
+    # @deprecated Use CatalogProducts::TextFormatter.outfit_from_context
     def outfit_from_context(arg, merged_message: nil)
-      CatalogQueryService.outfit_from_context(arg, merged_message: merged_message)
+      CatalogProducts::TextFormatter.outfit_from_context(arg, merged_message: merged_message)
     end
 
-    # @deprecated Use CatalogQueryService.weekly_top_products
-    def weekly_top_products = CatalogQueryService.weekly_top_products
+    # @deprecated Use CatalogProducts::TextFormatter.weekly_top_products
+    def weekly_top_products = CatalogProducts::TextFormatter.weekly_top_products
 
-    # @deprecated Use CatalogQueryService.stock_outages
-    def stock_outages = CatalogQueryService.stock_outages
+    # @deprecated Use CatalogProducts::TextFormatter.stock_outages
+    def stock_outages = CatalogProducts::TextFormatter.stock_outages
 
-    # --- OrderQueryService ---------------------------------------------
+    # --- Orders::OrderQuery --------------------------------------------
 
-    # @deprecated Use OrderQueryService.order_status
-    def order_status(order_number) = OrderQueryService.order_status(order_number)
+    # @deprecated Use Orders::OrderQuery.order_status
+    def order_status(order_number) = Orders::OrderQuery.order_status(order_number)
 
-    # @deprecated Use OrderQueryService.order_history_context_for_llm
-    def order_history_context_for_llm(max_rows) = OrderQueryService.order_history_context_for_llm(max_rows)
+    # @deprecated Use Orders::OrderQuery.order_history_context_for_llm
+    def order_history_context_for_llm(max_rows) = Orders::OrderQuery.order_history_context_for_llm(max_rows)
 
     # --- ProductPresenter ----------------------------------------------
 
