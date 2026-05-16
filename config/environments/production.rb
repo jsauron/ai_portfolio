@@ -49,7 +49,7 @@ Rails.application.configure do
   # Replace the default in-process memory cache store with a durable alternative.
   config.cache_store = :solid_cache_store
 
-  # In-process async adapter — sufficient for a portfolio app on Render Free plan.
+  # Keep async jobs in-process for a lightweight portfolio deployment.
   config.active_job.queue_adapter = :async
 
   # Ignore bad email addresses and do not raise email delivery errors.
