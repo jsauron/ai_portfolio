@@ -1,3 +1,18 @@
+---
+description: 
+alwaysApply: true
+---
+
+---
+description: 
+alwaysApply: true
+---
+
+---
+description: 
+alwaysApply: true
+---
+
 # Contexte du projet
 Portfolio de démonstrations IA/LLM avec deux assistants principaux :
 - **Assistant Shopping** : recommandations produits, vérification de stock, panier intelligent
@@ -180,3 +195,43 @@ Portfolio de démonstrations IA/LLM avec deux assistants principaux :
 - Proposer des **refactorisations** quand le code existant peut être simplifié
 - Indiquer les **index DB manquants** si une query est détectée sans index
 - Penser à la **scalabilité** même pour un portfolio (bonnes habitudes)
+
+
+
+# AI Development Rules
+
+## Safety
+- Never delete files without confirmation
+- Never overwrite environment variables without confirmation
+- Never run destructive terminal commands automatically
+- Always explain major architectural changes before applying them
+- Ask before installing large dependencies
+
+## Git workflow
+- Suggest a git commit before major refactors
+- Keep changes scoped and incremental
+- Avoid modifying unrelated files
+
+## Code quality
+- Prioritize readability over cleverness
+- Avoid duplicated code
+- Keep components modular
+- Respect existing architecture
+- Use TypeScript strict typing
+
+## Mobile app standards
+- Optimize for performance and clean UX
+- Keep responsive layouts
+- Avoid unnecessary re-renders
+- Prefer reusable components
+
+## Supabase
+- Never expose service role keys
+- Use secure auth flows
+- Respect RLS patterns
+- Use environment variables properly
+
+## Agent behavior
+- Explain risky actions before executing
+- Prefer proposing a plan before massive changes
+- Keep commits small and understandable
