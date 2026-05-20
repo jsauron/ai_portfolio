@@ -37,6 +37,19 @@
     }
   }
 
+  &__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+
+    @media (min-width: $bp-tablet) {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+
   &__logo {
     display: flex;
     align-items: center;
@@ -59,6 +72,43 @@
       letter-spacing: $letter-wide;
       text-transform: uppercase;
     }
+  }
+
+  &__social {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: $text-muted;
+    background: rgba(255, 255, 255, 0.65);
+    box-shadow:
+      2px 2px 6px rgba(160, 148, 220, 0.25),
+      -1px -1px 4px rgba(255, 255, 255, 0.9);
+    transition: color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      color: #7060a8;
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba(112, 96, 168, 0.55);
+      outline-offset: 2px;
+    }
+  }
+
+  &__social-icon {
+    width: 20px;
+    height: 20px;
+    display: block;
   }
 
   &__made,
