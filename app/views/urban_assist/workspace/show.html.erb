@@ -8,7 +8,11 @@
 
       <div class="chat-messages" id="messages-container">
         <% @messages.each do |message| %>
-          <div class="chat-messages__item chat-messages__item--<%= message.role %>">
+          <div class="chat-messages__row chat-messages__row--<%= message.role %>">
+            <% if message.role == "assistant" %>
+              <div class="chat-messages__avatar" aria-hidden="true">UA</div>
+            <% end %>
+
             <div class="chat-messages__bubble chat-messages__bubble--<%= message.role %>">
               <% if message.role == "assistant" %>
                 <div class="chat-messages__assistant-prose">
