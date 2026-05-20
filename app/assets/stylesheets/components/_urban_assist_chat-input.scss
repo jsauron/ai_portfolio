@@ -1,66 +1,68 @@
 @use "../variables" as *;
 
-// ─────────────────────────────────────────────
-// Urban Assist — zone de saisie
-// ─────────────────────────────────────────────
-
-$ua-blue: #185fa5;
+$ua-user: #0071e3;
+$ua-user-hover: #005bb5;
 
 .chat-input {
   flex-shrink: 0;
-  padding: 12px 16px 16px;
-  border-top: 1px solid rgba(42, 32, 64, 0.1);
-  background: #fff;
+  padding: 12px 16px 20px;
+  background: linear-gradient(180deg, rgba(245, 245, 247, 0) 0%, #f5f5f7 24%);
+  border-top: none;
 
   @media (min-width: $bp-tablet) {
-    padding: 14px 20px 18px;
+    padding: 14px 24px 22px;
   }
 
   &__row {
     display: flex;
     gap: 10px;
     align-items: flex-end;
-    border: 1px solid rgba(42, 32, 64, 0.14);
-    border-radius: 24px;
-    padding: 10px 10px 10px 18px;
-    background: #fafbfc;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 26px;
+    padding: 8px 8px 8px 18px;
+    background: #fff;
+    box-shadow:
+      0 2px 12px rgba(0, 0, 0, 0.06),
+      0 0 0 1px rgba(255, 255, 255, 0.8) inset;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
     &:focus-within {
-      border-color: rgba($ua-blue, 0.45);
-      box-shadow: 0 0 0 3px rgba($ua-blue, 0.12);
-      background: #fff;
+      border-color: rgba($ua-user, 0.35);
+      box-shadow:
+        0 4px 20px rgba(0, 113, 227, 0.12),
+        0 0 0 1px rgba(255, 255, 255, 0.9) inset;
     }
   }
 
   &__field {
     flex: 1;
-    min-height: 22px;
-    max-height: 120px;
+    min-height: 24px;
+    max-height: 128px;
     background: none;
     border: none;
     outline: none;
-    font-size: 0.875rem;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    font-size: 0.9375rem;
     line-height: 1.45;
-    color: $text-dark;
+    color: #1d1d1f;
     resize: none;
     overflow-y: auto;
     white-space: pre-wrap;
     word-wrap: break-word;
-    padding: 2px 0;
+    padding: 6px 0;
 
     &::placeholder {
-      color: $text-muted;
+      color: #86868b;
     }
   }
 
   &__send {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    min-height: 40px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     border-radius: 50%;
-    background: $ua-blue;
+    background: $ua-user;
     border: none;
     display: flex;
     align-items: center;
@@ -68,20 +70,21 @@ $ua-blue: #185fa5;
     cursor: pointer;
     flex-shrink: 0;
     color: #fff;
-    transition: background 0.2s ease, opacity 0.2s ease;
+    transition: background 0.2s ease, transform 0.15s ease;
 
     svg {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       color: #fff;
     }
 
     &:hover:not(:disabled) {
-      background: #124a84;
+      background: $ua-user-hover;
+      transform: scale(1.02);
     }
 
     &:disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       cursor: not-allowed;
     }
   }

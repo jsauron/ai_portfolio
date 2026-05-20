@@ -49,5 +49,25 @@ RSpec.describe DvfFetcherService do
       expect(row.prix_m2).to eq(BigDecimal("2631.58"))
       expect(row.type_local).to eq("Maison")
     end
+
+    it "divise la valeur foncière par la somme des surfaces habitation (multi-lots)" do
+      allow(Date).to receive(:today).and_return(Date.new(2026, 4, 1))
+
+      multi_csv = <<~CSV
+        id_mutation,date_mutation,nature_mutation,valeur_fonciere,code_commune,nom_commune,code_departement,type_local,surface_reelle_bati,nombre_pieces_principales,surface_terrain,longitude,latitude
+        200,2024-03-10,Vente,200000,77108,Chelles,77,Appartement,50,3,,2.59,48.88
+        200,2024-03-10,Vente,200000,77108,Chelles,77,Appartement,30,2,,2.59,48.88
+      CSV
+
+      stub_request(:get, %r{https://files\.data\.gouv\.fr/geo-dvf/latest/csv/\d+/communes/77/77108\.csv})
+        .to_return(status: 404, body: "")
+      stub_request(:get, "https://files.data.gouv.fr/geo-dvf/latest/csv/2026/communes/77/77108.csv")
+        .to_return(status: 200, body: multi_csv, headers: { "Content-Type" => "text/csv" })
+
+      described_class.call(insee_code: "77108", force: true, years: 1)
+      row = DvfTransaction.find_by!(id_mutation: "200", annee_source: 2026)
+      expect(row.prix_m2).to eq(BigDecimal("2500"))
+      expect(row.surface_reelle_bati).to eq(BigDecimal("80"))
+    end
   end
 end

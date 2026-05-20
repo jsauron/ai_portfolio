@@ -2,6 +2,8 @@
 
 class DvfTransaction < ApplicationRecord
   HABITATION_TYPES = %w[Maison Appartement].freeze
+  MIN_PLAUSIBLE_PRIX_M2 = CommunePricing::MIN_PLAUSIBLE_PRICE_SQM
+  MAX_PLAUSIBLE_PRIX_M2 = CommunePricing::MAX_PLAUSIBLE_PRICE_SQM
 
   belongs_to :commune, foreign_key: :insee_code, primary_key: :insee_code, optional: true, inverse_of: :dvf_transactions
 
@@ -32,6 +34,7 @@ class DvfTransaction < ApplicationRecord
       WHERE insee_code = ?
         AND type_local IN ('Maison', 'Appartement')
         AND prix_m2 IS NOT NULL AND prix_m2 > 0
+        AND prix_m2 BETWEEN #{MIN_PLAUSIBLE_PRIX_M2} AND #{MAX_PLAUSIBLE_PRIX_M2}
         AND date_mutation >= ?
     SQL
 

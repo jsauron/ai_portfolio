@@ -51,10 +51,13 @@
       </div>
     <% end %>
 
-    <% if commune.median_price_sqm.present? %>
+    <% effective_median = commune.effective_median_price_sqm %>
+    <% if effective_median.present? %>
       <div class="commune-card__stat-row">
-        <span class="commune-card__stat-label">Prix médian</span>
-        <span class="commune-card__stat-value"><%= number_with_delimiter(commune.median_price_sqm.to_i) %> €/m²</span>
+        <span class="commune-card__stat-label">
+          Prix médian<%= " (estimé)" if commune.median_price_suspect? %>
+        </span>
+        <span class="commune-card__stat-value"><%= number_with_delimiter(effective_median.to_i) %> €/m²</span>
       </div>
     <% end %>
 

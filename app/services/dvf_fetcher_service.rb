@@ -120,28 +120,23 @@ class DvfFetcherService
       end
 
       by_mutation.filter_map do |id_mut, lines|
-        line = pick_representative_line(lines)
-        next if line.blank?
+        priced = compute_mutation_pricing(lines)
+        next if priced.blank?
 
-        vf = parse_decimal(line["valeur_fonciere"])
-        surf = parse_decimal(line["surface_reelle_bati"])
-        next if vf.blank? || vf <= 0
-
-        prix_m2 = (surf.present? && surf.positive?) ? (vf / surf).round(2) : nil
-
+        line = priced[:line]
         {
           id_mutation: id_mut,
           insee_code: insee_code.to_s,
           commune_name: line["nom_commune"].presence,
           department_code: line["code_departement"].presence,
           date_mutation: parse_date(line["date_mutation"]),
-          valeur_fonciere: vf,
+          valeur_fonciere: priced[:valeur_fonciere],
           nature_mutation: line["nature_mutation"].presence,
-          type_local: line["type_local"].presence,
-          surface_reelle_bati: surf,
+          type_local: priced[:type_local],
+          surface_reelle_bati: priced[:surface_reelle_bati],
           nombre_pieces_principales: line["nombre_pieces_principales"].presence&.to_i,
           surface_terrain: parse_decimal(line["surface_terrain"]),
-          prix_m2: prix_m2,
+          prix_m2: priced[:prix_m2],
           latitude: line["latitude"].presence&.to_f,
           longitude: line["longitude"].presence&.to_f,
           annee_source: year,
@@ -153,18 +148,33 @@ class DvfFetcherService
       end
     end
 
-    def pick_representative_line(lines)
-      hab = lines.select do |l|
+    # valeur_fonciere DVF = montant total de la mutation ; prix_m2 = total / somme des surfaces habitation.
+    def compute_mutation_pricing(lines)
+      hab = habitation_lines(lines)
+      return nil if hab.empty?
+
+      vf = parse_decimal(hab.first["valeur_fonciere"])
+      return nil if vf.blank? || vf <= 0
+
+      total_surface = hab.sum { |l| parse_decimal(l["surface_reelle_bati"]).to_f }
+      return nil unless total_surface.positive?
+
+      main = hab.max_by { |l| parse_decimal(l["surface_reelle_bati"]).to_f }
+      {
+        line: main,
+        valeur_fonciere: vf,
+        type_local: main["type_local"].presence,
+        surface_reelle_bati: BigDecimal(total_surface.round(2).to_s),
+        prix_m2: (vf / total_surface).round(2)
+      }
+    end
+
+    def habitation_lines(lines)
+      lines.select do |l|
         tl = l["type_local"].to_s.strip
         surf = parse_decimal(l["surface_reelle_bati"])
         DvfTransaction::HABITATION_TYPES.include?(tl) && surf.present? && surf.positive?
       end
-      return hab.max_by { |l| parse_decimal(l["surface_reelle_bati"]).to_f } if hab.any?
-
-      with_surf = lines.select { |l| (s = parse_decimal(l["surface_reelle_bati"])) && s.positive? }
-      return with_surf.max_by { |l| parse_decimal(l["surface_reelle_bati"]).to_f } if with_surf.any?
-
-      lines.first
     end
 
     def parse_decimal(val)

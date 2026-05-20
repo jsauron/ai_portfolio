@@ -1,11 +1,14 @@
 @use "../variables" as *;
 
-// ─────────────────────────────────────────────
-// Urban Assist — fil de conversation
-// ─────────────────────────────────────────────
+// Urban Assist — conversation (références : Messages iOS / Airbnb inbox)
 
-$ua-blue: #185fa5;
-$ua-blue-dark: #124a84;
+$ua-surface: #f5f5f7;
+$ua-user: #0071e3;
+$ua-user-hover: #005bb5;
+$ua-ink: #1d1d1f;
+$ua-ink-muted: #6e6e73;
+$ua-border: rgba(0, 0, 0, 0.08);
+$ua-assistant-bg: #fff;
 
 .chat-messages {
   flex: 1;
@@ -14,20 +17,24 @@ $ua-blue-dark: #124a84;
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  scroll-padding-bottom: 16px;
-  padding: 16px;
+  scroll-padding-bottom: 24px;
+  padding: 20px 16px 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  background: $ua-surface;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 
   @media (min-width: $bp-tablet) {
-    padding: 20px 24px;
-    gap: 14px;
-    scroll-padding-bottom: 20px;
+    padding: 24px 28px 28px;
+    gap: 18px;
   }
 
-  &__item {
+  &__row {
     display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    max-width: 100%;
 
     &--user {
       justify-content: flex-end;
@@ -35,29 +42,46 @@ $ua-blue-dark: #124a84;
 
     &--assistant {
       justify-content: flex-start;
-      flex-direction: column;
+      align-items: flex-start;
     }
   }
 
+  &__avatar {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #e8f2ff, #f0e8ff);
+    color: #185fa5;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+
   &__bubble {
-    font-size: 0.875rem;
-    line-height: 1.55;
+    font-size: 0.9375rem;
+    line-height: 1.5;
     padding: 12px 16px;
-    max-width: 88%;
+    max-width: min(88%, 520px);
     word-break: break-word;
+    letter-spacing: -0.01em;
 
     @media (min-width: $bp-tablet) {
-      max-width: 82%;
-      font-size: 0.9rem;
+      max-width: min(78%, 560px);
+      padding: 13px 17px;
     }
 
     &--user {
-      background: $ua-blue;
+      background: $ua-user;
       color: #fff;
-      border-radius: 16px 16px 4px 16px;
-      box-shadow: 0 2px 8px rgba($ua-blue-dark, 0.22);
+      border-radius: 20px 20px 4px 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 
-      // Markdown / <p> héritent du gris global (_base.scss) — forcer le contraste.
       p,
       li,
       span,
@@ -68,39 +92,29 @@ $ua-blue-dark: #124a84;
       }
 
       p + p {
-        margin-top: 0.5em;
+        margin-top: 0.45em;
       }
 
       a {
         color: rgba(255, 255, 255, 0.95);
         text-decoration: underline;
         text-underline-offset: 2px;
-
-        &:hover {
-          color: #fff;
-        }
       }
 
       code {
-        background: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.2);
         color: #fff;
         padding: 0.1em 0.35em;
         border-radius: 4px;
-        font-size: 0.92em;
       }
     }
 
     &--assistant {
-      background: #f4f6f9;
-      color: #1a1d24;
-      border-radius: 16px 16px 16px 4px;
-      line-height: 1.65;
-      max-width: 92%;
-      box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
-
-      @media (min-width: $bp-tablet) {
-        max-width: 88%;
-      }
+      background: $ua-assistant-bg;
+      color: $ua-ink;
+      border: 1px solid $ua-border;
+      border-radius: 20px 20px 20px 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
   }
 }
@@ -117,8 +131,8 @@ $ua-blue-dark: #124a84;
   }
 
   p {
-    margin: 0 0 0.75em;
-    color: #334155;
+    margin: 0 0 0.65em;
+    color: $ua-ink;
 
     &:last-child {
       margin-bottom: 0;
@@ -127,42 +141,38 @@ $ua-blue-dark: #124a84;
 
   ul,
   ol {
-    margin: 0.35em 0 0.75em;
-    padding-left: 1.35em;
+    margin: 0.3em 0 0.65em;
+    padding-left: 1.25em;
   }
 
   li {
-    margin: 0.35em 0;
-    color: #334155;
-  }
-
-  li > p {
-    margin: 0.15em 0;
+    margin: 0.3em 0;
+    color: $ua-ink;
   }
 
   strong {
     font-weight: 600;
-    color: #0f172a;
+    color: $ua-ink;
   }
 
   a {
-    color: $ua-blue;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    color: $ua-user;
+    text-decoration: none;
+    font-weight: 500;
 
     &:hover {
-      color: $ua-blue-dark;
+      text-decoration: underline;
     }
   }
 
   h1,
   h2,
   h3 {
-    font-size: 1.05em;
+    font-size: 1rem;
     font-weight: 600;
-    margin: 0.85em 0 0.4em;
-    color: #0f172a;
-    line-height: 1.35;
+    margin: 0.75em 0 0.35em;
+    color: $ua-ink;
+    letter-spacing: -0.02em;
 
     &:first-child {
       margin-top: 0;
@@ -171,12 +181,15 @@ $ua-blue-dark: #124a84;
 }
 
 .suggested-communes {
-  margin-top: 8px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(42, 32, 64, 0.08);
+  margin-top: 4px;
+  padding: 20px 0 4px;
+  border-top: 1px solid $ua-border;
 
-  @media (min-width: $bp-tablet) {
-    margin-top: 12px;
-    padding-top: 20px;
+  &__label {
+    margin: 0 0 14px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $ua-ink-muted;
+    letter-spacing: -0.01em;
   }
 }

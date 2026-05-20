@@ -1,15 +1,17 @@
-
-// ─────────────────────────────────────────────
-// _topbar.scss
-// ─────────────────────────────────────────────
+@use "../variables" as *;
 
 .topbar {
-  padding: 14px 20px;
-  border-bottom: 0.5px solid grey;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex-shrink: 0;
+  background: #fff;
+
+  @media (min-width: $bp-tablet) {
+    padding: 18px 24px;
+  }
 
   &__content {
     flex: 1;
@@ -17,27 +19,35 @@
   }
 
   &__icon {
-    width: 28px;
-    height: 28px;
-    background: #E6F1FB;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #e8f2ff, #f0e8ff);
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 
     svg {
-      width: 14px;
-      height: 14px;
-      color: #185FA5;
+      width: 16px;
+      height: 16px;
+      color: #185fa5;
     }
   }
 
   &__title {
-    font-size: 14px;
-    font-weight: 500;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #1d1d1f;
   }
 
   &__subtitle {
-    font-size: 12px;
-    color: black;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    font-size: 0.8125rem;
+    color: #6e6e73;
+    margin-top: 2px;
+    letter-spacing: -0.01em;
   }
 }

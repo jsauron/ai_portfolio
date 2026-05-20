@@ -56,7 +56,10 @@ class CommunesTool < RubyLLM::Tool
 
     Données immobilières :
     - avg_price_sqm : Prix moyen au m² (en €) - POUR ACHAT
-    - median_price_sqm : Prix médian au m² (en €) - POUR ACHAT
+    - median_price_sqm : Prix médian au m² retenu pour les calculs (en €) — peut être ajusté si la médiane brute est incohérente
+    - median_price_sqm_raw : Médiane brute en base (si median_price_adjusted est true, ne pas la citer à l'utilisateur)
+    - median_price_adjusted : true si le serveur a remplacé une médiane suspecte par la moyenne
+    - median_price_source : "median" ou "avg_fallback"
     - total_transactions : Nombre total de transactions immobilières
     - transactions_last_year : Nombre de transactions sur la dernière année
     - price_evolution_1y : Évolution des prix sur 1 an (en %)
@@ -183,7 +186,10 @@ class CommunesTool < RubyLLM::Tool
     c = Commune.where("unaccent(lower(name)) = unaccent(lower(?))", z).first
     c ||= begin
       pattern = "%#{sanitize_like(z)}%"
-      Commune.where("unaccent(lower(name)) LIKE unaccent(lower(?))", pattern).first
+      Commune
+        .where("unaccent(lower(name)) LIKE unaccent(lower(?))", pattern)
+        .order(Arel.sql("LENGTH(name) ASC, name ASC"))
+        .first
     end
     return [] if c.nil?
 
@@ -265,7 +271,26 @@ class CommunesTool < RubyLLM::Tool
   def apply_median_cap(relation, max_median)
     return relation if max_median.nil?
 
-    relation.where.not(median_price_sqm: nil).where("median_price_sqm <= ?", max_median)
+    relation.where.not(median_price_sqm: nil).where("#{effective_median_sql} <= ?", max_median)
+  end
+
+  def effective_median_sql
+    <<~SQL.squish
+      COALESCE(
+        CASE
+          WHEN median_price_sqm IS NOT NULL
+               AND avg_price_sqm IS NOT NULL
+               AND (
+                 median_price_sqm < #{CommunePricing::MIN_PLAUSIBLE_PRICE_SQM}
+                 OR median_price_sqm > #{CommunePricing::MAX_PLAUSIBLE_PRICE_SQM}
+                 OR median_price_sqm < avg_price_sqm * #{CommunePricing::MEDIAN_AVG_RATIO_FLOOR}
+               )
+          THEN avg_price_sqm
+          ELSE median_price_sqm
+        END,
+        median_price_sqm
+      )
+    SQL
   end
 
   def sanitize_like(value)
@@ -273,14 +298,18 @@ class CommunesTool < RubyLLM::Tool
   end
 
   def commune_payload(c, budget_euros: nil)
-    median = c.median_price_sqm
+    median_raw = c.median_price_sqm
+    median_effective = c.effective_median_price_sqm
     payload = {
       name: c.name,
       department: c.department,
       region: c.region,
       insee_code: c.insee_code,
       avg_price_sqm: c.avg_price_sqm&.round,
-      median_price_sqm: median&.round,
+      median_price_sqm: median_effective&.round,
+      median_price_sqm_raw: median_raw&.round,
+      median_price_adjusted: c.median_price_suspect?,
+      median_price_source: c.median_price_source.to_s,
       total_transactions: c.total_transactions,
       transactions_last_year: c.transactions_last_year,
       price_evolution_1y: c.price_evolution_1y&.round(2),
@@ -300,17 +329,20 @@ class CommunesTool < RubyLLM::Tool
       url_wikipedia: c.url_wikipedia,
       url_villedereve: c.url_villedereve
     }
-    append_surface_for_budget!(payload, budget_euros, median)
+    append_surface_for_budget!(payload, budget_euros, median_effective)
     payload
   end
 
-  def append_surface_for_budget!(payload, budget_euros, median_raw)
-    return if budget_euros.blank? || median_raw.blank?
+  def append_surface_for_budget!(payload, budget_euros, median_effective)
+    return if budget_euros.blank? || median_effective.blank?
 
-    m = median_raw.to_d
+    m = median_effective.to_d
     return unless m.positive?
 
-    payload[:surface_indicative_m2_pour_budget] = (budget_euros.to_d / m).round(2).to_f
+    surface = (budget_euros.to_d / m).round(2).to_f
+    payload[:surface_indicative_m2_pour_budget] = surface
+    payload[:surface_indicative_note] =
+      "ordre de grandeur indicatif (budget ÷ prix médian retenu), pas une surface de bien disponible"
   end
 
   def normalize_name(name)
