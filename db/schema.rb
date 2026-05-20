@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_08_060430) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_20_205055) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -74,14 +74,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_060430) do
     t.integer "week_units", default: 0, null: false
     t.index ["category"], name: "index_catalog_products_on_category"
     t.index ["sku"], name: "index_catalog_products_on_sku", unique: true
-  end
-
-  create_table "chats", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "title"
-    t.datetime "updated_at", null: false
-    t.string "visitor_token", null: false
-    t.index ["visitor_token"], name: "index_chats_on_visitor_token"
   end
 
   create_table "communes", force: :cascade do |t|
@@ -172,23 +164,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_060430) do
     t.index ["insee_code"], name: "index_dvf_transactions_on_insee_code"
   end
 
-  create_table "favorites", force: :cascade do |t|
-    t.bigint "chat_id", null: false
-    t.bigint "commune_id", null: false
+  create_table "movies", force: :cascade do |t|
+    t.decimal "apple_tv_plus_price", precision: 6, scale: 2
+    t.string "apple_tv_plus_type"
+    t.string "apple_tv_plus_url"
     t.datetime "created_at", null: false
-    t.text "note"
+    t.decimal "disney_plus_price", precision: 6, scale: 2
+    t.string "disney_plus_type"
+    t.string "disney_plus_url"
+    t.decimal "hbo_max_price", precision: 6, scale: 2
+    t.string "hbo_max_type"
+    t.string "hbo_max_url"
+    t.float "latitude", null: false
+    t.float "longitude", null: false
+    t.decimal "netflix_price", precision: 6, scale: 2
+    t.string "netflix_type"
+    t.string "netflix_url"
+    t.string "poster_path"
+    t.decimal "prime_video_price", precision: 6, scale: 2
+    t.string "prime_video_type"
+    t.string "prime_video_url"
+    t.integer "release_year", null: false
+    t.string "title", null: false
+    t.integer "tmdb_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["chat_id"], name: "index_favorites_on_chat_id"
-    t.index ["commune_id"], name: "index_favorites_on_commune_id"
-  end
-
-  create_table "messages", force: :cascade do |t|
-    t.bigint "chat_id", null: false
-    t.text "content"
-    t.datetime "created_at", null: false
-    t.string "role"
-    t.datetime "updated_at", null: false
-    t.index ["chat_id"], name: "index_messages_on_chat_id"
+    t.index ["release_year"], name: "index_movies_on_release_year"
+    t.index ["tmdb_id"], name: "index_movies_on_tmdb_id", unique: true
   end
 
   create_table "projects", force: :cascade do |t|
@@ -203,7 +204,4 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_060430) do
   add_foreign_key "benchmark_documents", "benchmark_solutions"
   add_foreign_key "demo_order_items", "catalog_products"
   add_foreign_key "demo_order_items", "demo_orders"
-  add_foreign_key "favorites", "chats"
-  add_foreign_key "favorites", "communes"
-  add_foreign_key "messages", "chats"
 end

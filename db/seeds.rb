@@ -23,6 +23,11 @@ Project.find_or_create_by!(title: "Urban Assist") do |p|
   p.content = "Posez vos questions en langage naturel : l’assistant interroge une base PostgreSQL alimentée par les transactions DVF, et le LLM synthétise des réponses lisibles avec cartes communes et favoris."
 end
 
+Project.find_or_create_by!(title: "CinéMap") do |p|
+  p.description = "Cartographie interactive des sorties cinéma par année, avec disponibilité streaming en France."
+  p.content = "Import TMDB par année de sortie, géolocalisation par pays de production sur un globe Mapbox, clusters et popups avec affiches et liens Netflix, Prime Video, Disney+, Apple TV+ et HBO Max."
+end
+
 DemoOrderItem.delete_all
 DemoOrder.delete_all
 CatalogProduct.delete_all

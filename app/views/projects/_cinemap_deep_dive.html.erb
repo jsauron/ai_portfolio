@@ -1,0 +1,87 @@
+<h1>CinéMap — Films sur le globe</h1>
+<blockquote class="project-show__pullquote">
+  <p>Visualisation cartographique des sorties cinéma par année : import TMDB, géolocalisation par pays de production, globe Mapbox interactif — et pour chaque film, disponibilité streaming en France avec accès aux vrais liens de visionnage via TMDB (JustWatch).</p>
+</blockquote>
+<p class="project-show__cta-row">
+  <%= link_to "Lancer CinéMap", cinemap_root_path, class: "project-show__cta" %>
+</p>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Le problème</h2>
+  <div class="project-show__prose">
+    <p>Les catalogues TMDB sont riches mais peu lisibles pour comparer une année de sorties à l’échelle mondiale. Les données de production (pays, affiches) et de disponibilité streaming sont éparpillées entre plusieurs endpoints API.</p>
+    <p>CinéMap agrège ces sources en une expérience cartographique : une année, un globe, des clusters par territoire et des popups actionnables vers les plateformes FR.</p>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Comment ça marche</h2>
+  <p class="project-show__process-flow" aria-hidden="true">
+    <span class="project-show__process-flow__step" title="TMDB">🎬</span>
+    <span class="project-show__pipeline-arrow" aria-hidden="true">→</span>
+    <span class="project-show__process-flow__step" title="PostgreSQL">🗄️</span>
+    <span class="project-show__pipeline-arrow" aria-hidden="true">→</span>
+    <span class="project-show__process-flow__step" title="Mapbox">🌍</span>
+    <span class="project-show__pipeline-arrow" aria-hidden="true">→</span>
+    <span class="project-show__process-flow__step" title="Popup">💬</span>
+  </p>
+
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">🎬</span> Import TMDB par année</h3>
+    <div class="project-show__prose">
+      <p>Au premier accès d’une année absente de la base, un job async TMDB (discover, détail, watch/providers FR) remplit PostgreSQL ; les <strong>5 dernières années</strong> sont pré-importées au deploy (<code>cinemap:import_recent</code>). Géolocalisation via <code>config/countries.yml</code>.</p>
+    </div>
+  </div>
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">🌍</span> Globe Mapbox + clusters</h3>
+    <div class="project-show__prose">
+      <p>Le front charge Mapbox GL en projection globe. Un endpoint JSON (<code>/cinemap/movies/:year/data</code>) alimente une source GeoJSON clusterisée ; clic sur un cluster → carrousel de fiches, clic sur un point → popup avec affiche TMDB et liens plateforme.</p>
+    </div>
+  </div>
+  <div class="project-show__step">
+    <h3 class="project-show__h3 project-show__h3--with-emoji"><span class="project-show__step-emoji" aria-hidden="true">📺</span> Streaming France</h3>
+    <div class="project-show__prose">
+      <p>Les providers FR (flatrate, location, achat) sont normalisés sur cinq plateformes majeures. La popup liste où le film est dispo (Netflix, Prime Video, etc.) ; un bouton « Voir où regarder » ouvre la page TMDB qui redirige vers les vrais liens plateforme (données JustWatch). L’API TMDB ne fournit pas de deep links Netflix/Prime directement.</p>
+    </div>
+  </div>
+</div>
+
+<div class="project-show__block">
+  <h2 class="project-show__h2">Stack technique</h2>
+  <div class="project-show__table-wrap">
+    <table class="project-show__stack-table">
+      <thead>
+        <tr>
+          <th scope="col">Brique</th>
+          <th scope="col">Détail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Backend</td>
+          <td>Ruby on Rails — namespace <code>Cinemap::</code>, service <code>FetchTmdbMoviesService</code></td>
+        </tr>
+        <tr>
+          <td>Données</td>
+          <td>PostgreSQL — table <code>movies</code>, cache par année de sortie</td>
+        </tr>
+        <tr>
+          <td>APIs</td>
+          <td>TMDB (discover, détail, providers) — clé via <code>TMDB_API_KEY</code></td>
+        </tr>
+        <tr>
+          <td>Cartographie</td>
+          <td>Mapbox GL JS v3 — globe, clustering, popups — token via <code>MAPBOX_ACCESS_TOKEN</code></td>
+        </tr>
+        <tr>
+          <td>Streaming</td>
+          <td>Par film — colonnes <code>*_type</code> (Netflix, Prime Video, Disney+, Apple TV+, HBO Max) via TMDB watch/providers FR ; URL unique <code>watch?locale=FR</code> construite depuis <code>tmdb_id</code></td>
+        </tr>
+        <tr>
+          <td>Front</td>
+          <td>Stimulus (<code>cinemap_map_controller</code>), layout dédié plein écran, SCSS composant</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
