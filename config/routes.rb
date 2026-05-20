@@ -8,6 +8,13 @@ Rails.application.routes.draw do
   # Alias sans tiret (évite une 404 si l’URL est tapée à la main).
   get "/urbanassist", to: redirect("/urban-assist")
 
+  namespace :cinemap, path: "cinemap" do
+    root to: "movies#index"
+    get "movies/:year", to: "movies#show", as: :movies_by_year
+    get "movies/:year/data", to: "movies#data", as: :movies_data
+    get "movies/:year/status", to: "movies#status", as: :movies_status
+  end
+
   namespace :urban_assist, path: "urban-assist" do
     root to: "workspace#show"
     resources :chats, only: %i[destroy update] do

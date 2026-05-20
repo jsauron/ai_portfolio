@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <title><%= content_for(:title) || "CinéMap — Films sur le globe" %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.19.1/mapbox-gl.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.19.1/mapbox-gl.js" defer nonce="<%= content_security_policy_nonce %>"></script>
+    <%= yield :head %>
+  </head>
+  <body class="cinemap-shell">
+    <%= link_to "← Portfolio", root_path, class: "cinemap-shell__back" %>
+    <%= yield %>
+  </body>
+</html>

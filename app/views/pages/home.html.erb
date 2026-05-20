@@ -167,6 +167,88 @@
     </div>
   </div>
 </section>
+
+<section class="home-showcase" aria-labelledby="home-cinemap-title">
+  <div class="home-showcase__inner">
+    <div class="home-showcase__card">
+      <div class="home-showcase__grid">
+        <div class="home-showcase__copy">
+          <h2 id="home-cinemap-title">CinéMap — Sorties cinéma sur le globe</h2>
+          <ul class="home-showcase__tags" aria-label="Stack CinéMap">
+            <li>Ruby on Rails</li>
+            <li>TMDB</li>
+            <li>Mapbox</li>
+            <li>PostgreSQL</li>
+          </ul>
+          <p class="home-showcase__lead">
+            Visualisation des films sortis une année donnée, géolocalisés par pays de production sur un globe interactif — chaque fiche film inclut l’affiche et les liens TMDB vers les plateformes où il est disponible en France.
+          </p>
+          <ul class="home-showcase__bullets">
+            <li>Import lazy TMDB au premier accès d’une année (discover, détail, watch/providers FR)</li>
+            <li>Par film : plateformes FR (Netflix, Prime Video, Disney+, Apple TV+, HBO Max) + bouton TMDB vers les vrais liens de visionnage</li>
+            <li>Globe Mapbox avec clusters, compteur animé et popups (affiche + plateformes)</li>
+            <li>Données persistées en PostgreSQL — pas de re-fetch TMDB à chaque visite</li>
+            <li>Layout démo plein écran, Stimulus + CSP compatible production</li>
+          </ul>
+          <div class="home-showcase__actions">
+            <%= link_to "Lancer CinéMap", cinemap_root_path, class: "home-showcase__cta" %>
+            <% if @home_project_cinemap %>
+              <%= link_to "Voir le projet →", project_path(@home_project_cinemap), class: "home-showcase__project-link" %>
+            <% end %>
+          </div>
+        </div>
+        <div class="home-showcase__preview">
+          <div class="home-demo-panel" aria-hidden="true">
+            <div class="home-demo-panel__chrome">
+              <span class="home-demo-panel__dot"></span>
+              <span class="home-demo-panel__dot"></span>
+              <span class="home-demo-panel__dot"></span>
+              <span class="home-demo-panel__label">CinéMap · démo</span>
+            </div>
+            <div class="home-demo-panel__body home-demo-panel__body--cinemap" id="home-cinemap-demo">
+              <div class="home-cinemap-demo" aria-hidden="true">
+                <div class="home-cinemap-demo__loading-bar"></div>
+
+                <aside class="home-cinemap-demo__panel">
+                  <div class="home-cinemap-demo__panel-title">CinéMap</div>
+                  <div class="home-cinemap-demo__year">2024</div>
+                  <div class="home-cinemap-demo__count">
+                    <span class="home-cinemap-demo__count-number">127</span>
+                    <span class="home-cinemap-demo__count-label">films</span>
+                  </div>
+                </aside>
+
+                <div class="home-cinemap-demo__map">
+                  <span class="home-cinemap-demo__point home-cinemap-demo__point--solo">1</span>
+                  <span class="home-cinemap-demo__point home-cinemap-demo__point--cluster">8</span>
+                  <span class="home-cinemap-demo__point home-cinemap-demo__point--solo home-cinemap-demo__point--alt">1</span>
+                </div>
+
+                <div class="home-cinemap-demo__popup">
+                  <div class="home-cinemap-demo__popup-poster"></div>
+                  <div class="home-cinemap-demo__popup-title">DUNE : PART TWO</div>
+                  <p class="home-cinemap-demo__popup-streaming-title">Où le regarder · France</p>
+                  <div class="home-cinemap-demo__popup-providers">
+                    <div class="home-cinemap-demo__provider-row">
+                      <span class="home-cinemap-demo__provider-dot"></span>
+                      <span class="home-cinemap-demo__provider-name">Netflix</span>
+                      <span class="home-cinemap-demo__provider-type">Streaming</span>
+                    </div>
+                    <div class="home-cinemap-demo__provider-row">
+                      <span class="home-cinemap-demo__provider-dot home-cinemap-demo__provider-dot--rent"></span>
+                      <span class="home-cinemap-demo__provider-name">Prime Video</span>
+                      <span class="home-cinemap-demo__provider-type">Location</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 <%# Fin de page : priorité sur la feuille application — démo benchmark + bulles agent %>
 <style id="home-homepage-demo-styles">
   /* Barres scoring benchmark : une seule anim (pulse + reflet), boucle infinie */

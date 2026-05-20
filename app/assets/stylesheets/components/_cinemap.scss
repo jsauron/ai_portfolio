@@ -1,0 +1,317 @@
+@use "sass:map";
+
+.cinemap-shell {
+  background: #0a0a0f;
+  color: #f0f0f0;
+  overflow: hidden;
+  min-height: 100dvh;
+  position: relative;
+  font-family: "DM Sans", sans-serif;
+}
+
+.cinemap-shell__back {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 20;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(10, 10, 15, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f0f0f0;
+  font-size: 13px;
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+
+  &:hover {
+    color: #00bfff;
+  }
+}
+
+.cinemap-demo {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+}
+
+.cinemap-demo__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cinemap-demo__panel {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  width: min(240px, calc(100vw - 120px));
+  background: rgba(10, 10, 15, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cinemap-demo__panel-title {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: #e63e6d;
+  line-height: 1;
+}
+
+.cinemap-demo__year-form select {
+  width: 100%;
+  background: #12121a;
+  color: #f0f0f0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+
+  &:focus {
+    border-color: #e63e6d;
+  }
+}
+
+.cinemap-demo__count-block {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.cinemap-demo__count-number {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 32px;
+  color: #00bfff;
+  line-height: 1;
+}
+
+.cinemap-demo__count-label {
+  font-size: 11px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cinemap-demo__hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #999;
+}
+
+.cinemap-demo__import-notice {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #00bfff;
+
+  &--hidden {
+    display: none;
+  }
+}
+
+.cinemap-demo__legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cinemap-demo__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.cinemap-demo__loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, #e63e6d, #00bfff);
+  z-index: 9999;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+
+.mapboxgl-popup-content {
+  background: rgba(10, 10, 15, 0.95) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+  color: #f0f0f0;
+  font-family: "DM Sans", sans-serif;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+  max-width: 270px;
+}
+
+.mapboxgl-popup-tip {
+  display: none !important;
+}
+
+.mapboxgl-popup-close-button {
+  color: #666 !important;
+  font-size: 16px !important;
+  right: 8px !important;
+  top: 6px !important;
+}
+
+.cinemap-demo__popup-title {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 17px;
+  letter-spacing: 1px;
+  color: #f0f0f0;
+  margin-bottom: 8px;
+  line-height: 1.2;
+  padding-right: 16px;
+}
+
+.cinemap-demo__popup-streaming {
+  margin-top: 4px;
+}
+
+.cinemap-demo__popup-streaming-title {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #00bfff;
+}
+
+.cinemap-demo__popup-empty {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #888;
+  font-style: italic;
+}
+
+.cinemap-demo__popup-poster {
+  width: 200px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.cinemap-demo__popup-providers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.cinemap-demo__provider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #ccc;
+}
+
+.cinemap-demo__provider-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #00bfff;
+
+  &--rent {
+    background: #f5a623;
+  }
+
+  &--buy {
+    background: #7ed321;
+  }
+}
+
+.cinemap-demo__provider-name {
+  color: #ccc;
+  flex: 1;
+}
+
+.cinemap-demo__watch-cta {
+  display: block;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(0, 191, 255, 0.15);
+  border: 1px solid rgba(0, 191, 255, 0.45);
+  color: #00bfff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background: rgba(0, 191, 255, 0.28);
+    color: #fff;
+  }
+}
+
+.cinemap-demo__watch-attribution {
+  margin: 6px 0 0;
+  font-size: 9px;
+  line-height: 1.4;
+  color: #666;
+  text-align: center;
+}
+
+.cinemap-demo__provider-type {
+  color: #666;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cinemap-demo__cluster-popup {
+  display: flex;
+  overflow-x: auto;
+  gap: 12px;
+  padding-bottom: 6px;
+  max-width: 420px;
+  scrollbar-width: thin;
+  scrollbar-color: #e63e6d transparent;
+}
+
+@media (max-width: 767px) {
+  .cinemap-shell__back {
+    top: auto;
+    bottom: 20px;
+    right: 16px;
+    left: 16px;
+    text-align: center;
+  }
+
+  .cinemap-demo__panel {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}

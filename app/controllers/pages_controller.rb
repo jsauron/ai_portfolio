@@ -5,6 +5,7 @@ class PagesController < ApplicationController
     @home_project_benchmark = home_project_by_title("Benchmark Ecommerce")
     @home_project_assistant = home_project_by_title("AI Shopping Assistant")
     @home_project_urban = home_project_by_title("Urban Assist")
+    @home_project_cinemap = home_project_by_title("CinéMap")
   end
 
   def experiences

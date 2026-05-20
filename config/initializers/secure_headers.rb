@@ -1,6 +1,13 @@
 # frozen_string_literal: true
 
 GOOGLE_FONTS_ORIGINS = %w[https://fonts.googleapis.com https://fonts.gstatic.com].freeze
+MAPBOX_ORIGINS = %w[
+  https://api.mapbox.com
+  https://*.mapbox.com
+  https://*.tiles.mapbox.com
+  https://events.mapbox.com
+].freeze
+TMDB_IMAGE_ORIGIN = "https://image.tmdb.org"
 
 SecureHeaders::Configuration.default do |config|
   config.x_frame_options = "DENY"
@@ -17,11 +24,12 @@ SecureHeaders::Configuration.default do |config|
   if Rails.env.production?
     config.csp = {
       default_src: %w['self'],
-      script_src: %w['self' 'nonce' 'strict-dynamic'],
-      style_src: %w['self' 'unsafe-inline'] + GOOGLE_FONTS_ORIGINS,
+      script_src: %w['self' 'nonce' 'strict-dynamic' https://api.mapbox.com],
+      style_src: %w['self' 'unsafe-inline'] + GOOGLE_FONTS_ORIGINS + %w[https://api.mapbox.com],
       font_src: %w['self' data:] + GOOGLE_FONTS_ORIGINS,
-      img_src: %w['self' data:],
-      connect_src: %w['self'],
+      img_src: %w['self' data: blob:] + MAPBOX_ORIGINS + [ TMDB_IMAGE_ORIGIN ],
+      connect_src: %w['self' blob:] + MAPBOX_ORIGINS,
+      worker_src: %w['self' blob:],
       object_src: %w['none'],
       frame_ancestors: %w['none'],
       base_uri: %w['self'],
@@ -30,11 +38,12 @@ SecureHeaders::Configuration.default do |config|
   else
     config.csp = {
       default_src: %w['self'],
-      script_src: %w['self' 'unsafe-inline' 'unsafe-eval'],
-      style_src: %w['self' 'unsafe-inline'] + GOOGLE_FONTS_ORIGINS,
+      script_src: %w['self' 'unsafe-inline' 'unsafe-eval' https://api.mapbox.com],
+      style_src: %w['self' 'unsafe-inline'] + GOOGLE_FONTS_ORIGINS + %w[https://api.mapbox.com],
       font_src: %w['self' data:] + GOOGLE_FONTS_ORIGINS,
-      img_src: %w['self' data:],
-      connect_src: %w['self'],
+      img_src: %w['self' data: blob:] + MAPBOX_ORIGINS + [ TMDB_IMAGE_ORIGIN ],
+      connect_src: %w['self' blob:] + MAPBOX_ORIGINS,
+      worker_src: %w['self' blob:],
       object_src: %w['none'],
       base_uri: %w['self'],
       form_action: %w['self']

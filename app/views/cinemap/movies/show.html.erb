@@ -1,0 +1,40 @@
+<div
+  class="cinemap-demo"
+  data-controller="cinemap-map"
+  data-cinemap-map-year-value="<%= @year %>"
+  data-cinemap-map-token-value="<%= CinemapConfig.mapbox_token %>"
+  data-cinemap-map-data-url-value="<%= cinemap_movies_data_path(year: @year) %>"
+  data-cinemap-map-status-url-value="<%= cinemap_movies_status_path(year: @year) %>"
+  data-cinemap-map-importing-value="<%= @import_status == :importing %>"
+>
+  <div id="loading-bar" class="cinemap-demo__loading-bar" data-cinemap-map-target="loadingBar"></div>
+
+  <div class="cinemap-demo__panel">
+    <div class="cinemap-demo__panel-title">CinéMap</div>
+
+    <%= form_with url: cinemap_root_path, method: :get, local: true, data: { turbo: false }, class: "cinemap-demo__year-form" do %>
+      <%= select_tag :year,
+          options_for_select((1900..Time.current.year).to_a.reverse, @year),
+          data: { cinemap_map_target: "yearSelect", action: "change->cinemap-map#changeYear" } %>
+    <% end %>
+
+    <div class="cinemap-demo__count-block">
+      <span class="cinemap-demo__count-number" data-cinemap-map-target="movieCount">—</span>
+      <span class="cinemap-demo__count-label">films</span>
+    </div>
+
+    <p class="cinemap-demo__import-notice cinemap-demo__import-notice--hidden" data-cinemap-map-target="importNotice">
+      Import TMDB en cours pour <%= @year %>…
+    </p>
+
+    <p class="cinemap-demo__hint">Cliquez un film : affiche TMDB, plateformes disponibles en France, puis « Voir où regarder » pour les liens Netflix, Prime Video, etc. (via TMDB / JustWatch).</p>
+
+    <div class="cinemap-demo__legend" aria-label="Légende disponibilité streaming">
+      <span class="cinemap-demo__legend-item"><span class="cinemap-demo__provider-dot"></span> Streaming</span>
+      <span class="cinemap-demo__legend-item"><span class="cinemap-demo__provider-dot cinemap-demo__provider-dot--rent"></span> Location</span>
+      <span class="cinemap-demo__legend-item"><span class="cinemap-demo__provider-dot cinemap-demo__provider-dot--buy"></span> Achat</span>
+    </div>
+  </div>
+
+  <div id="map" class="cinemap-demo__map" data-cinemap-map-target="map"></div>
+</div>

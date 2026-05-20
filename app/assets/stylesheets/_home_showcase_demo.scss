@@ -577,6 +577,293 @@ $home-agent-demo-period: 8s;
   }
 }
 
+.home-demo-panel__body--cinemap {
+  position: relative;
+  min-height: 240px;
+  padding: 0;
+  overflow: hidden;
+  background: rgb(11, 11, 25);
+}
+
+.home-cinemap-demo {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  font-family: "DM Sans", sans-serif;
+  color: #f0f0f0;
+  overflow: hidden;
+
+  // Fond globe + fog Mapbox (setFog du projet)
+  background:
+    radial-gradient(circle at 50% 38%, rgba(36, 92, 223, 0.35) 0%, transparent 52%),
+    radial-gradient(circle at 72% 62%, rgba(186, 210, 235, 0.12) 0%, transparent 40%),
+    linear-gradient(180deg, rgb(11, 11, 25) 0%, #0a0a0f 100%);
+}
+
+.home-cinemap-demo__loading-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 4px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #e63e6d, #00bfff);
+  animation: home-cinemap-demo-loading 8s ease-in-out infinite;
+}
+
+.home-cinemap-demo__panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  width: 88px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(10, 10, 15, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-cinemap-demo__panel-title {
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #e63e6d;
+  line-height: 1;
+}
+
+.home-cinemap-demo__year {
+  font-size: 11px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: #12121a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f0f0f0;
+}
+
+.home-cinemap-demo__count {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.home-cinemap-demo__count-number {
+  font-size: 22px;
+  color: #00bfff;
+  line-height: 1;
+  animation: home-cinemap-demo-count 8s ease-out infinite;
+}
+
+.home-cinemap-demo__count-label {
+  font-size: 9px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.home-cinemap-demo__map {
+  position: absolute;
+  inset: 0;
+}
+
+.home-cinemap-demo__point {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  animation: home-cinemap-demo-point 8s ease-in-out infinite;
+
+  &--solo {
+    width: 28px;
+    height: 28px;
+    background: rgba(0, 191, 255, 0.75);
+    box-shadow: 0 0 18px rgba(0, 191, 255, 0.55);
+    filter: blur(0.2px);
+    top: 38%;
+    left: 58%;
+  }
+
+  &--cluster {
+    width: 40px;
+    height: 40px;
+    background: rgba(230, 62, 109, 0.78);
+    box-shadow: 0 0 22px rgba(230, 62, 109, 0.5);
+    filter: blur(0.3px);
+    top: 52%;
+    left: 28%;
+    animation-delay: 0.15s;
+  }
+
+  &--alt {
+    width: 24px;
+    height: 24px;
+    top: 28%;
+    left: 36%;
+    animation-delay: 0.3s;
+  }
+}
+
+.home-cinemap-demo__popup {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  z-index: 2;
+  width: min(148px, 46%);
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(10, 10, 15, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  animation: home-cinemap-demo-popup 8s ease-out infinite;
+}
+
+.home-cinemap-demo__popup-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  max-height: 72px;
+  margin-bottom: 8px;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #1a3a6b 0%, #2d1b3d 55%, #e63e6d 100%);
+}
+
+.home-cinemap-demo__popup-title {
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  color: #f0f0f0;
+}
+
+.home-cinemap-demo__popup-streaming-title {
+  margin: 0 0 6px;
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #00bfff;
+}
+
+.home-cinemap-demo__popup-providers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-cinemap-demo__provider-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  color: #ccc;
+}
+
+.home-cinemap-demo__provider-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #00bfff;
+
+  &--rent {
+    background: #f5a623;
+  }
+}
+
+.home-cinemap-demo__provider-name {
+  flex: 1;
+}
+
+.home-cinemap-demo__provider-type {
+  font-size: 7px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+@keyframes home-cinemap-demo-loading {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  4% {
+    opacity: 1;
+    transform: scaleX(0.15);
+  }
+
+  14% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  22%,
+  88% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes home-cinemap-demo-count {
+  0%,
+  8% {
+    opacity: 0.4;
+  }
+
+  18%,
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes home-cinemap-demo-point {
+  0%,
+  12%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.65;
+  }
+
+  20%,
+  82% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes home-cinemap-demo-popup {
+  0%,
+  18%,
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, 8px, 0) scale(0.96);
+  }
+
+  26%,
+  78% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  86% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #home-benchmark-demo .home-framing-bars__bar {
     animation: none !important;
@@ -599,6 +886,15 @@ $home-agent-demo-period: 8s;
 
   #home-agent-demo-chat .home-demo-panel__typing,
   #home-agent-demo-chat .home-demo-panel__typing-dot {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  #home-cinemap-demo .home-cinemap-demo__loading-bar,
+  #home-cinemap-demo .home-cinemap-demo__count-number,
+  #home-cinemap-demo .home-cinemap-demo__point,
+  #home-cinemap-demo .home-cinemap-demo__popup {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
