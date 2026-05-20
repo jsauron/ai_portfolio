@@ -61,12 +61,14 @@
     }
   }
 
+  &__made,
   &__copy {
     font-family: $font-main;
     font-size: 0.78rem;
     font-weight: 300;
     color: $text-muted;
     letter-spacing: $letter-nav;
+    margin: 0;
   }
 
   .fav-small {
