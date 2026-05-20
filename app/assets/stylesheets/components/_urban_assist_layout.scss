@@ -10,6 +10,18 @@
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
+  padding-top: 12px;
+  padding-bottom: 16px;
+
+  @media (min-width: $bp-tablet) {
+    padding-top: 16px;
+    padding-bottom: 20px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding-top: 20px;
+    padding-bottom: 24px;
+  }
 }
 
 /* Conteneur principal Urban Assist (sous le layout portfolio). */
