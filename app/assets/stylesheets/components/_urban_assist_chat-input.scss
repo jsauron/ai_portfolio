@@ -5,12 +5,12 @@ $ua-user-hover: #005bb5;
 
 .chat-input {
   flex-shrink: 0;
-  padding: 12px 16px 20px;
+  padding: 16px 16px 24px;
   background: linear-gradient(180deg, rgba(245, 245, 247, 0) 0%, #f5f5f7 24%);
   border-top: none;
 
   @media (min-width: $bp-tablet) {
-    padding: 14px 24px 22px;
+    padding: 18px 24px 28px;
   }
 
   &__row {

@@ -17,8 +17,9 @@ $ua-assistant-bg: #fff;
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  scroll-padding-bottom: 24px;
-  padding: 20px 16px 24px;
+  scroll-padding-top: 12px;
+  scroll-padding-bottom: 28px;
+  padding: 28px 16px 28px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -26,8 +27,9 @@ $ua-assistant-bg: #fff;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 
   @media (min-width: $bp-tablet) {
-    padding: 24px 28px 28px;
+    padding: 32px 28px 32px;
     gap: 18px;
+    scroll-padding-bottom: 32px;
   }
 
   &__row {
