@@ -6,38 +6,50 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 28px 12px 32px;
+  padding: 24px 16px 28px;
   background: $white-soft;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+  gap: 0;
 
   h1 {
     font-size: #{"clamp(1.65rem, 6vw, 3.5rem)"};
     text-align: center;
-    margin-bottom: 12px;
-    line-height: 1.15;
+    margin: 0 0 8px;
+    line-height: 1.08;
+    letter-spacing: 0.08em;
     max-width: 100%;
     overflow-wrap: anywhere;
   }
 
   p {
-    font-size: #{"clamp(0.95rem, 3.5vw, 1.1rem)"};
+    font-size: #{"clamp(0.95rem, 3.5vw, 1.05rem)"};
     text-align: center;
-    max-width: 600px;
-    margin-bottom: 28px;
-    line-height: 1.5;
+    max-width: 36rem;
+    margin: 0;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
     color: $text-muted;
+
+    + p {
+      margin-top: 4px;
+    }
+
+    &:last-of-type {
+      margin-bottom: 18px;
+    }
   }
 
   .hero-buttons {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
+    gap: 12px;
     width: 100%;
     max-width: 100%;
     padding: 0;
+    margin: 0;
     box-sizing: border-box;
   }
 
@@ -55,16 +67,24 @@
   }
 
   @media (min-width: $bp-tablet) {
-    padding: 32px 20px 36px;
+    padding: 28px 20px 32px;
 
     h1 {
       font-size: #{"clamp(1.85rem, 4.5vw, 2.85rem)"};
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     p {
       font-size: #{"clamp(1rem, 2.5vw, 1.08rem)"};
-      margin-bottom: 32px;
+      line-height: 1.38;
+
+      + p {
+        margin-top: 5px;
+      }
+
+      &:last-of-type {
+        margin-bottom: 20px;
+      }
     }
 
     .hero-buttons {
@@ -72,7 +92,7 @@
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       max-width: none;
       width: auto;
     }
@@ -84,16 +104,24 @@
   }
 
   @media (min-width: $bp-desktop) {
-    padding: 40px 24px;
+    padding: 32px 24px 36px;
 
     h1 {
-      font-size: 3.5rem;
-      margin-bottom: 16px;
+      font-size: 3.25rem;
+      margin-bottom: 12px;
+      line-height: 1.06;
     }
 
     p {
-      font-size: 1.1rem;
-      margin-bottom: 40px;
+      font-size: 1.05rem;
+
+      + p {
+        margin-top: 6px;
+      }
+
+      &:last-of-type {
+        margin-bottom: 22px;
+      }
     }
   }
 }
