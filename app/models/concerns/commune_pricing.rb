@@ -43,4 +43,30 @@ module CommunePricing
 
     :avg_fallback
   end
+
+  class_methods do
+    def effective_median_price_lte_sql
+      @effective_median_price_lte_sql ||= <<~SQL.squish.freeze
+        COALESCE(
+          CASE
+            WHEN median_price_sqm IS NOT NULL
+                 AND avg_price_sqm IS NOT NULL
+                 AND (
+                   median_price_sqm < #{MIN_PLAUSIBLE_PRICE_SQM}
+                   OR median_price_sqm > #{MAX_PLAUSIBLE_PRICE_SQM}
+                   OR median_price_sqm < avg_price_sqm * #{MEDIAN_AVG_RATIO_FLOOR}
+                 )
+            THEN avg_price_sqm
+            ELSE median_price_sqm
+          END,
+          median_price_sqm
+        ) <= ?
+      SQL
+    end
+
+    def with_effective_median_lte(cap)
+      where.not(median_price_sqm: nil)
+        .where(sanitize_sql_array([ effective_median_price_lte_sql, cap ]))
+    end
+  end
 end

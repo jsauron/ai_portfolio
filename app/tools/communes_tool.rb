@@ -271,26 +271,7 @@ class CommunesTool < RubyLLM::Tool
   def apply_median_cap(relation, max_median)
     return relation if max_median.nil?
 
-    relation.where.not(median_price_sqm: nil).where("#{effective_median_sql} <= ?", max_median)
-  end
-
-  def effective_median_sql
-    <<~SQL.squish
-      COALESCE(
-        CASE
-          WHEN median_price_sqm IS NOT NULL
-               AND avg_price_sqm IS NOT NULL
-               AND (
-                 median_price_sqm < #{CommunePricing::MIN_PLAUSIBLE_PRICE_SQM}
-                 OR median_price_sqm > #{CommunePricing::MAX_PLAUSIBLE_PRICE_SQM}
-                 OR median_price_sqm < avg_price_sqm * #{CommunePricing::MEDIAN_AVG_RATIO_FLOOR}
-               )
-          THEN avg_price_sqm
-          ELSE median_price_sqm
-        END,
-        median_price_sqm
-      )
-    SQL
+    relation.merge(Commune.with_effective_median_lte(max_median))
   end
 
   def sanitize_like(value)
