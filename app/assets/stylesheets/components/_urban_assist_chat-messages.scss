@@ -1,7 +1,11 @@
+@use "../variables" as *;
 
 // ─────────────────────────────────────────────
-// _chat-messages.scss
+// Urban Assist — fil de conversation
 // ─────────────────────────────────────────────
+
+$ua-blue: #185fa5;
+$ua-blue-dark: #124a84;
 
 .chat-messages {
   flex: 1;
@@ -10,10 +14,17 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 20px;
+  scroll-padding-bottom: 16px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
+
+  @media (min-width: $bp-tablet) {
+    padding: 20px 24px;
+    gap: 14px;
+    scroll-padding-bottom: 20px;
+  }
 
   &__item {
     display: flex;
@@ -29,19 +40,54 @@
   }
 
   &__bubble {
-    font-size: 13px;
-    line-height: 1.5;
-    padding: 10px 14px;
-    max-width: 80%;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    padding: 12px 16px;
+    max-width: 88%;
+    word-break: break-word;
 
+    @media (min-width: $bp-tablet) {
+      max-width: 82%;
+      font-size: 0.9rem;
+    }
 
     &--user {
-      background: #185FA5;
-      padding: 10px 14px;
-      border-radius: 14px 14px 2px 14px;
-      max-width: 80%;
-      margin-right: 10px;
-      color: white;
+      background: $ua-blue;
+      color: #fff;
+      border-radius: 16px 16px 4px 16px;
+      box-shadow: 0 2px 8px rgba($ua-blue-dark, 0.22);
+
+      // Markdown / <p> héritent du gris global (_base.scss) — forcer le contraste.
+      p,
+      li,
+      span,
+      strong,
+      em {
+        color: #fff;
+        margin: 0;
+      }
+
+      p + p {
+        margin-top: 0.5em;
+      }
+
+      a {
+        color: rgba(255, 255, 255, 0.95);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+
+        &:hover {
+          color: #fff;
+        }
+      }
+
+      code {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+        font-size: 0.92em;
+      }
     }
 
     &--assistant {
@@ -49,15 +95,16 @@
       color: #1a1d24;
       border-radius: 16px 16px 16px 4px;
       line-height: 1.65;
-      max-width: 90%;
-      margin-right: 10px;
-      font-size: 14px;
+      max-width: 92%;
       box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+
+      @media (min-width: $bp-tablet) {
+        max-width: 88%;
+      }
     }
   }
 }
 
-// Typographie des réponses assistant (markdown)
 .chat-messages__assistant-prose {
   word-break: break-word;
 
@@ -70,7 +117,8 @@
   }
 
   p {
-    margin: 0 0 0.9em;
+    margin: 0 0 0.75em;
+    color: #334155;
 
     &:last-child {
       margin-bottom: 0;
@@ -79,16 +127,17 @@
 
   ul,
   ol {
-    margin: 0.4em 0 0.9em;
-    padding-left: 1.4em;
+    margin: 0.35em 0 0.75em;
+    padding-left: 1.35em;
   }
 
   li {
-    margin: 0.4em 0;
+    margin: 0.35em 0;
+    color: #334155;
   }
 
   li > p {
-    margin: 0.2em 0;
+    margin: 0.15em 0;
   }
 
   strong {
@@ -97,12 +146,12 @@
   }
 
   a {
-    color: #185fa5;
+    color: $ua-blue;
     text-decoration: underline;
     text-underline-offset: 2px;
 
     &:hover {
-      color: #124a84;
+      color: $ua-blue-dark;
     }
   }
 
@@ -111,12 +160,23 @@
   h3 {
     font-size: 1.05em;
     font-weight: 600;
-    margin: 1em 0 0.45em;
+    margin: 0.85em 0 0.4em;
     color: #0f172a;
     line-height: 1.35;
 
     &:first-child {
       margin-top: 0;
     }
+  }
+}
+
+.suggested-communes {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(42, 32, 64, 0.08);
+
+  @media (min-width: $bp-tablet) {
+    margin-top: 12px;
+    padding-top: 20px;
   }
 }
