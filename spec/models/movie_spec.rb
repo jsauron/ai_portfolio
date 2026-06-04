@@ -23,7 +23,7 @@ RSpec.describe Movie, type: :model do
       movie.netflix_type = "flatrate"
       movie.save!
 
-      expect(movie.streaming_links).to eq([{ name: "Netflix", type: "flatrate" }])
+      expect(movie.streaming_links).to eq([ { name: "Netflix", type: "flatrate" } ])
     end
   end
 
