@@ -115,7 +115,8 @@
   border-bottom: 1px solid rgba($text-dark, 0.1);
 
   h2 {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
+    line-height: 1.35;
     color: $text-dark;
     text-transform: none;
     letter-spacing: 0.02em;
@@ -171,12 +172,13 @@
   }
 
   h3 {
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    margin-bottom: 8px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    margin-bottom: 10px;
     color: $text-muted;
+    line-height: 1.4;
   }
 
   p {
@@ -236,8 +238,9 @@
 
 .skills-block h2,
 .stack-block h2 {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   margin-bottom: 14px;
+  line-height: 1.35;
   color: $text-dark;
   text-transform: none;
   letter-spacing: 0.02em;
@@ -267,12 +270,24 @@
   }
 
   h3 {
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    margin-bottom: 8px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    margin-bottom: 10px;
     color: $text-muted;
+    line-height: 1.4;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: $text-dark;
+  }
+
+  p + p {
+    margin-top: 10px;
   }
 
   ul {
@@ -281,9 +296,9 @@
   }
 
   li {
-    color: $text-muted;
+    color: $text-dark;
     margin-bottom: 7px;
-    line-height: 1.45;
+    line-height: 1.55;
     font-size: 0.92rem;
   }
 }
@@ -334,6 +349,112 @@
   }
 }
 
+.project-carousel {
+  margin-top: 8px;
+}
+
+.project-carousel__viewport {
+  overflow: hidden;
+  border-radius: $radius-md;
+}
+
+.project-carousel__track {
+  display: flex;
+  align-items: stretch;
+  transition: transform 0.35s ease;
+  will-change: transform;
+}
+
+.project-highlight--slide {
+  min-width: 100%;
+  box-sizing: border-box;
+  min-height: 220px;
+}
+
+.project-carousel__controls {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.project-carousel__nav {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba($text-dark, 0.18);
+  background: rgba($white, 0.95);
+  color: $text-dark;
+  font-size: 1.2rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+
+  &:hover {
+    background: $white;
+  }
+}
+
+.project-carousel__dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+
+.project-carousel__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba($text-muted, 0.35);
+  cursor: pointer;
+
+  &.is-active {
+    background: $brand-cadrage-blue;
+  }
+}
+
+.project-highlight__cta {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: $white;
+  background: $brand-cadrage-blue;
+
+  &:hover {
+    filter: brightness(1.06);
+  }
+}
+
+.project-block__all {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.project-block__all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  border-radius: 10px;
+  background: $text-dark;
+  color: $white;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
 .project-highlight {
   background: rgba(220, 232, 255, 0.45);
   border: 1px solid rgba($brand-cadrage-blue, 0.22);
@@ -378,5 +499,14 @@
     span {
       white-space: normal;
     }
+  }
+
+  .project-carousel__nav {
+    width: 32px;
+    height: 32px;
+  }
+
+  .project-carousel__controls {
+    gap: 8px;
   }
 }

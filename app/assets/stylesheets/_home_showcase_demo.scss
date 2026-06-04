@@ -668,6 +668,17 @@ $home-agent-demo-period: 8s;
 .home-cinemap-demo__map {
   position: absolute;
   inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(0, 191, 255, 0.5) 0, transparent 45%),
+    radial-gradient(circle at 80% 65%, rgba(230, 62, 109, 0.45) 0, transparent 50%),
+    radial-gradient(circle at 50% 100%, rgba(12, 20, 40, 0.9) 0, #050713 70%);
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.85),
+    0 10px 30px rgba(0, 0, 0, 0.7);
+  transform-origin: center;
+  animation: home-cinemap-demo-globe 18s ease-in-out infinite alternate;
 }
 
 .home-cinemap-demo__point {
@@ -709,6 +720,21 @@ $home-agent-demo-period: 8s;
     top: 28%;
     left: 36%;
     animation-delay: 0.3s;
+  }
+}
+
+@keyframes home-cinemap-demo-globe {
+  0% {
+    transform: translateX(0) scale(1.02);
+    background-position: 0% 0%, 100% 100%, 50% 100%;
+  }
+  50% {
+    transform: translateX(-1%) scale(1.03);
+    background-position: 10% 5%, 90% 60%, 50% 95%;
+  }
+  100% {
+    transform: translateX(1%) scale(1.02);
+    background-position: 20% 10%, 80% 55%, 50% 90%;
   }
 }
 
