@@ -93,3 +93,7 @@ gem "redcarpet", "~> 3.6"
 
 # CVE net-imap 0.6.3 (dépendance transitive de mail) — bundler-audit CI
 gem "net-imap", ">= 0.6.4"
+
+gem "erb", ">= 6.0.4"
+
+gem "faraday", ">= 2.14.2"
