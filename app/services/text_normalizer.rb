@@ -5,6 +5,7 @@ module TextNormalizer
 
   def normalize_typos(text)
     text.to_s.gsub(/runningh/i, "running")
+             .gsub(/\bcouri+r\b/i, "running")
              .gsub(/\bcou(r)+ir\b/i, "running")
              .gsub(/÷\s*\$/, "€")
              .gsub(/\$\s*$/, "€")
