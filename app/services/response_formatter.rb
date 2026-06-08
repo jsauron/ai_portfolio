@@ -30,6 +30,15 @@ class ResponseFormatter
       [ intro, data_block ].compact.join("\n\n")
     end
 
+    def catalog_search_reply(user_message, data_block)
+      body = data_block.to_s.strip
+      return [ catalog_search_no_results_intro(user_message), body ].join("\n\n") if catalog_search_empty?(body)
+
+      count = body.lines.count { |line| line.include?(" — ") }
+      intro = catalog_search_match_intro(user_message, count)
+      [ intro, body ].join("\n\n")
+    end
+
     def merge_ai_prefix_with_tool_body(ai_reply, tool_name, tool_body, user_message)
       prefix = ai_reply.to_s.gsub(TOOL_LINE, "").strip
       if tool_name.to_s.downcase == "catalog_search"
@@ -46,6 +55,25 @@ class ResponseFormatter
 
       recap = msg.truncate(200, omission: "…", separator: " ")
       "D'accord. Pour reformuler ce que tu demandes : « #{recap} ».\n\nVoici les articles qui correspondent dans notre catalogue démo :"
+    end
+
+    def catalog_search_match_intro(user_message, count)
+      recap = user_message.to_s.strip.truncate(200, omission: "…", separator: " ")
+      match_label = count == 1 ? "un article qui correspond" : "#{count} articles qui correspondent"
+      return "J'ai trouvé #{match_label} dans le catalogue démo :" if recap.blank?
+
+      "Tu recherches : « #{recap} ».\n\nJ'ai trouvé #{match_label} dans le catalogue démo :"
+    end
+
+    def catalog_search_no_results_intro(user_message)
+      recap = user_message.to_s.strip.truncate(200, omission: "…", separator: " ")
+      return "Je n'ai pas trouvé d'article correspondant dans le catalogue démo." if recap.blank?
+
+      "Tu recherches : « #{recap} ».\n\nJe n'ai pas trouvé d'article correspondant dans le catalogue démo."
+    end
+
+    def catalog_search_empty?(body)
+      body.blank? || body.match?(/\A(?:Aucun produit trouvé\.|Aucun produit ne correspond)/i)
     end
 
     def social_fallback_reply(text)

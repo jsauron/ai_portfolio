@@ -53,6 +53,21 @@ RSpec.describe CatalogQueryService do
       expect(result).not_to include("Aero Trail")
     end
 
+    it "includes a shoe priced at 69.90 euros for 'moins de 70 €'" do
+      create(
+        :catalog_product,
+        name: "LumeRun Entry",
+        category: "Chaussures",
+        style_tags: "running, road",
+        price_cents: 6990,
+        stock_quantity: 8
+      )
+
+      result = described_class.catalog_search("chaussures pour couriir moins de 70 €")
+      expect(result).to include("LumeRun Entry")
+      expect(result).to include("69.90 €")
+    end
+
     it "returns 'Aucun produit ne correspond' when nothing matches" do
       result = described_class.catalog_search("motocyclette thermique")
       expect(result).to eq("Aucun produit ne correspond à cette recherche.")

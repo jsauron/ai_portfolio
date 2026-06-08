@@ -76,6 +76,10 @@ class AssistantChatService < BaseService
   end
 
   def synthesize(tool_bundle, merged)
+    if tool_bundle[:name].to_s.downcase == "catalog_search"
+      return ResponseFormatter.catalog_search_reply(user_input, tool_bundle[:body])
+    end
+
     ctx = ResponseFormatter.llm_context_for_prompt(session_catalog_ctx: session_ctx)
     prompt = synthesis_system_prompt(tool_bundle[:name])
     user_msg = synthesis_user_message(merged, tool_bundle[:body], ctx)
