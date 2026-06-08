@@ -9,7 +9,7 @@ module CadrageBenchmark
       end
 
       def github_models_configured?
-        ENV["GITHUB_TOKEN"].present? || ENV["OPENAI_API_KEY"].present?
+        GithubModelsClient.configured?
       end
     end
 

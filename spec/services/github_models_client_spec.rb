@@ -20,6 +20,36 @@ RSpec.describe GithubModelsClient do
     }.to_json
   end
 
+  describe ".token_from_env" do
+    before do
+      allow(ENV).to receive(:[]).and_call_original
+    end
+
+    it "préfère OPENAI_API_KEY à GITHUB_TOKEN" do
+      allow(ENV).to receive(:[]).with("GITHUB_TOKEN").and_return("gh-token")
+      allow(ENV).to receive(:[]).with("OPENAI_API_KEY").and_return("sk-test")
+
+      expect(described_class.token_from_env).to eq("sk-test")
+      expect(described_class.provider_from_env).to eq(:openai)
+    end
+
+    it "accepte OPENAI_API_KEY seulement quand c'est un PAT GitHub" do
+      allow(ENV).to receive(:[]).with("GITHUB_TOKEN").and_return(nil)
+      allow(ENV).to receive(:[]).with("OPENAI_API_KEY").and_return("github_pat_abc")
+
+      expect(described_class.token_from_env).to eq("github_pat_abc")
+    end
+
+    it "accepte une vraie clé OpenAI pour l'endpoint OpenAI" do
+      allow(ENV).to receive(:[]).with("GITHUB_TOKEN").and_return(nil)
+      allow(ENV).to receive(:[]).with("OPENAI_API_KEY").and_return("sk-test")
+
+      expect(described_class.token_from_env).to eq("sk-test")
+      expect(described_class.provider_from_env).to eq(:openai)
+      expect(described_class).to be_configured
+    end
+  end
+
   describe "#chat" do
     it "retourne le contenu assistant" do
       stub_request(:post, "#{base}/chat/completions")
@@ -62,6 +92,23 @@ RSpec.describe GithubModelsClient do
       expect do
         client.chat(messages: [ { role: "user", content: "x" } ])
       end.to raise_error(GithubModelsClient::ApiError)
+    end
+
+    it "poste vers OpenAI direct avec un modèle sans préfixe GitHub" do
+      openai_client = described_class.new(token: "sk-test", provider: :openai)
+
+      allow(LlmUsageLimiter).to receive(:consume!)
+      stub_request(:post, "https://api.openai.com/v1/chat/completions")
+        .with do |request|
+          body = JSON.parse(request.body)
+          body["model"] == "gpt-4.1-mini" && request.headers["Authorization"] == "Bearer sk-test"
+        end
+        .to_return(status: 200, body: chat_success_body("ok openai"), headers: { "Content-Type" => "application/json" })
+
+      text = openai_client.chat(messages: [ { role: "user", content: "Hi" } ], model: "openai/gpt-4.1-mini")
+
+      expect(text).to eq("ok openai")
+      expect(LlmUsageLimiter).to have_received(:consume!).with(provider: :openai)
     end
   end
 

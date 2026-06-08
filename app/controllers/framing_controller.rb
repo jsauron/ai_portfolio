@@ -13,6 +13,9 @@ class FramingController < ApplicationController
         FramingBenchmarkService.analyze(payload)
       end
     render json: result
+  rescue LlmUsageLimiter::LimitExceeded => e
+    Rails.logger.warn("[Framing] Limite OpenAI locale: #{e.message}")
+    render json: { error: "openai_rate_limited", detail: e.message }, status: :too_many_requests
   rescue StandardError => e
     Rails.logger.error("[Framing] #{e.class}: #{e.message}")
     render json: { error: "Analyse indisponible.", detail: (Rails.env.development? ? e.message : nil) }, status: :internal_server_error
@@ -33,6 +36,9 @@ class FramingController < ApplicationController
     ctx = benchmark_reco_context_params
     result = CadrageBenchmarkRecoService.call(ctx)
     render json: result
+  rescue LlmUsageLimiter::LimitExceeded => e
+    Rails.logger.warn("[Framing#benchmark_reco] Limite OpenAI locale: #{e.message}")
+    render json: { error: "openai_rate_limited", detail: e.message }, status: :too_many_requests
   rescue StandardError => e
     Rails.logger.error("[Framing#benchmark_reco] #{e.class}: #{e.message}")
     render json: { error: "reco_unavailable", detail: (Rails.env.development? ? e.message : nil) }, status: :internal_server_error
@@ -41,7 +47,7 @@ class FramingController < ApplicationController
   private
 
   def github_models_configured?
-    ENV["GITHUB_TOKEN"].present? || ENV["OPENAI_API_KEY"].present?
+    GithubModelsClient.configured?
   end
 
   def benchmark_reco_context_params

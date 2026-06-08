@@ -83,7 +83,7 @@ class FramingBenchmarkService
   private
 
   def github_models_configured?
-    ENV["GITHUB_TOKEN"].present? || ENV["OPENAI_API_KEY"].present?
+    GithubModelsClient.configured?
   end
 
   def normalized_weights

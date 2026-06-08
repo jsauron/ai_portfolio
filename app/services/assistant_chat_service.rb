@@ -20,6 +20,8 @@ class AssistantChatService < BaseService
   rescue RubyLLM::UnauthorizedError, RubyLLM::ForbiddenError,
          RubyLLM::PaymentRequiredError, RubyLLM::RateLimitError => e
     handle_llm_error(e, merged)
+  rescue LlmUsageLimiter::LimitExceeded => e
+    handle_llm_limit(e, merged)
   rescue StandardError => e
     handle_standard_error(e, merged)
   end
@@ -42,7 +44,7 @@ class AssistantChatService < BaseService
 
   def llm_social_path(merged)
     chat = build_chat(router_system_prompt)
-    ai_reply = chat.ask(merged).content.to_s
+    ai_reply = ask_llm(chat, merged)
     reply = ToolRouter.enhance(
       user_message: user_input, merged_message: merged, ai_reply: ai_reply
     )
@@ -70,7 +72,7 @@ class AssistantChatService < BaseService
 
   def llm_route(merged)
     chat = build_chat(router_system_prompt)
-    chat.ask(merged).content.to_s
+    ask_llm(chat, merged)
   end
 
   def synthesize(tool_bundle, merged)
@@ -79,7 +81,7 @@ class AssistantChatService < BaseService
     user_msg = synthesis_user_message(merged, tool_bundle[:body], ctx)
 
     synth_chat = build_chat(prompt)
-    text = ResponseFormatter.sanitize_plain_reply(synth_chat.ask(user_msg).content.to_s)
+    text = ResponseFormatter.sanitize_plain_reply(ask_llm(synth_chat, user_msg))
     text.presence || ResponseFormatter.synthesis_fallback(tool_bundle[:name], user_input, tool_bundle[:body])
   end
 
@@ -107,6 +109,14 @@ class AssistantChatService < BaseService
 
     ctx = reply.present? ? new_session_ctx(merged) : nil
     AssistantChatResult.llm_unavailable(reply: reply, session_ctx: ctx)
+  end
+
+  def handle_llm_limit(error, merged)
+    Rails.logger.warn("[Assistant] Limite OpenAI locale: #{error.message}")
+    AssistantChatResult.rate_limited(
+      reply: "Limite d'utilisation IA atteinte pour aujourd'hui. Réessaie demain ou ajuste le quota côté configuration.",
+      session_ctx: new_session_ctx(merged)
+    )
   end
 
   def handle_standard_error(error, merged)
@@ -201,6 +211,11 @@ class AssistantChatService < BaseService
     else
       RubyLLM.chat(model: model).with_instructions(system_message)
     end
+  end
+
+  def ask_llm(chat, message)
+    LlmUsageLimiter.consume!(provider: github_pat? ? :github_models : :openai)
+    chat.ask(message).content.to_s
   end
 
   def chat_model
