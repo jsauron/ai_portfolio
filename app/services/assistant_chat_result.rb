@@ -19,6 +19,10 @@ class AssistantChatResult
     new(reply: reply, session_ctx: session_ctx, status: :llm_unavailable, http_status: 200)
   end
 
+  def self.rate_limited(reply:, session_ctx: nil)
+    new(reply: reply, session_ctx: session_ctx, status: :rate_limited, http_status: 429)
+  end
+
   def self.error(reply:)
     new(reply: reply, session_ctx: nil, status: :error, http_status: 502)
   end

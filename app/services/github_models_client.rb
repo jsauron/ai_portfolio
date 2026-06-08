@@ -4,9 +4,11 @@ require "json"
 require "net/http"
 require "uri"
 
-# Client HTTP unique pour GitHub Models API (OpenAI-compatible).
+# Client HTTP unique pour les APIs OpenAI-compatible utilisées par le portfolio
+# (OpenAI direct ou GitHub Models).
 class GithubModelsClient
-  BASE_URL = "https://models.github.ai/inference"
+  GITHUB_MODELS_BASE_URL = "https://models.github.ai/inference"
+  OPENAI_BASE_URL = "https://api.openai.com/v1"
 
   class ApiError < StandardError; end
   class RateLimitError < ApiError; end
@@ -18,6 +20,30 @@ class GithubModelsClient
   JSON_SYSTEM_PROMPT = "Respond ONLY with valid JSON. No markdown, no backticks, no preamble."
 
   class << self
+    def configured?
+      token_from_env.present?
+    end
+
+    def token_from_env
+      openai_key = ENV["OPENAI_API_KEY"].to_s.strip
+      return openai_key if openai_key.present?
+
+      github_token = ENV["GITHUB_TOKEN"].to_s.strip
+      return github_token if github_token.present?
+
+      nil
+    end
+
+    def provider_from_env
+      openai_key = ENV["OPENAI_API_KEY"].to_s.strip
+      return :github_models if openai_key.start_with?("github_pat_")
+      return :openai if openai_key.present?
+
+      return :github_models if ENV["GITHUB_TOKEN"].to_s.strip.present?
+
+      nil
+    end
+
     def chat(messages:, model: nil, max_tokens: 1000, temperature: 0.3)
       new.chat(messages: messages, model: model, max_tokens: max_tokens, temperature: temperature)
     end
@@ -35,12 +61,13 @@ class GithubModelsClient
     end
   end
 
-  def initialize(token: ENV["GITHUB_TOKEN"] || ENV["OPENAI_API_KEY"])
+  def initialize(token: self.class.token_from_env, provider: nil)
     @token = token
+    @provider = provider || inferred_provider(token)
   end
 
   def chat(messages:, model: nil, max_tokens: 1000, temperature: 0.3)
-    m = model || default_llm_model
+    m = normalize_model(model || default_llm_model)
     body = { model: m, messages: messages, max_tokens: max_tokens, temperature: temperature }
     json, elapsed_ms = request_json_with_timing(CHAT_PATH, body)
     log_chat_dev(json, m, elapsed_ms)
@@ -52,7 +79,7 @@ class GithubModelsClient
   end
 
   def embed(input:, model: nil)
-    m = model || default_embedding_model
+    m = normalize_model(model || default_embedding_model)
     body = { model: m, input: input }
     json, = request_json_with_timing(EMBEDDINGS_PATH, body)
     parse_embedding_response(json, batch: input.is_a?(Array))
@@ -96,7 +123,9 @@ class GithubModelsClient
   end
 
   def request_json_with_timing(path, body)
-    raise ApiError, "GITHUB_TOKEN manquant" if @token.blank?
+    raise ApiError, "OPENAI_API_KEY ou GITHUB_TOKEN manquant" if @token.blank?
+
+    LlmUsageLimiter.consume!(provider: @provider)
 
     rate_rounds = 0
     net_failures = 0
@@ -142,7 +171,7 @@ class GithubModelsClient
   end
 
   def perform_post(path, body)
-    uri = URI("#{BASE_URL}#{path}")
+    uri = URI("#{base_url}#{path}")
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true
     http.open_timeout = 30
@@ -186,15 +215,60 @@ class GithubModelsClient
 
     usage = json["usage"]
     Rails.logger.debug do
-      "[GithubModelsClient] model=#{model} usage=#{usage.inspect} latency_ms=#{elapsed_ms}"
+      "[GithubModelsClient] provider=#{@provider} model=#{model} usage=#{usage.inspect} latency_ms=#{elapsed_ms}"
     end
   end
 
   def default_llm_model
-    ENV.fetch("GITHUB_MODELS_LLM", "openai/gpt-4.1-mini")
+    if github_models?
+      ENV.fetch("GITHUB_MODELS_LLM", "openai/gpt-4.1-mini")
+    else
+      ENV.fetch("OPENAI_MODEL", "gpt-4.1-mini")
+    end
   end
 
   def default_embedding_model
-    ENV.fetch("GITHUB_MODELS_EMBEDDING", "openai/text-embedding-3-small")
+    if github_models?
+      ENV.fetch("GITHUB_MODELS_EMBEDDING", "openai/text-embedding-3-small")
+    else
+      ENV.fetch("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
+    end
+  end
+
+  def base_url
+    raw = if github_models?
+      ENV["GITHUB_MODELS_INFERENCE_BASE"].presence || GITHUB_MODELS_BASE_URL
+    else
+      ENV["OPENAI_API_BASE"].presence || OPENAI_BASE_URL
+    end
+
+    normalize_base_url(raw)
+  end
+
+  def normalize_base_url(url)
+    url.to_s.strip.chomp("/")
+      .sub(%r{/chat/completions\z}i, "")
+      .sub(%r{/embeddings\z}i, "")
+  end
+
+  def normalize_model(model)
+    model = model.to_s
+    return model.delete_prefix("openai/") unless github_models?
+
+    model
+  end
+
+  def github_models?
+    @provider.to_sym == :github_models
+  end
+
+  def infer_provider_from_token(token)
+    token.to_s.start_with?("sk-") ? :openai : :github_models
+  end
+
+  def inferred_provider(token)
+    return self.class.provider_from_env if token.to_s == self.class.token_from_env.to_s
+
+    infer_provider_from_token(token)
   end
 end

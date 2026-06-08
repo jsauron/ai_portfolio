@@ -35,7 +35,13 @@ services:
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_MODEL
-        value: openai/gpt-4o-mini
+        value: gpt-4.1-mini
+      - key: OPENAI_EMBEDDING_MODEL
+        value: text-embedding-3-small
+      - key: OPENAI_SESSION_DAILY_REQUEST_LIMIT
+        value: "20"
+      - key: OPENAI_APP_DAILY_REQUEST_LIMIT
+        value: "120"
       - key: TMDB_API_KEY
         sync: false
       - key: MAPBOX_ACCESS_TOKEN

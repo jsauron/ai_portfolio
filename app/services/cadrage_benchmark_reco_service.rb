@@ -30,7 +30,7 @@ class CadrageBenchmarkRecoService
   private
 
   def github_models_configured?
-    ENV["GITHUB_TOKEN"].present? || ENV["OPENAI_API_KEY"].present?
+    GithubModelsClient.configured?
   end
 
   def build_prompt(top_name, scores)
@@ -62,7 +62,7 @@ class CadrageBenchmarkRecoService
   end
 
   def fetch_github_models(prompt)
-    raise "GITHUB_TOKEN ou OPENAI_API_KEY manquant" unless github_models_configured?
+    raise "GITHUB_TOKEN manquant (ou OPENAI_API_KEY avec un PAT github_pat_…)" unless github_models_configured?
 
     text = GithubModelsClient.new.chat(
       messages: [ { role: "user", content: prompt } ],
