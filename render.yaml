@@ -76,6 +76,8 @@ services:
           property: connectionString
       - key: RAILS_ENV
         value: production
+      - key: STRICT
+        value: "1"
       - key: RAILS_MASTER_KEY
         sync: false
       - key: SECRET_KEY_BASE
