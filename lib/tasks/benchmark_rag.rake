@@ -112,4 +112,27 @@ namespace :benchmark do
     end
     puts "OK — #{files.size} fichier(s)."
   end
+
+  desc "Actualise le corpus RAG depuis les documentations officielles (FORCE=1 optionnel)"
+  task refresh_official_sources: :environment do
+    results = CadrageBenchmark::OfficialSourcesRefreshService.call(force: ENV["FORCE"].present?)
+    grouped = results.group_by(&:status)
+
+    results.each do |result|
+      label =
+        if result.document_id
+          "doc ##{result.document_id}"
+        elsif result.error
+          result.error
+        else
+          "contenu inchangé"
+        end
+      puts "#{result.status.upcase} — #{result.source} — #{label}"
+    end
+
+    puts "Résumé — " + grouped.transform_values(&:size).sort.to_h.map { |k, v| "#{k}: #{v}" }.join(", ")
+
+    failed = grouped.fetch("failed", [])
+    abort "#{failed.size} source(s) en échec." if failed.any? && ENV["STRICT"].present?
+  end
 end

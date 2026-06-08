@@ -1,0 +1,63 @@
+# Official vendor documentation ingested into the benchmark RAG corpus.
+# Keep this list compact and high-signal: each URL should help score B2B depth,
+# ERP/PIM/API integration, time-to-market, or TCO.
+sources:
+  - title: "OroCommerce — Integration Points"
+    solution_name: "OroCommerce"
+    source_type: "vendor_doc"
+    source: "https://doc.oroinc.com/user/solution-architect/integration-points/"
+
+  - title: "OroCommerce — ERP Integrations"
+    solution_name: "OroCommerce"
+    source_type: "vendor_doc"
+    source: "https://doc.oroinc.com/user/integrations/pre-built/erp/"
+
+  - title: "OroCommerce — API-Based Integration"
+    solution_name: "OroCommerce"
+    source_type: "vendor_doc"
+    source: "https://doc.oroinc.com/6.1/backend/integrations/api-based/"
+
+  - title: "BigCommerce B2B Edition — Overview"
+    solution_name: "BigCommerce B2B"
+    source_type: "vendor_doc"
+    source: "https://docs.bigcommerce.com/developer/docs/b2b-edition/getting-started/overview"
+
+  - title: "BigCommerce B2B Edition — REST APIs"
+    solution_name: "BigCommerce B2B"
+    source_type: "vendor_doc"
+    source: "https://docs.bigcommerce.com/developer/api-reference/rest/b2b/overview"
+
+  - title: "Shopify B2B — Features by Plan"
+    solution_name: "Shopify Plus"
+    source_type: "vendor_doc"
+    source: "https://help.shopify.com/en/manual/b2b/getting-started/plan-features"
+
+  - title: "Shopify B2B — Catalogs and Pricing"
+    solution_name: "Shopify Plus"
+    source_type: "vendor_doc"
+    source: "https://help.shopify.com/en/manual/b2b/catalogs"
+
+  - title: "Shopify B2B — Payment Terms"
+    solution_name: "Shopify Plus"
+    source_type: "vendor_doc"
+    source: "https://help.shopify.com/en/manual/b2b/checkout-and-orders/payment-terms"
+
+  - title: "Shopify Admin API — Company Location"
+    solution_name: "Shopify Plus"
+    source_type: "vendor_doc"
+    source: "https://shopify.dev/docs/api/admin-graphql/latest/queries/companyLocation"
+
+  - title: "Adobe Commerce B2B — REST Integrations"
+    solution_name: "Adobe Commerce"
+    source_type: "vendor_doc"
+    source: "https://developer.adobe.com/commerce/webapi/rest/b2b/"
+
+  - title: "Adobe Commerce B2B — Shared Catalog"
+    solution_name: "Adobe Commerce"
+    source_type: "vendor_doc"
+    source: "https://developer.adobe.com/commerce/webapi/rest/b2b/shared-catalog"
+
+  - title: "Adobe Commerce B2B — Requisition Lists"
+    solution_name: "Adobe Commerce"
+    source_type: "vendor_doc"
+    source: "https://developer.adobe.com/commerce/webapi/graphql/schema/b2b/requisition-list/"

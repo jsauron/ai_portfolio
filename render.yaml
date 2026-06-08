@@ -58,3 +58,29 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
+
+  - type: cron
+    name: ai-portfolio-benchmark-rag-refresh
+    runtime: ruby
+    region: frankfurt
+    plan: starter
+    repo: https://github.com/jsauron/ai_portfolio
+    branch: master
+    schedule: "17 4 * * 1"
+    buildCommand: bundle install
+    startCommand: bundle exec rails benchmark:refresh_official_sources
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-portfolio-db
+          property: connectionString
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_EMBEDDING_MODEL
+        value: text-embedding-3-small

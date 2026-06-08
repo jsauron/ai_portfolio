@@ -24,6 +24,7 @@ module CadrageBenchmark
       frontmatter, body = extract_frontmatter(raw)
       body_utf8 = utf8(body)
       hash = Digest::SHA256.hexdigest(body_utf8)
+      source_url = http_url?(@attrs[:source].to_s.strip) ? @attrs[:source].to_s.strip : nil
 
       existing = BenchmarkDocument.find_by(content_hash: hash)
       if existing && !@force
@@ -32,6 +33,7 @@ module CadrageBenchmark
       end
 
       existing&.destroy! if existing && @force
+      replace_stale_source_url_documents!(source_url, hash) if replace_source_url?
 
       title = resolve_title(frontmatter)
       source_type = resolve_source_type(frontmatter)
@@ -171,6 +173,18 @@ module CadrageBenchmark
         benchmark_solution: solution,
         metadata: frontmatter.except("title", "source_type", "solution_name").merge("ingested_via" => "CadrageBenchmark::IngestionService")
       )
+    end
+
+    def replace_source_url?
+      ActiveModel::Type::Boolean.new.cast(@attrs[:replace_source_url])
+    end
+
+    def replace_stale_source_url_documents!(source_url, hash)
+      return if source_url.blank?
+
+      BenchmarkDocument.where(source_url: source_url)
+        .where.not(content_hash: hash)
+        .find_each(&:destroy!)
     end
 
     def document_chunk_base_metadata(doc, frontmatter)

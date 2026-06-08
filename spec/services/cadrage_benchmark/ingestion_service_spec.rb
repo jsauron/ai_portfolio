@@ -61,4 +61,34 @@ RSpec.describe CadrageBenchmark::IngestionService do
     expect(BenchmarkDocument.find_by(id: first_id)).to be_nil
     expect(BenchmarkDocument.where(title: "Spec ingest doc").count).to eq(1)
   end
+
+  it "remplace l'ancienne version d'une même URL officielle" do
+    url = "https://example.com/orocommerce-doc"
+    old_doc = create(
+      :benchmark_document,
+      title: "Ancienne doc",
+      source_type: "vendor_doc",
+      source_url: url,
+      content_hash: "old-hash",
+      benchmark_solution: oro
+    )
+    create(:benchmark_chunk, benchmark_document: old_doc)
+
+    allow_any_instance_of(described_class).to receive(:fetch_url).and_return(
+      "Nouvelle documentation officielle OroCommerce sur les API, ERP et PIM. " * 90
+    )
+
+    expect do
+      described_class.call(
+        source: url,
+        title: "OroCommerce official doc",
+        source_type: "vendor_doc",
+        solution_name: "OroCommerce",
+        replace_source_url: true
+      )
+    end.to change(BenchmarkDocument, :count).by(0)
+
+    expect(BenchmarkDocument.find_by(id: old_doc.id)).to be_nil
+    expect(BenchmarkDocument.find_by(source_url: url).title).to eq("OroCommerce official doc")
+  end
 end
