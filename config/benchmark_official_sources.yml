@@ -27,20 +27,20 @@ sources:
     source_type: "vendor_doc"
     source: "https://docs.bigcommerce.com/developer/api-reference/rest/b2b/overview"
 
-  - title: "Shopify B2B — Features by Plan"
+  - title: "Shopify B2B — Start Building"
     solution_name: "Shopify Plus"
     source_type: "vendor_doc"
-    source: "https://help.shopify.com/en/manual/b2b/getting-started/plan-features"
+    source: "https://shopify.dev/docs/apps/build/b2b/start-building"
 
   - title: "Shopify B2B — Catalogs and Pricing"
     solution_name: "Shopify Plus"
     source_type: "vendor_doc"
-    source: "https://help.shopify.com/en/manual/b2b/catalogs"
+    source: "https://shopify.dev/docs/apps/build/markets/new-markets/catalogs"
 
   - title: "Shopify B2B — Payment Terms"
     solution_name: "Shopify Plus"
     source_type: "vendor_doc"
-    source: "https://help.shopify.com/en/manual/b2b/checkout-and-orders/payment-terms"
+    source: "https://shopify.dev/docs/apps/build/checkout/payments/payment-terms"
 
   - title: "Shopify Admin API — Company Location"
     solution_name: "Shopify Plus"
