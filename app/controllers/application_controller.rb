@@ -15,5 +15,6 @@ class ApplicationController < ActionController::Base
   def set_llm_usage_key
     session[:llm_usage_key] ||= SecureRandom.uuid
     Current.llm_usage_key = session[:llm_usage_key]
+    Current.llm_ip = request.remote_ip
   end
 end

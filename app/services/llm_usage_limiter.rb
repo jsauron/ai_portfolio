@@ -1,13 +1,16 @@
 # frozen_string_literal: true
 
+require "digest"
+
 class LlmUsageLimiter
   class LimitExceeded < StandardError; end
 
   DEFAULT_SESSION_DAILY_LIMIT = 20
+  DEFAULT_IP_DAILY_LIMIT = 40
   DEFAULT_APP_DAILY_LIMIT = 120
 
   class << self
-    def consume!(provider:, usage_key: Current.llm_usage_key, amount: 1)
+    def consume!(provider:, usage_key: Current.llm_usage_key, ip: Current.llm_ip, amount: 1)
       return unless provider.to_sym == :openai
 
       today = Time.zone.today.iso8601
@@ -15,6 +18,9 @@ class LlmUsageLimiter
 
       app_limit = int_env("OPENAI_APP_DAILY_REQUEST_LIMIT", DEFAULT_APP_DAILY_LIMIT)
       enforce!("llm:openai:app:#{today}", app_limit, amount, ttl, "quota OpenAI journalier atteint")
+
+      ip_limit = int_env("OPENAI_IP_DAILY_REQUEST_LIMIT", DEFAULT_IP_DAILY_LIMIT)
+      enforce!("llm:openai:ip:#{today}:#{hash_key(ip)}", ip_limit, amount, ttl, "quota OpenAI de cette adresse atteint pour aujourd'hui") if ip.present?
 
       session_limit = int_env("OPENAI_SESSION_DAILY_REQUEST_LIMIT", DEFAULT_SESSION_DAILY_LIMIT)
       return if usage_key.blank?
@@ -55,6 +61,10 @@ class LlmUsageLimiter
       Integer(ENV.fetch(name, fallback).to_s)
     rescue ArgumentError, TypeError
       fallback
+    end
+
+    def hash_key(value)
+      Digest::SHA256.hexdigest(value.to_s)[0, 24]
     end
 
     def seconds_until_tomorrow
