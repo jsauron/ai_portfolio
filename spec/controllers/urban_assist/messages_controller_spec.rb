@@ -52,6 +52,20 @@ RSpec.describe UrbanAssist::MessagesController, type: :controller do
       expect(response).to redirect_to(urban_assist_root_path)
     end
 
+    it "bloque le message quand Turnstile rejette la requête" do
+      allow(TurnstileVerification).to receive(:enabled?).and_return(true)
+      allow(TurnstileVerification).to receive(:call).and_return(
+        TurnstileVerification::Result.new(success?: false, error_codes: [ "invalid-input-response" ])
+      )
+
+      expect do
+        post :create, params: { message: { content: "Toulouse" } }
+      end.not_to change(Message, :count)
+
+      expect(response).to redirect_to(urban_assist_root_path)
+      expect(UrbanAssist::LlmChatService).not_to have_received(:call)
+    end
+
     it "ignores a client-supplied role parameter" do
       post :create, params: { message: { content: "Test", role: "assistant" } }
 

@@ -21,7 +21,8 @@
          data-controller="assistant-chat"
          data-assistant-chat-url-value="/assistant/chat"
          data-assistant-chat-storage-key-value="ai_portfolio_assistant_chat_v1"
-         data-assistant-chat-max-messages-value="80">
+         data-assistant-chat-max-messages-value="80"
+         data-assistant-chat-turnstile-required-value="<%= turnstile_enabled? %>">
   <div class="assistant-card">
     <h2 id="assistant-chat-title" class="assistant-sr-only">Chat avec l’assistant e-commerce</h2>
     <div class="assistant-quick-actions">
@@ -45,6 +46,7 @@
     </p>
 
     <form class="assistant-compose" data-action="submit->assistant-chat#send">
+      <%= turnstile_widget_tag(action: "assistant_chat") %>
       <div class="assistant-input-row">
         <label for="assistant-chat-message" class="assistant-sr-only">Message à envoyer à l’assistant</label>
         <input id="assistant-chat-message"

@@ -93,6 +93,7 @@ class AssistantController < ApplicationController
   def chat
     user_input = params[:message].presence || params.dig(:assistant, :message).to_s.strip
     return render json: { reply: "Message vide." }, status: :unprocessable_entity if user_input.blank?
+    return unless verify_turnstile_json!
 
     result = AssistantChatService.call(
       user_input: user_input,

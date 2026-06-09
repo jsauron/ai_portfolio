@@ -43,6 +43,7 @@
 
       <div class="chat-input">
         <%= form_with(model: Message.new, url: urban_assist_messages_path) do |f| %>
+          <%= turnstile_widget_tag(action: "urban_assist_message") %>
           <div class="chat-input__row">
             <%= f.text_area :content,
                 placeholder: "Posez votre question sur le marché immobilier (DVF)…",

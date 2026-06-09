@@ -5,6 +5,7 @@ module UrbanAssist
     def create
       content = params.dig(:message, :content).to_s.strip
       return redirect_to urban_assist_root_path(chat_id: params[:chat_id]) if content.blank?
+      return unless verify_turnstile_redirect!(fallback: urban_assist_root_path(chat_id: params[:chat_id]))
 
       @chat = if params[:chat_id].present?
                 urban_assist_chats.find(params[:chat_id])
