@@ -76,6 +76,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_08_093000) do
     t.index ["sku"], name: "index_catalog_products_on_sku", unique: true
   end
 
+  create_table "chats", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.string "visitor_token", null: false
+    t.index ["visitor_token"], name: "index_chats_on_visitor_token"
+  end
+
   create_table "communes", force: :cascade do |t|
     t.integer "altitude_maximale"
     t.integer "altitude_minimale"
@@ -164,6 +172,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_08_093000) do
     t.index ["insee_code"], name: "index_dvf_transactions_on_insee_code"
   end
 
+  create_table "favorites", force: :cascade do |t|
+    t.bigint "chat_id", null: false
+    t.bigint "commune_id", null: false
+    t.datetime "created_at", null: false
+    t.text "note"
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_favorites_on_chat_id"
+    t.index ["commune_id"], name: "index_favorites_on_commune_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.bigint "chat_id", null: false
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.string "role"
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_messages_on_chat_id"
+  end
+
   create_table "movies", force: :cascade do |t|
     t.decimal "apple_tv_plus_price", precision: 6, scale: 2
     t.string "apple_tv_plus_type"
@@ -204,4 +231,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_08_093000) do
   add_foreign_key "benchmark_documents", "benchmark_solutions"
   add_foreign_key "demo_order_items", "catalog_products"
   add_foreign_key "demo_order_items", "demo_orders"
+  add_foreign_key "favorites", "chats"
+  add_foreign_key "favorites", "communes"
+  add_foreign_key "messages", "chats"
 end

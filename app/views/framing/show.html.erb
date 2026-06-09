@@ -147,6 +147,10 @@
         <p id="sliderWarning" style="font-size:12px;color:var(--rose);margin-top:12px;display:none;">⚠ Le total dépasse 100% — ajustez les curseurs</p>
       </div>
 
+      <div data-turnstile-required="<%= turnstile_enabled? %>">
+        <%= turnstile_widget_tag(action: "framing_analyze") %>
+      </div>
+
       <button type="button" class="btn-launch" id="btnLaunch">
         <span>✦</span> Lancer l'analyse IA
       </button>

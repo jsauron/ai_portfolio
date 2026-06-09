@@ -26,6 +26,20 @@ function csrfToken() {
   return document.querySelector('meta[name="csrf-token"]')?.getAttribute("content");
 }
 
+function turnstileRequired() {
+  return document.querySelector('[data-turnstile-required="true"]') != null;
+}
+
+function turnstileToken() {
+  return document.querySelector('[name="cf-turnstile-response"]')?.value || "";
+}
+
+function resetTurnstile() {
+  if (window.turnstile && document.querySelector(".cf-turnstile")) {
+    window.turnstile.reset();
+  }
+}
+
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -271,6 +285,13 @@ function showAnalyzeError(message) {
 }
 
 async function postAnalyze() {
+  const payload = buildAnalyzePayload();
+  const token = turnstileToken();
+  if (turnstileRequired() && !token) {
+    throw new Error("Valide la verification anti-abus avant de lancer l'analyse.");
+  }
+  if (token) payload.turnstile_token = token;
+
   const res = await fetch("/framing/analyze", {
     method: "POST",
     headers: {
@@ -279,7 +300,7 @@ async function postAnalyze() {
       "X-CSRF-Token": csrfToken() || ""
     },
     credentials: "same-origin",
-    body: JSON.stringify(buildAnalyzePayload())
+    body: JSON.stringify(payload)
   });
 
   const data = await res.json().catch(() => ({}));
@@ -417,6 +438,8 @@ async function launchBenchmark() {
     document.getElementById("loadingPanel").classList.remove("visible");
     showAnalyzeError(e.message || "Une erreur est survenue.");
     updateStepUI(4);
+  } finally {
+    resetTurnstile();
   }
 }
 

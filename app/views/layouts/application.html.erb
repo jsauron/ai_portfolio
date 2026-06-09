@@ -7,6 +7,9 @@
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <% if turnstile_enabled? %>
+      <%= javascript_include_tag "https://challenges.cloudflare.com/turnstile/v0/api.js", async: true, defer: true %>
+    <% end %>
     <%= favicon_link_tag "favicon-neuro-gradient.svg", type: "image/svg+xml" %>
     <%# yield :head après les feuilles ; les vues peuvent y pousser du CSS (ex. content_for :head) %>
     <%= yield :head %>

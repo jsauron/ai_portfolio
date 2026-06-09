@@ -5,7 +5,8 @@ export default class extends Controller {
   static values = {
     url: { type: String, default: "/assistant/chat" },
     storageKey: { type: String, default: "ai_portfolio_assistant_chat_v1" },
-    maxMessages: { type: Number, default: 80 }
+    maxMessages: { type: Number, default: 80 },
+    turnstileRequired: { type: Boolean, default: false }
   }
 
   connect() {
@@ -26,6 +27,12 @@ export default class extends Controller {
     this.#setPendingState(true)
 
     try {
+      const turnstileToken = this.#turnstileToken()
+      if (this.turnstileRequiredValue && !turnstileToken) {
+        this.#addMessage("IA", "Valide la verification anti-abus avant d'envoyer ton message.")
+        return
+      }
+
       const res = await fetch(this.urlValue, {
         method: "POST",
         headers: {
@@ -34,7 +41,7 @@ export default class extends Controller {
           "X-CSRF-Token": this.#csrfToken()
         },
         credentials: "same-origin",
-        body: JSON.stringify({ message })
+        body: JSON.stringify({ message, turnstile_token: turnstileToken })
       })
 
       let data = {}
@@ -49,6 +56,7 @@ export default class extends Controller {
     } catch (_) {
       this.#addMessage("IA", "Une erreur est survenue. Reessaie dans quelques secondes.")
     } finally {
+      this.#resetTurnstile()
       this.sending = false
       this.#setPendingState(false)
       this.inputTarget.focus()
@@ -120,5 +128,15 @@ export default class extends Controller {
 
   #csrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || ""
+  }
+
+  #turnstileToken() {
+    return this.element.querySelector('[name="cf-turnstile-response"]')?.value || ""
+  }
+
+  #resetTurnstile() {
+    if (window.turnstile && this.element.querySelector(".cf-turnstile")) {
+      window.turnstile.reset()
+    }
   }
 }

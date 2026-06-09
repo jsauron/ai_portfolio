@@ -5,6 +5,8 @@ class FramingController < ApplicationController
   end
 
   def analyze
+    return unless verify_turnstile_json!
+
     payload = benchmark_payload_params
     result =
       if ENV["USE_RAG_BENCHMARK"] == "true"
@@ -22,6 +24,8 @@ class FramingController < ApplicationController
   end
 
   def benchmark_reco
+    return unless verify_turnstile_json!
+
     if ENV["USE_RAG_BENCHMARK"] == "true"
       full = CadrageBenchmark::RagOrchestratorService.call(benchmark_reco_as_analyze_payload)
       render json: { title: full[:reco_title], text: full[:reco] }

@@ -1,0 +1,22 @@
+@use "../variables" as *;
+
+.turnstile-widget {
+  margin: 0 0 12px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+[data-turnstile-required="true"] {
+  margin: 0 0 14px;
+}
+
+.chat-input .turnstile-widget {
+  margin: 0 0 10px;
+}
+
+@media (max-width: ($bp-tablet - 1px)) {
+  .turnstile-widget {
+    transform: scale(0.9);
+    transform-origin: left center;
+  }
+}
