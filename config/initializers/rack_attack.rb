@@ -27,7 +27,9 @@ class Rack::Attack
   CINEMAP_DATA_PATH = %r{\A/cinemap/movies/\d{4}/data\z}.freeze
   CINEMAP_STATUS_PATH = %r{\A/cinemap/movies/\d{4}/status\z}.freeze
 
-  throttle("llm_endpoints/ip", limit: 25, period: 60) do |req|
+  LLM_ENDPOINTS_IP_MINUTE_LIMIT = Integer(ENV.fetch("LLM_ENDPOINTS_IP_MINUTE_LIMIT", 8))
+
+  throttle("llm_endpoints/ip", limit: LLM_ENDPOINTS_IP_MINUTE_LIMIT, period: 60) do |req|
     req.ip if req.post? && LLM_PATHS.include?(req.path)
   end
 
