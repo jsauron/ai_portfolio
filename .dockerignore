@@ -49,3 +49,10 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+**/.env*
+**/*.key
+**/*.pem
+coverage
+docs/conversation_cursor_export.pdf
+scripts/export_cursor_conversation_pdf.py
