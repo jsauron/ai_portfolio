@@ -1,0 +1,820 @@
+{
+  "encoder": "TF-IDF",
+  "answer": "first extract",
+  "remote_tokens": 0,
+  "api_cost_usd": 0,
+  "ruby": "3.3.5",
+  "rails": "8.1.4.1",
+  "postgresql": "18.4 (Homebrew)",
+  "pgvector": "0.8.2",
+  "variants": {
+    "default": {
+      "summary": {
+        "recall_at_3": 0.4444,
+        "precision_at_3": 0.1667,
+        "reciprocal_rank_at_3": 0.4167,
+        "answered": 1.0,
+        "relevant": 0.3333,
+        "faithful": 1.0,
+        "citation_correct": 1.0,
+        "p50_ms": 3.955,
+        "p95_ms": 12.639
+      },
+      "cases": [
+        {
+          "id": "q01",
+          "expected": [
+            "catalogue"
+          ],
+          "ranked": [
+            "catalogue",
+            "stock"
+          ],
+          "ms": 2.451
+        },
+        {
+          "id": "q02",
+          "expected": [
+            "contrats"
+          ],
+          "ranked": [
+            "stock",
+            "contrats"
+          ],
+          "ms": 4.348
+        },
+        {
+          "id": "q03",
+          "expected": [
+            "acces"
+          ],
+          "ranked": [
+            "acces",
+            "stock"
+          ],
+          "ms": 6.2
+        },
+        {
+          "id": "q04",
+          "expected": [
+            "approbation"
+          ],
+          "ranked": [
+            "stock",
+            "approbation"
+          ],
+          "ms": 4.677
+        },
+        {
+          "id": "q05",
+          "expected": [
+            "devis"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.618
+        },
+        {
+          "id": "q06",
+          "expected": [
+            "stock"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.674
+        },
+        {
+          "id": "q07",
+          "expected": [
+            "edi"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 4.596
+        },
+        {
+          "id": "q08",
+          "expected": [
+            "crm"
+          ],
+          "ranked": [
+            "crm",
+            "stock"
+          ],
+          "ms": 4.154
+        },
+        {
+          "id": "q09",
+          "expected": [
+            "api"
+          ],
+          "ranked": [
+            "stock",
+            "api"
+          ],
+          "ms": 3.658
+        },
+        {
+          "id": "q10",
+          "expected": [
+            "logistique"
+          ],
+          "ranked": [
+            "logistique",
+            "stock"
+          ],
+          "ms": 14.018
+        },
+        {
+          "id": "q11",
+          "expected": [
+            "retours"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.912
+        },
+        {
+          "id": "q12",
+          "expected": [
+            "facturation"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.728
+        },
+        {
+          "id": "q13",
+          "expected": [
+            "devises"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 4.784
+        },
+        {
+          "id": "q14",
+          "expected": [
+            "credit"
+          ],
+          "ranked": [
+            "stock",
+            "credit"
+          ],
+          "ms": 4.22
+        },
+        {
+          "id": "q15",
+          "expected": [
+            "identite"
+          ],
+          "ranked": [
+            "identite",
+            "stock"
+          ],
+          "ms": 3.599
+        },
+        {
+          "id": "q16",
+          "expected": [
+            "traces"
+          ],
+          "ranked": [
+            "traces",
+            "stock"
+          ],
+          "ms": 5.479
+        },
+        {
+          "id": "q17",
+          "expected": [
+            "reprise"
+          ],
+          "ranked": [
+            "reprise",
+            "stock"
+          ],
+          "ms": 11.325
+        },
+        {
+          "id": "q18",
+          "expected": [
+            "cout"
+          ],
+          "ranked": [
+            "cout",
+            "stock"
+          ],
+          "ms": 12.308
+        },
+        {
+          "id": "q19",
+          "expected": [
+            "catalogue",
+            "contrats"
+          ],
+          "ranked": [
+            "stock",
+            "catalogue"
+          ],
+          "ms": 12.639
+        },
+        {
+          "id": "q20",
+          "expected": [
+            "approbation",
+            "acces"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 7.435
+        },
+        {
+          "id": "q21",
+          "expected": [
+            "contrats",
+            "devises"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.854
+        },
+        {
+          "id": "q22",
+          "expected": [
+            "crm",
+            "devis"
+          ],
+          "ranked": [
+            "crm",
+            "stock"
+          ],
+          "ms": 4.379
+        },
+        {
+          "id": "q23",
+          "expected": [
+            "edi",
+            "stock"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 5.571
+        },
+        {
+          "id": "q24",
+          "expected": [
+            "api",
+            "edi"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 4.532
+        },
+        {
+          "id": "q25",
+          "expected": [
+            "facturation",
+            "logistique"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.627
+        },
+        {
+          "id": "q26",
+          "expected": [
+            "retours",
+            "facturation"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.97
+        },
+        {
+          "id": "q27",
+          "expected": [
+            "identite",
+            "traces"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.912
+        },
+        {
+          "id": "q28",
+          "expected": [
+            "cout",
+            "reprise"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.763
+        },
+        {
+          "id": "q29",
+          "expected": [
+            "credit",
+            "approbation"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.578
+        },
+        {
+          "id": "q30",
+          "expected": [
+            "stock",
+            "logistique"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.756
+        },
+        {
+          "id": "q31",
+          "expected": [
+            "cout",
+            "reprise"
+          ],
+          "ranked": [
+            "stock",
+            "catalogue"
+          ],
+          "ms": 3.955
+        },
+        {
+          "id": "q32",
+          "expected": [
+            "identite"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.457
+        },
+        {
+          "id": "q33",
+          "expected": [
+            "traces"
+          ],
+          "ranked": [
+            "stock",
+            "catalogue"
+          ],
+          "ms": 2.222
+        },
+        {
+          "id": "q34",
+          "expected": [
+            "contrats"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 2.258
+        },
+        {
+          "id": "q35",
+          "expected": [
+            "retours"
+          ],
+          "ranked": [
+            "stock",
+            "catalogue"
+          ],
+          "ms": 6.563
+        },
+        {
+          "id": "q36",
+          "expected": [
+            "catalogue"
+          ],
+          "ranked": [
+            "stock",
+            "catalogue"
+          ],
+          "ms": 2.775
+        }
+      ]
+    },
+    "without_criteria": {
+      "summary": {
+        "recall_at_3": 0.6667,
+        "precision_at_3": 0.2778,
+        "reciprocal_rank_at_3": 0.7917,
+        "answered": 1.0,
+        "relevant": 0.7778,
+        "faithful": 1.0,
+        "citation_correct": 1.0,
+        "p50_ms": 3.637,
+        "p95_ms": 4.978
+      },
+      "cases": [
+        {
+          "id": "q01",
+          "expected": [
+            "catalogue"
+          ],
+          "ranked": [
+            "catalogue"
+          ],
+          "ms": 3.874
+        },
+        {
+          "id": "q02",
+          "expected": [
+            "contrats"
+          ],
+          "ranked": [
+            "contrats"
+          ],
+          "ms": 3.722
+        },
+        {
+          "id": "q03",
+          "expected": [
+            "acces"
+          ],
+          "ranked": [
+            "acces"
+          ],
+          "ms": 4.019
+        },
+        {
+          "id": "q04",
+          "expected": [
+            "approbation"
+          ],
+          "ranked": [
+            "approbation",
+            "crm"
+          ],
+          "ms": 4.673
+        },
+        {
+          "id": "q05",
+          "expected": [
+            "devis"
+          ],
+          "ranked": [
+            "devis",
+            "crm"
+          ],
+          "ms": 3.734
+        },
+        {
+          "id": "q06",
+          "expected": [
+            "stock"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.628
+        },
+        {
+          "id": "q07",
+          "expected": [
+            "edi"
+          ],
+          "ranked": [
+            "edi"
+          ],
+          "ms": 3.759
+        },
+        {
+          "id": "q08",
+          "expected": [
+            "crm"
+          ],
+          "ranked": [
+            "crm"
+          ],
+          "ms": 4.821
+        },
+        {
+          "id": "q09",
+          "expected": [
+            "api"
+          ],
+          "ranked": [
+            "api"
+          ],
+          "ms": 3.943
+        },
+        {
+          "id": "q10",
+          "expected": [
+            "logistique"
+          ],
+          "ranked": [
+            "logistique"
+          ],
+          "ms": 3.847
+        },
+        {
+          "id": "q11",
+          "expected": [
+            "retours"
+          ],
+          "ranked": [
+            "retours"
+          ],
+          "ms": 3.528
+        },
+        {
+          "id": "q12",
+          "expected": [
+            "facturation"
+          ],
+          "ranked": [
+            "facturation",
+            "crm"
+          ],
+          "ms": 3.478
+        },
+        {
+          "id": "q13",
+          "expected": [
+            "devises"
+          ],
+          "ranked": [
+            "devises",
+            "crm"
+          ],
+          "ms": 3.479
+        },
+        {
+          "id": "q14",
+          "expected": [
+            "credit"
+          ],
+          "ranked": [
+            "credit"
+          ],
+          "ms": 6.323
+        },
+        {
+          "id": "q15",
+          "expected": [
+            "identite"
+          ],
+          "ranked": [
+            "identite"
+          ],
+          "ms": 3.591
+        },
+        {
+          "id": "q16",
+          "expected": [
+            "traces"
+          ],
+          "ranked": [
+            "traces"
+          ],
+          "ms": 4.978
+        },
+        {
+          "id": "q17",
+          "expected": [
+            "reprise"
+          ],
+          "ranked": [
+            "reprise"
+          ],
+          "ms": 3.721
+        },
+        {
+          "id": "q18",
+          "expected": [
+            "cout"
+          ],
+          "ranked": [
+            "cout"
+          ],
+          "ms": 3.637
+        },
+        {
+          "id": "q19",
+          "expected": [
+            "catalogue",
+            "contrats"
+          ],
+          "ranked": [
+            "contrats"
+          ],
+          "ms": 3.627
+        },
+        {
+          "id": "q20",
+          "expected": [
+            "approbation",
+            "acces"
+          ],
+          "ranked": [
+            "acces"
+          ],
+          "ms": 4.132
+        },
+        {
+          "id": "q21",
+          "expected": [
+            "contrats",
+            "devises"
+          ],
+          "ranked": [
+            "contrats",
+            "devises"
+          ],
+          "ms": 3.658
+        },
+        {
+          "id": "q22",
+          "expected": [
+            "crm",
+            "devis"
+          ],
+          "ranked": [
+            "crm"
+          ],
+          "ms": 3.688
+        },
+        {
+          "id": "q23",
+          "expected": [
+            "edi",
+            "stock"
+          ],
+          "ranked": [
+            "stock"
+          ],
+          "ms": 3.478
+        },
+        {
+          "id": "q24",
+          "expected": [
+            "api",
+            "edi"
+          ],
+          "ranked": [
+            "crm"
+          ],
+          "ms": 3.823
+        },
+        {
+          "id": "q25",
+          "expected": [
+            "facturation",
+            "logistique"
+          ],
+          "ranked": [
+            "logistique"
+          ],
+          "ms": 3.549
+        },
+        {
+          "id": "q26",
+          "expected": [
+            "retours",
+            "facturation"
+          ],
+          "ranked": [
+            "facturation"
+          ],
+          "ms": 3.45
+        },
+        {
+          "id": "q27",
+          "expected": [
+            "identite",
+            "traces"
+          ],
+          "ranked": [
+            "identite"
+          ],
+          "ms": 3.534
+        },
+        {
+          "id": "q28",
+          "expected": [
+            "cout",
+            "reprise"
+          ],
+          "ranked": [
+            "reprise"
+          ],
+          "ms": 4.815
+        },
+        {
+          "id": "q29",
+          "expected": [
+            "credit",
+            "approbation"
+          ],
+          "ranked": [
+            "crm",
+            "approbation",
+            "stock"
+          ],
+          "ms": 3.928
+        },
+        {
+          "id": "q30",
+          "expected": [
+            "stock",
+            "logistique"
+          ],
+          "ranked": [
+            "logistique",
+            "crm"
+          ],
+          "ms": 3.396
+        },
+        {
+          "id": "q31",
+          "expected": [
+            "cout",
+            "reprise"
+          ],
+          "ranked": [
+            "crm",
+            "stock"
+          ],
+          "ms": 3.531
+        },
+        {
+          "id": "q32",
+          "expected": [
+            "identite"
+          ],
+          "ranked": [
+            "crm",
+            "stock"
+          ],
+          "ms": 3.618
+        },
+        {
+          "id": "q33",
+          "expected": [
+            "traces"
+          ],
+          "ranked": [
+            "crm",
+            "stock"
+          ],
+          "ms": 2.256
+        },
+        {
+          "id": "q34",
+          "expected": [
+            "contrats"
+          ],
+          "ranked": [
+            "crm",
+            "stock"
+          ],
+          "ms": 2.352
+        },
+        {
+          "id": "q35",
+          "expected": [
+            "retours"
+          ],
+          "ranked": [
+            "crm",
+            "stock"
+          ],
+          "ms": 2.08
+        },
+        {
+          "id": "q36",
+          "expected": [
+            "catalogue"
+          ],
+          "ranked": [
+            "crm",
+            "stock"
+          ],
+          "ms": 2.098
+        }
+      ]
+    }
+  }
+}

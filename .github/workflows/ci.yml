@@ -105,6 +105,7 @@ jobs:
         run: |
           bin/rails db:test:prepare test
           bundle exec rspec
+          bin/rails runner benchmarks/offline/run.rb > tmp/rag-offline.json
 
   # system-test:
   #   runs-on: ubuntu-latest
