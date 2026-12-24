@@ -1,0 +1,37 @@
+id,question,expected
+q01,Qui publie le catalogue multilingue depuis les fiches produit ?,catalogue
+q02,Comment négocier des tarifs par client en fonction du volume ?,contrats
+q03,Limiter les autorisations des acheteurs aux comptes de leur filiale,acces
+q04,Un chef doit approuver les achats qui dépassent le plafond,approbation
+q05,Quelle durée de validité pour une offre issue du devis ?,devis
+q06,Interroger le stock de chaque entrepôt dans SAP,stock
+q07,Transmettre une commande fournisseur EDIFACT par EDI,edi
+q08,Suivre les contacts du CRM et les opportunités de vente,crm
+q09,Combien de requêtes par minute sur le portail API ?,api
+q10,Comment procéder à une livraison partielle avec ce transporteur ?,logistique
+q11,Organiser un retour client avec remboursements,retours
+q12,Quelle solution pour envoyer Factur-X à la comptabilité ?,facturation
+q13,Quand les prix en devises changent-ils ?,devises
+q14,Empêcher un panier de dépasser la limite de crédit,credit
+q15,Relier le SSO au fournisseur SAML de la société,identite
+q16,Combien de mois conserver le journal d’audit des administrateurs ?,traces
+q17,Quelle reprise de données avant la bascule pilote ?,reprise
+q18,Intégrer la maintenance dans le coût des licences sur trois ans,cout
+q19,Le PIM et les tarifs négociés peuvent-ils alimenter une boutique ?,catalogue contrats
+q20,Qui valide les commandes selon le plafond et les rôles par filiale ?,approbation acces
+q21,Afficher la grille de prix du contrat dans plusieurs devises,contrats devises
+q22,Créer un devis en reprenant les contacts du CRM,crm devis
+q23,Relier les flux EDI aux stocks de l’ERP,edi stock
+q24,Permettre aux partenaires de choisir entre EDIFACT et REST,api edi
+q25,Envoyer les factures et les bons de livraison au bon destinataire,facturation logistique
+q26,Associer les remboursements au suivi des factures électroniques,retours facturation
+q27,Auditer les actions après une connexion SSO,identite traces
+q28,Préparer le budget de maintenance et le plan de migration,cout reprise
+q29,Comment éviter les impayés sur des achats nécessitant une approbation ?,credit approbation
+q30,Prévoir la disponibilité des articles avant une expédition partielle,stock logistique
+q31,Évaluer les frais récurrents lors du transfert des archives,cout reprise
+q32,Faut-il un identifiant distinct pour chaque application ?,identite
+q33,Notre directeur veut pouvoir reconstituer les changements de configuration,traces
+q34,Comment paramétrer les remises annuelles de chaque grossiste ?,contrats
+q35,Que faire pour renvoyer la marchandise et récupérer le montant réglé ?,retours
+q36,Préparer les descriptions de produits en anglais et en allemand,catalogue

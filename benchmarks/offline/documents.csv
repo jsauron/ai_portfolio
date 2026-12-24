@@ -1,0 +1,19 @@
+id,text
+catalogue,Le PIM centralise les fiches produit et publie le catalogue multilingue.
+contrats,La grille de tarifs négociés dépend du contrat et du volume par client.
+acces,Les rôles des acheteurs déterminent les autorisations accordées à chaque filiale.
+approbation,Un responsable approuve les achats supérieurs au plafond de commande.
+devis,Le commercial convertit une demande de devis en offre valable trente jours.
+stock,Le connecteur ERP SAP synchronise le stock disponible par entrepôt.
+edi,Les commandes fournisseurs passent par échange EDI au format EDIFACT.
+crm,Les opportunités de vente et contacts remontent vers le CRM.
+api,Un portail expose les commandes via une API REST avec quotas par minute.
+logistique,Le transporteur reçoit un bon de livraison pour chaque expédition partielle.
+retours,Le service après vente attribue un numéro de retour et organise les remboursements.
+facturation,Les factures électroniques sont exportées au format Factur-X vers la comptabilité.
+devises,Le taux de change actualise les prix en devises étrangères chaque nuit.
+credit,Le contrôle des encours bloque un nouveau panier si la limite de crédit est dépassée.
+identite,La connexion unique SSO repose sur un fournisseur SAML.
+traces,Un journal d’audit conserve les actions des administrateurs pendant douze mois.
+reprise,Le plan de migration prévoit une reprise des données historiques puis une bascule pilote.
+cout,Le coût total comprend trois ans de licences et de maintenance.
