@@ -79,6 +79,8 @@ Rails 8.1 sert les pages avec Hotwire (Turbo et Stimulus). PostgreSQL stocke les
 
 Les [quotas quotidiens OpenAI](app/services/llm_usage_limiter.rb) s’appliquent à l’application, à la session et à l’adresse IP lorsque ces identifiants sont disponibles. Rack::Attack limite la fréquence des requêtes. Cloudflare Turnstile complète ces contrôles lorsque ses deux clés sont configurées.
 
-## Autrice
+---
 
-[Jeanne Sauron](https://github.com/jsauron) · AI Solutions Engineer · [LinkedIn](https://www.linkedin.com/in/jeanne-sauron/)
+<p align="center"><a href="https://github.com/jsauron">GitHub</a> · AI Solutions Engineer · <a href="https://www.linkedin.com/in/jeanne-sauron/">LinkedIn</a></p>
+
+<p align="center">Made with 🤍 by Jeanne Sauron</p>
