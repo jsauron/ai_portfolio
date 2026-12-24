@@ -1,5 +1,7 @@
 # RAG B2B · À quel moment introduire les critères de décision ?
 
+Dans le [comparateur e-commerce B2B](../../README.md#cadrage-b2b), les cinq critères servent à calculer le classement des plateformes. Faut-il aussi les répéter dans chaque requête de recherche documentaire ? Ce test isole cette étape du mode RAG, en amont des notes et de la recommandation.
+
 La fiche « stock » mentionne le connecteur ERP. Dans [q02](questions.csv), on cherche les tarifs négociés par client. La requête standard ajoute les critères génériques d’intégration ERP et place la fiche « stock » devant la grille contractuelle. Sans cette liste, la grille arrive en tête.
 
 ## Protocole
@@ -12,6 +14,8 @@ Le jeu comprend [18 fiches fictives](documents.csv) et [36 questions annotées](
 4. Reprendre le premier extrait intégral comme réponse de référence ou s’abstenir en l’absence d’extrait. WebMock interdit les appels HTTP pendant le test.
 
 ## Résultats
+
+Sur les 36 questions, le premier extrait répond à tout ou partie de la demande dans **12 cas avec les critères** et **28 cas sans les critères**. Ce résultat porte sur la recherche lexicale locale. Il reste à vérifier avec les embeddings utilisés par le [mode documentaire](../../app/services/cadrage_benchmark/rag_orchestrator_service.rb).
 
 [Résultats par question et environnement](results.json) · Ruby 3.3.5, Rails 8.1.4.1, PostgreSQL 18.4 et pgvector 0.8.2 sur Mac. La CI réexécute les deux variantes avec Ruby 3.3.14.
 
