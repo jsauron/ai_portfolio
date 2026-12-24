@@ -1,83 +1,78 @@
 # Jeanne Sauron · Portfolio IA
 
-**Comment passer d’une question métier à une décision que l’on peut expliquer ?** Ces quatre applications Rails explorent trois façons d’y parvenir, de la recherche d’un produit en stock au choix d’une plateforme e-commerce B2B.
+**Quelle part d’une décision peut-on confier à un modèle de langage ?** Du choix d’une plateforme e-commerce à la recherche d’un produit en stock, mes démos montrent comment associer l’IA aux données et aux règles métier qui permettent de vérifier le résultat.
 
-| Compétence | Démonstration |
-|---|---|
-| **Conversational AI & Tool Calling** | [Interroger un catalogue et suivre une commande](#assistant-e-commerce) en conservant le contexte de la conversation. |
-| **Retrieval-Augmented Generation & Decision Support** | [Comparer des plateformes B2B](#cadrage-b2b) à partir de documents et de critères métier pondérés. |
-| **Data-Driven AI Applications** | [Explorer les prix immobiliers](#urban-assist) avec un assistant et [cartographier des films](#cinémap) à partir de données structurées. |
+| Démo | Question métier | Approche |
+|---|---|---|
+| [Cadrage B2B](#cadrage-b2b) | Quelle plateforme e-commerce choisir pour une migration ? | Aide à la décision, critères pondérés et RAG optionnel |
+| [Assistant e-commerce](#assistant-e-commerce) | Quels produits respectent le budget du client et sont en stock ? | IA conversationnelle et appel d’outils |
+| [Urban Assist](#urban-assist) | Quelles communes étudier pour un budget donné ? | Requête en langage naturel et calculs sur données immobilières |
+| [CinéMap](#cinémap) | Sur quelles plateformes retrouver les films d’une année ? | Intégration d’API et cartographie interactive |
 
-![Accueil du portfolio de Jeanne Sauron et aperçu du benchmark B2B](docs/screenshots/accueil.png)
+![Accueil du portfolio de Jeanne Sauron et aperçu du comparateur B2B](docs/screenshots/accueil.png)
+
+## Cadrage B2B
+
+**Un distributeur équipé de Sage X3 veut ouvrir un portail de commandes avec des tarifs négociés par client.** Faut-il privilégier la rapidité de lancement ou l’intégration avec l’ERP ?
+
+Dans `/cadrage-ecommerce`, faites varier le poids de ces deux critères à budget constant et observez l’effet sur le classement. Les trois autres critères couvrent les fonctions B2B, la gestion des informations produit et le coût total de possession.
+
+![Formulaire de cadrage du projet e-commerce B2B](docs/screenshots/cadrage-ecommerce.png)
+
+En mode classique, le [comparateur](app/services/framing_benchmark_service.rb) part d’une grille de référence pour OroCommerce, BigCommerce B2B, Shopify Plus et Adobe Commerce. Rails ajuste les notes selon le contexte du projet et calcule le total pondéré.
+
+**Que disent les éditeurs sur l’intégration avec l’ERP ?** Le [mode RAG optionnel](app/controllers/framing_controller.rb), propre au comparateur B2B, recherche des extraits dans les documents indexés, dont les [guides des éditeurs](config/benchmark_official_sources.yml). Le modèle s’appuie sur ces passages pour justifier ses notes. Rails calcule le classement et affiche les sources avec la mention **RAG + IA**.
+
+<details>
+<summary>Architecture du comparateur et évaluation de la recherche</summary>
+
+L’[orchestrateur RAG](app/services/cadrage_benchmark/rag_orchestrator_service.rb) (*Retrieval-Augmented Generation*) combine recherche vectorielle et règles métier. Ce mode nécessite `USE_RAG_BENCHMARK=true`, GitHub Models et des documents indexés.
+
+```mermaid
+flowchart TD
+    A["Besoins et contraintes du projet"] -->|Mode classique| B["Grille de référence"]
+    A -->|Mode RAG| C["Recherche documentaire avec pgvector"]
+    C --> D["Sélection des solutions et des extraits"]
+    D --> E["Notes et justifications du modèle par critère"]
+    C -->|Aucun extrait| B
+    D -->|Aucune solution| B
+    E -->|Échec du traitement| B
+    B --> F["Ajustements et pondération dans Rails"]
+    E --> F
+    F --> G["Classement et recommandation"]
+```
+
+La [recherche](app/services/cadrage_benchmark/retrieval_service.rb) classe les extraits par distance cosinus. Le [service de sélection](app/services/cadrage_benchmark/candidate_discovery_service.rb) identifie les solutions à comparer. Le [modèle](app/services/cadrage_benchmark/rag_scoring_service.rb) doit justifier chaque note à partir des extraits. Rails complète les notes absentes avec la grille de référence ou, à défaut, 3 sur 5.
+
+[Évaluation hors ligne de la recherche documentaire](benchmarks/offline/README.md) · Le test compare deux formulations de requête et mesure la pertinence des passages retrouvés. La qualité de la recommandation finale reste à évaluer séparément.
+
+</details>
 
 ## Assistant e-commerce
 
-Dans `/assistant`, choisissez **Ruptures & stocks** ou posez une question comme « Quelles chaussures de running coûtent moins de 70 € ? ». Enchaînez avec « Lesquelles sont en stock ? » pour préciser votre recherche.
+Dans `/assistant`, demandez **« Quelles chaussures de running coûtent moins de 70 € ? »** puis **« Lesquelles sont en stock ? »** Le conseiller peut aussi suivre une commande sans quitter la conversation.
 
-L’[assistant](app/services/assistant_chat_service.rb) rattache les relances courtes à la recherche précédente. Si l’intention est reconnue, le [routeur](app/services/tool_router.rb) peut appeler directement un outil. Sinon, le modèle peut proposer l’outil à utiliser. Rails exécute la requête sur les données de démonstration dans PostgreSQL et met en forme les résultats du catalogue. Les quantités disponibles viennent ainsi de la base.
+L’[assistant](app/services/assistant_chat_service.rb) conserve le contexte de la demande. Le [routeur](app/services/tool_router.rb) choisit un outil directement ou avec l’aide du modèle. Rails interroge le catalogue et les commandes de démonstration dans PostgreSQL pour fournir les quantités et les statuts.
 
 ![Assistant avec raccourcis de recherche et champ de discussion](docs/screenshots/assistant.png)
 
 ## Urban Assist
 
-Ouvrez `/urban-assist` et essayez « Je cherche une commune en Bretagne pour un investissement locatif. Quel est le prix moyen au m² ? ». Précisez votre budget, puis enregistrez les communes à comparer dans les favoris.
+**« Avec 150 000 €, quelle surface puis-je envisager dans différentes communes de Bretagne ? »** Dans `/urban-assist`, comparez les estimations et gardez les communes à approfondir dans vos favoris.
 
-Le modèle appelle [CommunesTool](app/tools/communes_tool.rb) avec une zone, des filtres et un critère de tri. L’outil peut par exemple traduire un budget et une surface cible en plafond au m² avant de comparer les communes.
-
-Les données proviennent du [fichier communal DVF et INSEE](db/data/communes_22_24_achat_locatif_insee.csv). Elles couvrent 2022 à 2024. Les prix sont donc des repères historiques.
+L’[assistant](app/services/urban_assist/llm_chat_service.rb) transmet la zone et le budget à [CommunesTool](app/tools/communes_tool.rb). Rails divise le budget par le prix au m² retenu pour chaque commune. Les [données DVF et INSEE](db/data/communes_22_24_achat_locatif_insee.csv) couvrent 2022 à 2024 et donnent un repère historique.
 
 ![Espace Urban Assist avec nouvelle recherche, historique et favoris](docs/screenshots/urban-assist.png)
 
-## Cadrage B2B
-
-Depuis l’accueil, cliquez sur **Tester l’outil** dans la section du benchmark e-commerce. Décrivez le projet et ses contraintes pour comparer des solutions comme Shopify, Magento et Salesforce Commerce Cloud.
-
-Une entreprise peut privilégier une mise en ligne rapide ou accorder plus de poids à l’intégration avec son ERP. Modifiez ces priorités pour observer leur effet sur le classement. Les cinq critères couvrent les fonctions B2B, la gestion des informations produit, l’intégration ERP, le délai de lancement et le coût total de possession.
-
-![Formulaire de cadrage du projet e-commerce B2B](docs/screenshots/cadrage-ecommerce.png)
-
-### Du besoin métier à la recommandation
-
-Avec `USE_RAG_BENCHMARK=true`, l’[orchestrateur RAG](app/services/cadrage_benchmark/rag_orchestrator_service.rb) sépare l’analyse des extraits par le modèle et le calcul du classement dans Rails.
-
-```mermaid
-flowchart TD
-    A["Secteur, budget, outils et besoins"] --> B["Recherche vectorielle et filtres · pgvector"]
-    B --> C["Solutions candidates · extraits et catalogue"]
-    C --> D["Évaluation par critère · LLM et sortie JSON"]
-    D --> E["Ajustements et pondération · Rails"]
-    A -->|Mode classique| F["Matrice de référence"]
-    B -->|Aucun extrait| F
-    C -->|Aucun candidat| F
-    D -->|Échec du traitement| F
-    F --> E
-    E --> G["Classement et recommandation"]
-```
-
-1. La [recherche](app/services/cadrage_benchmark/retrieval_service.rb) classe les passages par distance cosinus. Si moins de cinq passages subsistent, elle élargit la recherche sans les filtres de source ou de solution.
-2. Le [service de sélection](app/services/cadrage_benchmark/candidate_discovery_service.rb) retient jusqu’à huit solutions. Le [modèle](app/services/cadrage_benchmark/rag_scoring_service.rb) reçoit jusqu’à cinq extraits par solution, limités à 400 tokens chacun. Il doit justifier chaque note et laisser le score vide si les sources ne couvrent pas le critère.
-3. Pour une note absente, Rails reprend la valeur de référence ou 3 sur 5 à défaut. Le [moteur de décision](app/services/framing_benchmark_service.rb) applique les ajustements métier et les poids normalisés. En mode RAG, le résultat inclut les extraits et les références documentaires à consulter pour examiner la recommandation.
-
-## Mesurer la recherche documentaire
-
-**Faut-il rappeler les cinq critères de décision dans chaque recherche ?** Sur 36 questions B2B fictives, le premier extrait est pertinent dans 12 cas avec le contexte complet et dans 28 cas quand on retire la liste générique des critères. La question et les 18 fiches restent identiques.
-
-| Recherche locale | Rappel@3 | Précision@3 | MRR@3 |
-|---|---:|---:|---:|
-| Avec la liste de critères | 44,4 % | 16,7 % | 0,417 |
-| Sans la liste de critères | 66,7 % | 27,8 % | 0,792 |
-
-Le [banc d’essai](benchmarks/offline/README.md) utilise le service Rails et pgvector avec une représentation lexicale TF-IDF locale. Il renvoie le premier extrait tel quel. L’effet observé reste à vérifier avec les embeddings et la génération du modèle distant avant de modifier l’application.
-
 ## CinéMap
 
-Dans `/cinemap`, choisissez une année pour explorer les films sur une carte. TMDB fournit les informations sur les films et Mapbox affiche la carte. Sans les deux clés, la démo renvoie vers l’accueil.
+**Quels films sortis la même année peut-on regarder en France ?** Dans `/cinemap`, explorez une sélection par pays de production et ouvrez une fiche pour consulter les offres de streaming disponibles lors de l’import.
+
+Rails [importe les films de TMDB](app/services/cinemap/fetch_tmdb_movies_service.rb) à la demande, puis [Mapbox les affiche sur la carte](app/javascript/controllers/cinemap_map_controller.js). Cette démo nécessite les clés TMDB et Mapbox.
 
 ## Architecture et protection des démos
 
-Rails 8.1 sert les pages avec Hotwire (Turbo et Stimulus). PostgreSQL stocke les données métier et les vecteurs de recherche. RubyLLM permet d’utiliser OpenAI ou GitHub Models.
-
-Les [quotas quotidiens OpenAI](app/services/llm_usage_limiter.rb) s’appliquent à l’application, à la session et à l’adresse IP lorsque ces identifiants sont disponibles. Rack::Attack limite la fréquence des requêtes. Cloudflare Turnstile complète ces contrôles lorsque ses deux clés sont configurées.
+Rails 8.1, Hotwire et PostgreSQL forment le socle commun. RubyLLM prend en charge les échanges conversationnels. Les [quotas quotidiens](app/services/llm_usage_limiter.rb) limitent les appels OpenAI et Rack::Attack contrôle la fréquence des requêtes. Cloudflare Turnstile complète ces contrôles lorsque ses deux clés sont configurées.
 
 ---
 
