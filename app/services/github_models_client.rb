@@ -259,7 +259,7 @@ class GithubModelsClient
   end
 
   def github_models?
-    @provider.to_sym == :github_models
+    @provider&.to_sym == :github_models
   end
 
   def infer_provider_from_token(token)
