@@ -113,15 +113,15 @@ class CommunesTool < RubyLLM::Tool
       dont le médian au m² est sous ce plafond).
   DESC
 
-  param :zone_type, desc: "commune, departement, region ou national"
-  param :zone_name, desc: "Nom de la zone (optionnel)", required: false
-  param :sort_by, desc: "Critère de tri : price_asc, price_desc, transactions, evolution (optionnel)", required: false
-  param :min_population, desc: "Population minimum (optionnel)", required: false
-  param :max_median_price_sqm,
-    desc: "Plafond €/m² (médian). Budget d'achat ÷ surface cible. Filtre multi-communes (département, région, national).",
+  parameter :zone_type, description: "commune, departement, region ou national"
+  parameter :zone_name, description: "Nom de la zone (optionnel)", required: false
+  parameter :sort_by, description: "Critère de tri : price_asc, price_desc, transactions, evolution (optionnel)", required: false
+  parameter :min_population, description: "Population minimum (optionnel)", required: false
+  parameter :max_median_price_sqm,
+    description: "Plafond €/m² (médian). Budget d'achat ÷ surface cible. Filtre multi-communes (département, région, national).",
     required: false
-  param :budget_euros,
-    desc: "Budget total d'achat en euros (entier). Ajoute surface_indicative_m2_pour_budget par commune.",
+  parameter :budget_euros,
+    description: "Budget total d'achat en euros (entier). Ajoute surface_indicative_m2_pour_budget par commune.",
     required: false
 
   # IMPORTANT : Il faut l'extension postgresql "unaccent"

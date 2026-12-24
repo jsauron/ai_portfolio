@@ -7,12 +7,14 @@ module UrbanAssist
     Result = Struct.new(:assistant_content, :commune_ids, keyword_init: true)
 
     def self.call(chat:, user_message:, user_content:)
-      ruby_llm_chat = RubyLLM.chat
+      github = ENV["OPENAI_API_KEY"].to_s.start_with?("github_pat_")
+      model = ENV.fetch("OPENAI_MODEL", github ? "openai/gpt-4o-mini" : "gpt-4.1-nano")
+      ruby_llm_chat = RubyLLM.chat(model: model, provider: :openai, protocol: :chat_completions, assume_model_exists: true)
         .with_tools(CommunesTool)
         .with_temperature(0.2)
 
       context_window(chat, user_message).each do |message|
-        ruby_llm_chat.add_message(message)
+        ruby_llm_chat.add_message(role: message.role.to_sym, content: message.content)
       end
 
       response = Timeout.timeout(UrbanAssist::Limits::LLM_TIMEOUT_SEC) do

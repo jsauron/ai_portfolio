@@ -209,12 +209,8 @@ class AssistantChatService < BaseService
   # ---------------------------------------------------------------------------
 
   def build_chat(system_message)
-    model = chat_model
-    if github_pat?
-      RubyLLM.chat(model: model, provider: :openai, assume_model_exists: true).with_instructions(system_message)
-    else
-      RubyLLM.chat(model: model).with_instructions(system_message)
-    end
+    RubyLLM.chat(model: chat_model, provider: :openai, protocol: :chat_completions, assume_model_exists: true)
+      .with_instructions(system_message)
   end
 
   def ask_llm(chat, message)
